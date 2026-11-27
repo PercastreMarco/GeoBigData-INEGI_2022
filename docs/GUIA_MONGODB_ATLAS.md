@@ -130,3 +130,9 @@ Si ves `✅ Conexión exitosa a MongoDB Atlas`, el cluster está listo para que 
 ---
 
 **Siguiente paso una vez completado este checklist**: preparar el conector Spark-MongoDB (`MongoDB Spark Connector`) para que PySpark pueda leer y escribir directamente en las colecciones de Atlas, y empezar el script de ETL (Fase 1: réplica exacta).
+## Clúster en pausa
+
+Atlas pausa los clústeres gratuitos (M0) tras un periodo de inactividad. Cuando pasa, el
+host del `.env` deja de resolver (`NXDOMAIN` al conectar). En la consola: Database → Clusters →
+**Resume**, y esperar a que el estado sea activo. No se pierden datos. Conviene comprobar el
+estado antes de cada sesión de trabajo.

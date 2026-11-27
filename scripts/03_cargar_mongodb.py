@@ -230,7 +230,8 @@ def medir_capacidad(db, totales):
             print(f"  {nombre}: no se pudo medir ({e})")
             continue
         n = s["count"] or 1
-        datos = s["storageSize"] / n * n_total / 1e6
+        # avgObjSize: storageSize de una colección recién creada no es representativo
+        datos = s["avgObjSize"] * n_total / 1e6
         indices = s["totalIndexSize"] / n * n_total / 1e6
         total_mb += datos + indices
         print(f"  {nombre}: muestra={n:,} docs, avgObjSize={s['avgObjSize']:,.0f} B, "

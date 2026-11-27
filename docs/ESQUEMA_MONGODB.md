@@ -44,20 +44,25 @@ Base de datos: `geobigdata_inegi`. Nombres de campo en español y sin acentos, c
 - `variables` guarda los valores **ya limpios** (nulo o negativo pasa a 0, igual que la celda 26 del notebook). Las claves son los códigos originales de INEGI; los alias legibles viven en `config.yaml`.
 - `geometria` es GeoJSON en WGS84, orden `[longitud, latitud]` *(M6-N05)*. Se reproyecta desde LCC (EPSG:6372) **antes** de cargar.
 - Patrón: **Embedding** (1:1 con la manzana, se consulta siempre junto).
+- El Parquet de origen trae 15,750 manzanas de Aguascalientes y **620 columnas**; solo se cargan las 5 variables del análisis (evita el anti-patrón de documento inflado).
+- En el origen la geometría es la serialización interna de Sedona (lista de bytes), que solo se lee con Spark + Sedona. Se lee como `ST_Polygon` en metros y se reproyecta con EPSG:6372 → EPSG:4326 (CRS de origen confirmado: el control de los negocios coincide a 1e-7°).
 
 ### 2.2 `denue_negocios` (datos crudos, inmutables)
 
 ```json
 {
-  "_id": "<identificador de la unidad económica del DENUE>",
+  "_id": "<clee: clave de establecimiento del DENUE>",
   "entidad": { "clave": "01" },
-  "actividad": { "sector": "46", "rama": "464", "clase": "464111" },
+  "nombre": "<nom_estab>",
+  "actividad": { "sector": "46", "rama": "464", "clase": "464111", "nombre": "<nombre_act>" },
   "fuente": { "nombre": "DENUE", "corte": "2022-05-01T00:00:00Z" },
   "geometria": { "type": "Point", "coordinates": [-102.30, 21.88] }
 }
 ```
 
-- `_id`: se usará el identificador oficial de la unidad económica **si existe en el Parquet**. Pendiente de confirmar al inspeccionar las columnas. Si no existe, se calculará una clave determinista a partir de campos estables para conservar el *upsert* idempotente.
+- `_id` = `clee` (clave de establecimiento de INEGI, cadena). Verificado en el Parquet de Aguascalientes: 61,645 valores únicos de 61,645 filas, sin nulos. Que sea estable entre ediciones del DENUE no está verificado; si se carga otra edición, hay que comprobarlo.
+- `geometria` se construye desde las columnas `latitud` y `longitud` (grados, redondeadas a 7 decimales). Como control, el punto de la columna `geometry` (LCC) se reproyecta y se compara: diferencia máxima 1e-7° en los 61,645 negocios.
+- `nombre` (de `nom_estab`) y `actividad.nombre` (de `nombre_act`) son opcionales; sirven para los popups del mapa.
 - `actividad.clase` es el `codigo_act` del notebook (6 dígitos); `sector` y `rama` son sus prefijos de 2 y 3 dígitos.
 - `fuente.corte` es un valor `Date` (convención: primer día del mes), no una cadena *(M6-N04, M6-N06)*.
 - Se cargan **todos** los negocios de Aguascalientes, no solo farmacias, para poder cambiar de giro en la Fase 2 sin recargar.
@@ -345,13 +350,16 @@ La distancia es geoespacial en metros, no tiempo de traslado ni ruta vial *(M6-N
 
 Fórmulas del curso *(M5)*: disco ≈ N × D × 1.5 × 0.3; conjunto de trabajo ≈ N × D × 0.2 + índices frecuentes; RAM ≈ × 1.5, con D medido por `Object.bsonsize()`.
 
-**Pendiente:** el tamaño de las geometrías de las manzanas es la incógnita principal. Plan:
+**Resultado de la muestra** (1,000 manzanas y 1,000 negocios aleatorios, medidos con `collStats` en Atlas):
 
-1. Cargar una muestra (~1000 manzanas y ~1000 negocios).
-2. Medir `Object.bsonsize()` por documento y el tamaño de los índices.
-3. Extrapolar a Aguascalientes completo y comparar contra los 512 MB.
+| Colección | Documentos (total) | Tamaño promedio | Estimado completo | Índices (muestra) |
+|-----------|--------------------|-----------------|-------------------|-------------------|
+| `manzanas_scince` | 15,750 | 870 B | ~14 MB | `geometria_2dsphere` 53 KB |
+| `denue_negocios` | 61,645 | 355 B | ~22 MB | `clase_geo` 37 KB |
 
-Si no cabe con holgura: simplificar polígonos (con tolerancia documentada) o pasar a un clúster de pago. El resultado se registrará en este documento.
+Estimado conservador de manzanas + negocios con índices: **~40 MB de 512 MB (~8%)**. Los resultados por corrida (`resultados_manzanas`, 15,750 documentos pequeños) añaden pocos MB. Conclusión: Aguascalientes completo cabe cómodamente en M0, sin simplificar polígonos.
+
+Nota de método: el `storageSize` de una colección recién creada con 1,000 documentos no es representativo (daba ~0.1 MB para las manzanas, inconsistente con 870 B × 15,750). El estimado se basa en el tamaño promedio por documento; tras la carga completa se contrastará con las cifras reales de Atlas.
 
 ---
 
@@ -368,7 +376,7 @@ Siguiendo las preguntas de interpretación de *(M6-N05)* y *(M6-N06)*:
 
 ## 9. Fuera de alcance de este documento
 
-- Código del ETL (Fase 1, siguiente paso).
+- El análisis (KMeans, join de farmacias y resultados por corrida) es el siguiente script. La carga de datos crudos ya está en `scripts/03_cargar_mongodb.py` y los validadores e índices en `scripts/esquema_mongodb.py`.
 - Lógica multi-estado, descarga automática y CLI (Fase 2).
 - Usuario de solo lectura para visualización (mínimo privilegio): pendiente en Atlas.
 - Atlas M0 no ofrece respaldo ni cifrado a nivel de campo; los datos son públicos, pero conviene conservar los Parquet locales como fuente de recarga.
