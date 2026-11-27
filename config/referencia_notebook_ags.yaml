@@ -1,0 +1,35 @@
+# Valores impresos por el notebook original (GeoBigData_INEGI_2022.ipynb, celdas 30 y 45).
+# Sirven para validar la réplica: scripts/04_analisis.py los compara contra su resultado.
+aplica_a:
+  estado: "01_AGS"
+  k_clusters: 5
+  semilla: 1
+  max_iter: 250
+  codigo_actividad_interes: ["464111", "464112"]
+  radio_buffer_metros: 1500
+
+# Celda 30: un renglón por cluster, en el orden de la salida (ascendente por la media de la
+# primera variable). Las etiquetas 0..4 del notebook pueden permutarse entre ejecuciones,
+# por eso se compara por orden de media y no por etiqueta.
+clusters:
+  - {conteo: 2416, medias: [0.2682119205298013, 0.1504139072847682, 0.0, 0.138658940397351, 0.0]}
+  - {conteo: 2277, medias: [62.73140096618356, 7.567720685111992, 7.817171717171719, 2.066842336407554, 1.9887571365832233]}
+  - {conteo: 5389, medias: [63.51451104100954, 11.63544256819446, 46.81521618110969, 11.329374652069019, 9.34215995546482]}
+  - {conteo: 3319, medias: [64.12663452847242, 41.5147634829769, 55.10735161193131, 35.40518228382049, 21.083639650497112]}
+  - {conteo: 2349, medias: [66.60604512558534, 73.4247765006385, 61.3858663260962, 68.24312473392935, 38.85329927628778]}
+
+# Celda 45: el notebook hace un join interno, así que solo aparecen las manzanas con al
+# menos una farmacia (14,645 renglones). Muestra de n_farma por CVEGEO (no depende del KMeans).
+farmacias:
+  manzanas_con_amenidad: 14645
+  muestra:
+    "0100100010337003": 41
+    "010010001209A014": 37
+    "010010001209A011": 40
+    "0100300550079014": 3
+    "0100300550172004": 3
+    "0100100011034050": 2
+    "0100100011034043": 2
+    "0101100010140005": 3
+    "0100104792742047": 3
+    "0100100014217015": 1
