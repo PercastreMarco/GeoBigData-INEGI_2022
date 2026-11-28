@@ -2,7 +2,9 @@
 
 Genera dos HTML en salidas/<id de la corrida>/ (usa --config para elegir la corrida):
   - mapa_clusters.html : manzanas coloreadas por cluster (celdas 37-40 del notebook).
-  - mapa_farmacias.html: manzanas coloreadas por número de farmacias a 1500 m (celdas 44-47).
+  - mapa_<amenidad>.html: manzanas coloreadas por número de negocios de la amenidad a
+    radio_buffer_metros (celdas 44-47; ej. mapa_farmacias.html, mapa_bancos.html).
+    mapa_clusters.html no depende de la amenidad: es el KMeans de las variables.
 
 Lee la corrida guardada (resultados_manzanas / resultados_clusters) y la geometría de
 manzanas_scince (GeoJSON WGS84, sin reproyectar). Solo lee; usa MONGODB_URI_LECTURA si existe.
@@ -39,6 +41,14 @@ def mapa_base(centro_mapa, zoom, tiles):
     if tiles.startswith("http"):
         return folium.Map(location=centro_mapa, zoom_start=zoom, tiles=tiles, attr=ESRI_ATTR)
     return folium.Map(location=centro_mapa, zoom_start=zoom, tiles=tiles)
+
+
+def nombre_archivo(texto):
+    """'Farmacias' -> 'farmacias'; 'Escuelas de educación' -> 'escuelas_de_educacion'."""
+    import re
+    import unicodedata
+    t = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "_", t).strip("_") or "amenidad"
 
 
 def cargar_config_y_corrida(ruta):
@@ -151,9 +161,10 @@ def main():
     c = centro(geoms)
     mapa_clusters(resultados, clusters, geoms, cfg, c, a.tiles).save(salida / "mapa_clusters.html")
     m2, n = mapa_farmacias(resultados, geoms, cfg, c, a.incluir_ceros, a.tiles)
-    m2.save(salida / "mapa_farmacias.html")
-    print(f"  mapa_farmacias: {n:,} manzanas")
-    for f in ("mapa_clusters.html", "mapa_farmacias.html"):
+    archivo_amenidad = f"mapa_{nombre_archivo(cfg['nombre_amenidad'])}.html"
+    m2.save(salida / archivo_amenidad)
+    print(f"  {archivo_amenidad}: {n:,} manzanas")
+    for f in ("mapa_clusters.html", archivo_amenidad):
         print(f"  {salida / f}  ({(salida / f).stat().st_size / 1e6:.1f} MB)")
 
 
