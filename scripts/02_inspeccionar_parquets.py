@@ -12,14 +12,14 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.dataset as ds
 import shapely
+from comun import cargar_con_base
 import yaml
 
 MUESTRA = 200
 
 
-def cargar_config(ruta="config/config.yaml"):
-    with open(ruta, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+def cargar_config(ruta="casos/fase1_aguascalientes/config.yaml"):
+    return cargar_con_base(ruta)
 
 
 def ruta_parquet(cfg, fuente, nombre):

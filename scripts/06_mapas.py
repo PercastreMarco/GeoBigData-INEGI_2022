@@ -145,7 +145,7 @@ def mapa_farmacias(resultados, geoms, cfg, centro_mapa, incluir_ceros, tiles):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="config/config.yaml")
+    ap.add_argument("--config", default="casos/fase1_aguascalientes/config.yaml")
     ap.add_argument("--salida", default="salidas")
     ap.add_argument("--incluir-ceros", action="store_true")
     ap.add_argument("--tiles", default=ESRI_GRIS,

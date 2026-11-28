@@ -35,13 +35,13 @@ distancia exacta la farmacia está a menos de 1500 m, de modo que el valor de Mo
 el geométricamente correcto; el de Parquet (2) es el del método del notebook.
 
 La Fase 1 conserva el método del notebook. Para la Fase 2 se plantea un parámetro
-`metodo_buffer: poligono | distancia_exacta` en `config/config.yaml`.
+`metodo_buffer: poligono | distancia_exacta` en `casos/fase1_aguascalientes/config.yaml`.
 
 Diagnóstico reproducible: `python scripts/05_diagnostico_borde.py --cvegeo 0100500010124003`.
 
 ## Fase 2: parametrización y método de buffer (27/11/2026)
 
-`config/config.yaml` admite `metodo_buffer: poligono | distancia_exacta` (por defecto `poligono`, réplica del notebook). Las corridas alternativas se definen con YAML que heredan de `config.yaml` (`base: config.yaml`), por ejemplo `config/config_bancos_ags.yaml` y `config/config_farmacias_dexacta.yaml`. El id de corrida agrega `_dexacta` o un sufijo `_v<hash>` solo cuando se aparta del caso del notebook.
+`casos/fase1_aguascalientes/config.yaml` admite `metodo_buffer: poligono | distancia_exacta` (por defecto `poligono`, réplica del notebook). Las corridas alternativas se definen con YAML que heredan de `config.yaml` (`base: config.yaml`), por ejemplo `casos/fase1_aguascalientes/config_bancos.yaml` y `casos/fase1_aguascalientes/config_farmacias_dexacta.yaml`. El id de corrida agrega `_dexacta` o un sufijo `_v<hash>` solo cuando se aparta del caso del notebook.
 
 ### Bancos (SCIAN 522110, 1500 m)
 - 797 negocios; 13,909 de 15,750 manzanas con al menos un banco; máximo 162 por manzana.

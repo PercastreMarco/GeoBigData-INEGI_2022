@@ -74,7 +74,7 @@ sed -E 's#(mongodb\+srv://[^:]+:)[^@]*@#\1***@#' .env
 
 ```
 GeoBigData-INEGI_2022/
-├── config/config.yaml          # parámetros del análisis y rutas de datos
+├── casos/fase1_aguascalientes/config.yaml          # parámetros del análisis y rutas de datos
 ├── data/                       # (ignorado) rechazos de validación
 │   └── raw/                    # (ignorado) Parquet descargados
 ├── docs/                       # documentación

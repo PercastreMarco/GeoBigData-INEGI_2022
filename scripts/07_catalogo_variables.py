@@ -7,13 +7,14 @@ marcan 'pendiente' (no se inventan).
 
 Uso (raíz del repo, .venv activo):
     python scripts/07_catalogo_variables.py
-    python scripts/07_catalogo_variables.py --config config/config.yaml --salida docs/CATALOGO_VARIABLES.md
+    python scripts/07_catalogo_variables.py --config casos/fase1_aguascalientes/config.yaml --salida docs/CATALOGO_VARIABLES.md
 """
 import argparse
 import re
 from datetime import date
 from pathlib import Path
 
+from comun import cargar_con_base
 import yaml
 
 # Prefijo de columna -> tema del SCINCE 2020. INFERIDO por el nombre del prefijo y los 13 temas
@@ -124,7 +125,7 @@ def catalogo_scince(cfg, desc, usadas):
                    f"{len(rel)} | {len(solo_rel)} |")
     sal += ["", "### 1.2 Todas las variables\n",
             "`Válida` = % de manzanas con valor >= 0; `Negativa` = % con código negativo (suprimido). `Usada` marca las variables que usa "
-            "el análisis actual (`config/config.yaml`). Descripción `pendiente` = aún sin "
+            "el análisis actual (`casos/fase1_aguascalientes/config.yaml`). Descripción `pendiente` = aún sin "
             "verificar con la fuente oficial.\n",
             "| Código | Tipo | Descripción | Válida | Negativa | Mín | Media | Máx | Usada |",
             "|---|---|---|---:|---:|---:|---:|---:|:---:|"]
@@ -220,11 +221,11 @@ def catalogo_denue(cfg):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="config/config.yaml")
+    ap.add_argument("--config", default="casos/fase1_aguascalientes/config.yaml")
     ap.add_argument("--descripciones", default="config/descripciones_variables.yaml")
     ap.add_argument("--salida", default="docs/CATALOGO_VARIABLES.md")
     a = ap.parse_args()
-    cfg = yaml.safe_load(open(a.config, encoding="utf-8"))
+    cfg = cargar_con_base(a.config)
     desc = {}
     if Path(a.descripciones).exists():
         desc = (yaml.safe_load(open(a.descripciones, encoding="utf-8")) or {}).get("scince", {})
@@ -233,7 +234,7 @@ def main():
              "Parquet de INEGI en `data/raw/`. Las descripciones verificadas viven en "
              "`config/descripciones_variables.yaml`; se amplían ahí y se vuelve a generar este archivo.\n",
              "Este catálogo describe lo que **hay** en los archivos (Aguascalientes). Para elegir variables "
-             "de un análisis, ver `config/config.yaml` (`variables`).\n"]
+             "de un análisis, ver `casos/fase1_aguascalientes/config.yaml` (`variables`).\n"]
     texto += catalogo_scince(cfg, desc, set(cfg["variables"]))
     texto += catalogo_denue(cfg)
     Path(a.salida).write_text("\n".join(texto), encoding="utf-8")

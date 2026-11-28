@@ -1,7 +1,7 @@
 """Fase 1 - Análisis: réplica del notebook (KMeans + farmacias a 1500 m).
 
 Ejecuta el mismo análisis que el notebook (celdas 24-30 y 44) y lo compara con los valores
-del notebook (config/referencia_notebook_ags.yaml). Dos entradas:
+del notebook (casos/fase1_aguascalientes/referencia_notebook.yaml). Dos entradas:
 
   --entrada parquet (por defecto): lee los Parquet locales (metros, LCC) y guarda la corrida
       en MongoDB Atlas (corridas, resultados_manzanas, resultados_clusters), verificándola
@@ -27,6 +27,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from comun import cargar_con_base
 import yaml
 
 TOLERANCIA = 1e-6
@@ -49,11 +50,7 @@ SUFIJO_TRATAMIENTO = {"cero": "", "excluir_sin_dato": "_sd", "excluir_alguna": "
 
 def cargar_config(ruta):
     """Lee el YAML, aplica valores por defecto y valida lo que cambia entre corridas."""
-    cfg = cargar_yaml(ruta)
-    if "base" in cfg:                      # config que hereda de otra y solo cambia lo suyo
-        base = cargar_yaml(Path(ruta).parent / cfg.pop("base"))
-        base.update(cfg)
-        cfg = base
+    cfg = cargar_con_base(ruta)            # admite `base:` (herencia, varios niveles)
     cfg.setdefault("metodo_buffer", "poligono")
     cfg.setdefault("tratamiento_suprimidos", "cero")
     if cfg["tratamiento_suprimidos"] not in TRATAMIENTOS:
@@ -437,8 +434,9 @@ def verificar_en_mongo(db, cfg, cid, clusters, filas):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="config/config.yaml")
-    ap.add_argument("--referencia", default="config/referencia_notebook_ags.yaml")
+    ap.add_argument("--config", default="casos/fase1_aguascalientes/config.yaml")
+    ap.add_argument("--referencia", default=None,
+                    help="por defecto referencia_notebook.yaml junto al config del caso")
     ap.add_argument("--entrada", choices=["parquet", "mongo"], default="parquet")
     ap.add_argument("--nucleos", default="2")
     ap.add_argument("--particiones", type=int, default=None,
@@ -460,7 +458,8 @@ def main():
     print("Ejecutando KMeans y el join de farmacias (puede tardar unos minutos)...")
     filas, clusters = analizar(spark, cfg, manzanas, denue)
     print(f"  manzanas analizadas: {len(filas):,}")
-    ref = cargar_yaml(a.referencia) if Path(a.referencia).exists() else None
+    ruta_ref = Path(a.referencia) if a.referencia else Path(a.config).parent / "referencia_notebook.yaml"
+    ref = cargar_yaml(ruta_ref) if ruta_ref.exists() else None
     if ref:
         if comparar(cfg, filas, clusters, ref) is None:
             resumen(cfg, filas, clusters)

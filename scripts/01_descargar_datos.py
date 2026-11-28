@@ -10,12 +10,12 @@ import zipfile
 from pathlib import Path
 
 import gdown
+from comun import cargar_con_base
 import yaml
 
 
-def cargar_config(ruta="config/config.yaml"):
-    with open(ruta, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+def cargar_config(ruta="casos/fase1_aguascalientes/config.yaml"):
+    return cargar_con_base(ruta)
 
 
 def extraer_parcial(ruta_zip: Path, destino: Path, nombre_parquet: str):
@@ -48,7 +48,7 @@ def descargar(fuente: dict, parquet: str, raw: Path, conservar_zip: bool):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="config/config.yaml")
+    ap.add_argument("--config", default="casos/fase1_aguascalientes/config.yaml")
     ap.add_argument("--conservar-zip", action="store_true")
     a = ap.parse_args()
     cfg = cargar_config(a.config)

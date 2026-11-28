@@ -19,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely
+from comun import cargar_con_base
 import yaml
 from pyproj import Transformer
 from shapely.geometry import mapping
@@ -29,9 +30,8 @@ LIMITE_M0_MB = 512
 
 
 # ----------------------------------------------------------------- utilidades
-def cargar_config(ruta="config/config.yaml"):
-    with open(ruta, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+def cargar_config(ruta="casos/fase1_aguascalientes/config.yaml"):
+    return cargar_con_base(ruta)
 
 
 def crear_transformador(cfg):
@@ -245,7 +245,7 @@ def medir_capacidad(db, totales):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="config/config.yaml")
+    ap.add_argument("--config", default="casos/fase1_aguascalientes/config.yaml")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--muestra", type=int, default=1000)
     g.add_argument("--completo", action="store_true")

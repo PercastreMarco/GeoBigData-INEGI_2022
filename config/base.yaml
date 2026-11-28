@@ -1,0 +1,17 @@
+# Configuración COMPARTIDA por todos los casos (CRS y origen de los datos).
+# Cada caso (casos/<caso>/config.yaml) hereda de este archivo con `base:` y define lo suyo.
+
+# CRS de origen de INEGI (LCC, metros) y CRS de almacenamiento
+crs_origen: "EPSG:6372"
+crs_destino: "EPSG:4326"
+
+datos:
+  directorio_raw: "data/raw"      # fuera de git (.gitignore)
+  scince:
+    drive_id: "134WppiiO8fdYOxD4yJI-ZX51YTwnVgLu"
+    zip: "SCINCE_Parquets.zip"
+    directorio: "SCINCE_Parquets"
+  denue:
+    drive_id: "1CbCm0n41uKHPi-L8bTag2G6RA71tdaM4"
+    zip: "DENUE_Parquets.zip"
+    directorio: "DENUE_Parquets"

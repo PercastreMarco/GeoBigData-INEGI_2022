@@ -36,11 +36,11 @@ def tabla(spark, cfg, manzanas, denue, cvegeo, margen):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="config/config.yaml")
+    ap.add_argument("--config", default="casos/fase1_aguascalientes/config.yaml")
     ap.add_argument("--cvegeo", required=True)
     ap.add_argument("--margen", type=float, default=5.0, help="metros extra sobre el radio")
     a = ap.parse_args()
-    cfg = an.cargar_yaml(a.config)
+    cfg = an.cargar_config(a.config)
     spark = an.crear_spark("2")
     for nombre in ("parquet", "mongo"):
         if nombre == "parquet":

@@ -2,7 +2,7 @@
 
 Generado el 27/11/2026 con `scripts/07_catalogo_variables.py` a partir de los Parquet de INEGI en `data/raw/`. Las descripciones verificadas viven en `config/descripciones_variables.yaml`; se amplían ahí y se vuelve a generar este archivo.
 
-Este catálogo describe lo que **hay** en los archivos (Aguascalientes). Para elegir variables de un análisis, ver `config/config.yaml` (`variables`).
+Este catálogo describe lo que **hay** en los archivos (Aguascalientes). Para elegir variables de un análisis, ver `casos/fase1_aguascalientes/config.yaml` (`variables`).
 
 ## 1. SCINCE 2020 (01_AGS)
 
@@ -33,7 +33,7 @@ Convención: un código terminado en `_R` es el indicador **relativo** (porcenta
 
 ### 1.2 Todas las variables
 
-`Válida` = % de manzanas con valor >= 0; `Negativa` = % con código negativo (suprimido). `Usada` marca las variables que usa el análisis actual (`config/config.yaml`). Descripción `pendiente` = aún sin verificar con la fuente oficial.
+`Válida` = % de manzanas con valor >= 0; `Negativa` = % con código negativo (suprimido). `Usada` marca las variables que usa el análisis actual (`casos/fase1_aguascalientes/config.yaml`). Descripción `pendiente` = aún sin verificar con la fuente oficial.
 
 | Código | Tipo | Descripción | Válida | Negativa | Mín | Media | Máx | Usada |
 |---|---|---|---:|---:|---:|---:|---:|:---:|
