@@ -221,6 +221,23 @@ def cargar(coleccion, docs):
     print(f"  {coleccion.name}: {len(docs):,} documentos cargados (upsert)")
 
 
+def cargar_fusionando(coleccion, docs):
+    """Upsert que FUSIONA: fija cada variable (variables.X) y los demás campos, sin borrar las
+    variables que ya estaban (p. ej. las de otro caso). Idempotente."""
+    from pymongo import UpdateOne
+    for i in range(0, len(docs), TAMANO_LOTE):
+        ops = []
+        for d in docs[i:i + TAMANO_LOTE]:
+            fijar = {k: v for k, v in d.items() if k not in ("_id", "variables")}
+            fijar.update({f"variables.{k}": v for k, v in d["variables"].items()})
+            cambio = {"$set": fijar}
+            if not d["variables"]:       # sin variables válidas: solo se crea el objeto si el doc es nuevo
+                cambio["$setOnInsert"] = {"variables": {}}
+            ops.append(UpdateOne({"_id": d["_id"]}, cambio, upsert=True))
+        coleccion.bulk_write(ops, ordered=False)
+    print(f"  {coleccion.name}: {len(docs):,} documentos cargados (upsert fusionando variables)")
+
+
 def medir_capacidad(db, totales):
     print("\nCapacidad (extrapolación lineal desde la muestra; Atlas M0 = 512 MB):")
     total_mb = 0.0
@@ -250,15 +267,21 @@ def main():
     g.add_argument("--muestra", type=int, default=1000)
     g.add_argument("--completo", action="store_true")
     ap.add_argument("--solo-validar", action="store_true", help="no escribe en MongoDB")
+    ap.add_argument("--solo", choices=["manzanas", "denue"], default=None,
+                    help="carga solo una colección (requiere --completo); útil para añadir variables "
+                         "nuevas sin recargar el DENUE")
     ap.add_argument("--vaciar", action="store_true",
                     help="permite vaciar manzanas_scince y denue_negocios antes de una muestra")
     a = ap.parse_args()
     cfg = cargar_config(a.config)
+    if a.solo and not a.completo:
+        raise SystemExit("--solo requiere --completo")
     reproyectar = crear_transformador(cfg)
 
     spark = crear_spark()
     print("Leyendo Parquet con Spark + Sedona...")
-    filas_m, filas_d = leer_manzanas(spark, cfg), leer_denue(spark, cfg)
+    filas_m = leer_manzanas(spark, cfg) if a.solo != "denue" else []
+    filas_d = leer_denue(spark, cfg) if a.solo != "manzanas" else []
     total_m, total_d = len(filas_m), len(filas_d)
     print(f"  manzanas: {total_m:,}   negocios: {total_d:,}")
 
@@ -301,8 +324,10 @@ def main():
                 db[nombre].delete_many({})
 
     print("Cargando...")
-    cargar(db["manzanas_scince"], dm)
-    cargar(db["denue_negocios"], dd)
+    if a.solo != "denue":
+        cargar_fusionando(db["manzanas_scince"], dm)
+    if a.solo != "manzanas":
+        cargar(db["denue_negocios"], dd)
     print("Creando índices (si hay una geometría inválida para 2dsphere, fallará aquí)...")
     esq.crear_indices(db, ["manzanas_scince", "denue_negocios"])
     if not a.completo:

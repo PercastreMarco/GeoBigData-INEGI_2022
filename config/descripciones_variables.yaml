@@ -21,59 +21,59 @@ scince:
     descripcion: "Población afiliada a servicios de salud en alguna institución pública o privada (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 285; población de referencia: población total"
   SALUD1_R:
-    descripcion: "Población afiliada a servicios de salud en alguna institución pública o privada (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 285; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población afiliada a servicios de salud en alguna institución pública o privada (relativo, % de la población total)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 285; denominador verificado con los datos de Aguascalientes (13,370 manzanas): SALUD1_R = 100*SALUD1/POB1, error mediano 0.023 (redondeo)"
   SALUD2:
     descripcion: "Población sin afiliación a servicios de salud (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 286; población de referencia: población total"
   SALUD2_R:
-    descripcion: "Población sin afiliación a servicios de salud (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 286; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población sin afiliación a servicios de salud (relativo, % de la población total)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 286; denominador verificado con los datos de Aguascalientes (11,790 manzanas): SALUD2_R = 100*SALUD2/POB1, error mediano 0.024 (redondeo)"
   SALUD3:
     descripcion: "Población afiliada a servicios de salud en el IMSS (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 287; población de referencia: población total"
   SALUD3_R:
-    descripcion: "Población afiliada a servicios de salud en el IMSS (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 287; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población afiliada a servicios de salud en el IMSS (relativo, % de la población afiliada a servicios de salud (SALUD1))"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 287; denominador verificado con los datos de Aguascalientes (13,052 manzanas): SALUD3_R = 100*SALUD3/SALUD1, error mediano 0.024 (redondeo)"
   SALUD10:
     descripcion: "Población afiliada a servicios de salud en el IMSS Bienestar (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 288; población de referencia: población total"
   SALUD10_R:
-    descripcion: "Población afiliada a servicios de salud en el IMSS Bienestar (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 288; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población afiliada a servicios de salud en el IMSS Bienestar (relativo, % de la población afiliada a servicios de salud (SALUD1))"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 288; denominador verificado con los datos de Aguascalientes (133 manzanas): SALUD10_R = 100*SALUD10/SALUD1, error mediano 0.023 (redondeo)"
   SALUD4:
     descripcion: "Población afiliada a servicios de salud en el ISSSTE (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 289; población de referencia: población total"
   SALUD4_R:
-    descripcion: "Población afiliada a servicios de salud en el ISSSTE (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 289; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población afiliada a servicios de salud en el ISSSTE (relativo, % de la población afiliada a servicios de salud (SALUD1))"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 289; denominador verificado con los datos de Aguascalientes (7,123 manzanas): SALUD4_R = 100*SALUD4/SALUD1, error mediano 0.024 (redondeo)"
   SALUD9:
     descripcion: "Población afiliada a servicios de salud en el ISSSTE estatal (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 290; población de referencia: población total"
   SALUD9_R:
-    descripcion: "Población afiliada a servicios de salud en el ISSSTE estatal (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 290; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población afiliada a servicios de salud en el ISSSTE estatal (relativo, % de la población afiliada a servicios de salud (SALUD1))"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 290; denominador verificado con los datos de Aguascalientes (410 manzanas): SALUD9_R = 100*SALUD9/SALUD1, error mediano 0.022 (redondeo)"
   SALUD5:
     descripcion: "Población afiliada a servicios de salud en el Instituto de Salud para el Bienestar (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 291; población de referencia: población total"
   SALUD5_R:
-    descripcion: "Población afiliada a servicios de salud en el Instituto de Salud para el Bienestar (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 291; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población afiliada a servicios de salud en el Instituto de Salud para el Bienestar (relativo, % de la población afiliada a servicios de salud (SALUD1))"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 291; denominador verificado con los datos de Aguascalientes (9,928 manzanas): SALUD5_R = 100*SALUD5/SALUD1, error mediano 0.024 (redondeo)"
   SALUD6:
     descripcion: "Población afiliada a servicios de salud en Pemex, Defensa o Marina (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 292; población de referencia: población total"
   SALUD6_R:
-    descripcion: "Población afiliada a servicios de salud en Pemex, Defensa o Marina (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 292; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población afiliada a servicios de salud en Pemex, Defensa o Marina (relativo, % de la población afiliada a servicios de salud (SALUD1))"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 292; denominador verificado con los datos de Aguascalientes (362 manzanas): SALUD6_R = 100*SALUD6/SALUD1, error mediano 0.026 (redondeo)"
   SALUD7:
     descripcion: "Población afiliada a servicios de salud en una institución privada (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 293; población de referencia: población total"
   SALUD7_R:
-    descripcion: "Población afiliada a servicios de salud en una institución privada (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 293; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población afiliada a servicios de salud en una institución privada (relativo, % de la población afiliada a servicios de salud (SALUD1))"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 293; denominador verificado con los datos de Aguascalientes (2,702 manzanas): SALUD7_R = 100*SALUD7/SALUD1, error mediano 0.025 (redondeo)"
   SALUD8:
     descripcion: "Población afiliada a servicios de salud en otra institución (absoluto, habitantes)"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 294; población de referencia: población total"
   SALUD8_R:
-    descripcion: "Población afiliada a servicios de salud en otra institución (relativo, %)"
-    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 294; población de referencia: población total; la versión _R se interpreta como porcentaje de la población total (convención del SCINCE, no explícita en el diccionario)"
+    descripcion: "Población afiliada a servicios de salud en otra institución (relativo, % de la población afiliada a servicios de salud (SALUD1))"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 294; denominador verificado con los datos de Aguascalientes (270 manzanas): SALUD8_R = 100*SALUD8/SALUD1, error mediano 0.025 (redondeo)"

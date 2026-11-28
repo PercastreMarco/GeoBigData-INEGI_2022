@@ -46,6 +46,7 @@ METODOS_BUFFER = ("poligono", "distancia_exacta")
 #   excluir_alguna    -> las manzanas con ALGUNA variable suprimida no entran al KMeans (cluster -1)
 TRATAMIENTOS = ("cero", "excluir_sin_dato", "excluir_alguna")
 SUFIJO_TRATAMIENTO = {"cero": "", "excluir_sin_dato": "_sd", "excluir_alguna": "_xa"}
+LONGITUDES_SCIAN = {2: "sector", 3: "rama", 6: "clase"}     # dígitos -> campo de denue_negocios.actividad
 
 
 def cargar_config(ruta):
@@ -59,7 +60,45 @@ def cargar_config(ruta):
     if cfg["metodo_buffer"] not in METODOS_BUFFER:
         raise SystemExit(f"metodo_buffer debe ser uno de {METODOS_BUFFER}, no '{cfg['metodo_buffer']}'")
     cfg["codigo_actividad_interes"] = [str(c) for c in cfg["codigo_actividad_interes"]]
+    for c in cfg["codigo_actividad_interes"]:
+        if not c.isdigit() or len(c) not in LONGITUDES_SCIAN:
+            raise SystemExit(f"codigo_actividad_interes: '{c}' debe tener 2 (sector), 3 (subsector) "
+                             f"o 6 (clase) dígitos")
+    # Municipio opcional (clave de 3 dígitos, dígitos 3 a 5 del CVEGEO). Escribirlo SIEMPRE entre
+    # comillas en el YAML: sin comillas, "010" se lee como número octal.
+    mun = cfg.get("municipio")
+    if mun is not None:
+        mun = str(mun).zfill(3)
+        if not (mun.isdigit() and len(mun) == 3):
+            raise SystemExit(f"municipio debe ser una clave de 3 dígitos, no '{cfg['municipio']}'")
+    cfg["municipio"] = mun
     return cfg
+
+
+def condicion_actividad(cfg, columna="codigo_act"):
+    """Predicado SQL: el código SCIAN de `columna` empieza con alguno de los códigos de interés
+    (2, 3 o 6 dígitos). Con solo códigos de 6 dígitos usa `in`, igual que el notebook."""
+    codigos = cfg["codigo_actividad_interes"]
+    if all(len(c) == 6 for c in codigos):
+        return f"({columna} in ({','.join(repr(c) for c in codigos)}))"
+    return "(" + " or ".join(f"substring({columna}, 1, {len(c)}) = '{c}'" for c in codigos) + ")"
+
+
+def filtro_actividad_mongo(cfg):
+    """Filtro de denue_negocios equivalente a condicion_actividad (sector=2, rama=3, clase=6 dígitos)."""
+    from collections import defaultdict
+    por_longitud = defaultdict(list)
+    for c in cfg["codigo_actividad_interes"]:
+        por_longitud[len(c)].append(c)
+    partes = [{f"actividad.{LONGITUDES_SCIAN[n]}": {"$in": v}} for n, v in sorted(por_longitud.items())]
+    return partes[0] if len(partes) == 1 else {"$or": partes}
+
+
+def filtro_manzanas_mongo(cfg):
+    """Manzanas de la entidad (y del municipio, si hay): el _id es el CVEGEO; prefijo anclado."""
+    if cfg.get("municipio"):
+        return {"_id": {"$regex": f'^{cfg["entidad_clave"]}{cfg["municipio"]}'}}
+    return {}
 
 
 def corrida_id(cfg):
@@ -67,7 +106,8 @@ def corrida_id(cfg):
     solo se agregan sufijos cuando algo se aparta de ese caso (método de buffer, variables)."""
     import hashlib
     codigos = "-".join(cfg["codigo_actividad_interes"])
-    cid = f'{cfg["entidad_clave"]}_k{cfg["k_clusters"]}_{codigos}_r{cfg["radio_buffer_metros"]}'
+    ambito = f'{cfg["entidad_clave"]}{cfg.get("municipio") or ""}'      # 01 = estado; 01001 = municipio
+    cid = f'{ambito}_k{cfg["k_clusters"]}_{codigos}_r{cfg["radio_buffer_metros"]}'
     if cfg.get("metodo_buffer", "poligono") != "poligono":
         cid += "_dexacta"
     cid += SUFIJO_TRATAMIENTO[cfg.get("tratamiento_suprimidos", "cero")]
@@ -109,6 +149,8 @@ def leer_entrada_parquet(spark, cfg):
                 .selectExpr("CVEGEO", *cfg["variables"], "geometry"))      # valores crudos
     denue = (spark.read.parquet(_ruta(cfg, "denue", f'{cfg["entidad_clave"]}.parquet'))
              .select("codigo_act", "geometry"))
+    if cfg.get("municipio"):                  # el DENUE no se filtra: los negocios vecinos cuentan en el buffer
+        manzanas = manzanas.filter(f"substring(CVEGEO, 3, 3) = '{cfg['municipio']}'")
     return manzanas, denue
 
 
@@ -142,11 +184,12 @@ def leer_entrada_mongo(spark, cfg, db, particiones=None):
     # Valores crudos tal como están en Atlas (ausente -> None); la limpieza va en analizar()
     filas_m = [(d["_id"], *[(float(d["variables"][v]) if d["variables"].get(v) is not None else None)
                             for v in variables], a_wkt(d["geometria"]))
-               for d in db["manzanas_scince"].find({}, {"variables": 1, "geometria": 1}).sort("_id", 1)]
+               for d in db["manzanas_scince"].find(filtro_manzanas_mongo(cfg),
+                                                   {"variables": 1, "geometria": 1}).sort("_id", 1)]
     # El filtro por actividad.clase usa el índice compuesto clase_geo (prefijo)
     filas_d = [(d["actividad"]["clase"], a_wkt(d["geometria"]))
                for d in db["denue_negocios"].find(
-                   {"actividad.clase": {"$in": cfg["codigo_actividad_interes"]}},
+                   filtro_actividad_mongo(cfg),
                    {"actividad.clase": 1, "geometria": 1})]
     print(f"  leído de Atlas: {len(filas_m):,} manzanas, {len(filas_d):,} negocios de interés")
     sc = spark.sparkContext
@@ -213,12 +256,11 @@ def analizar(spark, cfg, manzanas, denue):
         f"group by prediction order by m_{variables[0]}").collect()]
     # Celda 44: negocios de interés por manzana (sobre todas las manzanas)
     denue.createOrReplaceTempView("denue")
-    codigos = ",".join(f"'{c}'" for c in cfg["codigo_actividad_interes"])
     if cfg.get("metodo_buffer", "poligono") == "distancia_exacta":
         m_wkt = [(r.CVEGEO, r.wkt) for r in
                  spark.sql("select CVEGEO, ST_AsText(geometry) as wkt from manzanas_todas").collect()]
         d_wkt = [r.wkt for r in spark.sql(
-            f"select ST_AsText(geometry) as wkt from denue where codigo_act in ({codigos})").collect()]
+            f"select ST_AsText(geometry) as wkt from denue where {condicion_actividad(cfg)}").collect()]
         cuentas = contar_dwithin(m_wkt, d_wkt, cfg["radio_buffer_metros"])
         conteos = lambda f: cuentas.get(f["CVEGEO"], 0)           # noqa: E731
         base = (todas.select("CVEGEO", *variables, "suprimidas")
@@ -229,7 +271,7 @@ def analizar(spark, cfg, manzanas, denue):
     else:
         farmacias = spark.sql(
             f"select CVEGEO, count(*) as n_farma from manzanas_todas, denue "
-            f"where denue.codigo_act in ({codigos}) "
+            f"where {condicion_actividad(cfg, 'denue.codigo_act')} "
             f"and {condicion_espacial(cfg)} "
             f"group by CVEGEO")
         filas = [r.asDict() for r in
@@ -373,7 +415,8 @@ def guardar_en_mongo(cfg, cid, filas, clusters):
 
     db["corridas"].replace_one({"_id": cid}, {
         "_id": cid, "creada_en": datetime.now(timezone.utc),
-        "config": {"estado": cfg["estado"], "variables": variables,
+        "config": {"estado": cfg["estado"], "municipio": cfg.get("municipio"),
+                   "variables": variables,
                    "k_clusters": int(cfg["k_clusters"]), "semilla": int(cfg["semilla"]),
                    "max_iter": int(cfg["max_iter"]),
                    "codigo_actividad_interes": cfg["codigo_actividad_interes"],

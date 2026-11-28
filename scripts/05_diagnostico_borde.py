@@ -18,11 +18,10 @@ spec.loader.exec_module(an)
 
 def tabla(spark, cfg, manzanas, denue, cvegeo, margen):
     radio = cfg["radio_buffer_metros"]
-    codigos = ",".join(f"'{c}'" for c in cfg["codigo_actividad_interes"])
     m = manzanas.filter(f"CVEGEO = '{cvegeo}'")
     n_m = m.count()
     m.createOrReplaceTempView("m")
-    denue.filter(f"codigo_act in ({codigos})").createOrReplaceTempView("d")
+    denue.filter(an.condicion_actividad(cfg)).createOrReplaceTempView("d")
     # mismo predicado que el análisis; con radio + margen para ver también los casos cercanos
     filas = spark.sql(f"""
         select round(ST_Distance(m.geometry, d.geometry), 4) as dist_m,

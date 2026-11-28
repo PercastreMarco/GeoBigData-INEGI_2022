@@ -1,0 +1,40 @@
+# Caso Fase 2: municipio de Aguascalientes (001), tema SALUD (derechohabiencia) y acceso a servicios.
+# Hereda lo compartido (CRS, origen de datos) de config/base.yaml.
+base: ../../config/base.yaml
+
+estado: "01_AGS"          # prefijo del Parquet de SCINCE (el filtro por municipio se aplica al leer)
+entidad_clave: "01"
+municipio: "001"          # SIEMPRE entre comillas (sin ellas, "010" se lee como octal)
+
+# SALUD2_R = % de la población total sin afiliación; SALUD3_R (IMSS) y SALUD4_R (ISSSTE) = % de la
+# población AFILIADA (SALUD1), no de la total (denominadores verificados con los datos).
+# Descripciones: diccionario de datos SCINCE 2020, indicadores 286, 287 y 289.
+variables: ["SALUD2_R", "SALUD3_R", "SALUD4_R"]
+alias_variables:
+  SALUD2_R: "Sin afiliación a servicios de salud"
+  SALUD3_R: "Afiliada al IMSS"
+  SALUD4_R: "Afiliada al ISSSTE"
+
+k_clusters: 4
+semilla: 1
+max_iter: 250
+
+# Entran al KMeans solo las manzanas con las 3 variables presentes (las suprimidas corresponden a
+# manzanas con muy poca población; ver README del caso).
+tratamiento_suprimidos: excluir_alguna
+
+# Servicios de salud del DENUE: SCIAN 621 (atención médica ambulatoria) y 622 (hospitales).
+# Distancia exacta (no el polígono inscrito del notebook). El DENUE de toda la entidad cuenta:
+# un consultorio del municipio vecino a 800 m también sirve a la manzana.
+codigo_actividad_interes: ["621", "622"]
+nombre_amenidad: "Servicios de salud (consultorios y hospitales)"
+radio_buffer_metros: 1500
+metodo_buffer: distancia_exacta
+
+# Mapas: un color por cluster con leyenda de perfiles (los perfiles no se ordenan en una sola
+# dimensión: IMSS alto y sin afiliación alto son cosas distintas); la escala de servicios se
+# corta en el percentil 95.
+colores_categoricos: true
+escala_percentil: 95
+
+dominio_bbox: {lon_min: -103.2, lon_max: -101.5, lat_min: 21.4, lat_max: 22.6}

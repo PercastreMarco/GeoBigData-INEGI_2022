@@ -512,25 +512,25 @@ Convención: un código terminado en `_R` es el indicador **relativo** (porcenta
 | `RELIG4` | absoluto | pendiente | 68.3% | 31.7% | 0.0 | 6.0 | 108.0 |  |
 | `RELIG4_R` | relativo (%) | pendiente | 68.3% | 31.7% | 0.0 | 6.3 | 80.0 |  |
 | `SALUD1` | absoluto | Población afiliada a servicios de salud en alguna institución pública o privada (absoluto, habitantes) | 84.9% | 15.1% | 0.0 | 72.8 | 1,057.0 |  |
-| `SALUD1_R` | relativo (%) | Población afiliada a servicios de salud en alguna institución pública o privada (relativo, %) | 84.9% | 15.1% | 0.0 | 81.5 | 100.0 |  |
+| `SALUD1_R` | relativo (%) | Población afiliada a servicios de salud en alguna institución pública o privada (relativo, % de la población total) | 84.9% | 15.1% | 0.0 | 81.5 | 100.0 |  |
 | `SALUD2` | absoluto | Población sin afiliación a servicios de salud (absoluto, habitantes) | 78.4% | 21.6% | 0.0 | 17.4 | 216.0 |  |
-| `SALUD2_R` | relativo (%) | Población sin afiliación a servicios de salud (relativo, %) | 78.4% | 21.6% | 0.0 | 19.3 | 92.3 |  |
+| `SALUD2_R` | relativo (%) | Población sin afiliación a servicios de salud (relativo, % de la población total) | 78.4% | 21.6% | 0.0 | 19.3 | 92.3 |  |
 | `SALUD3` | absoluto | Población afiliada a servicios de salud en el IMSS (absoluto, habitantes) | 83.6% | 16.4% | 0.0 | 52.5 | 930.0 |  |
-| `SALUD3_R` | relativo (%) | Población afiliada a servicios de salud en el IMSS (relativo, %) | 83.6% | 16.4% | 0.0 | 68.9 | 100.0 |  |
+| `SALUD3_R` | relativo (%) | Población afiliada a servicios de salud en el IMSS (relativo, % de la población afiliada a servicios de salud (SALUD1)) | 83.6% | 16.4% | 0.0 | 68.9 | 100.0 |  |
 | `SALUD4` | absoluto | Población afiliada a servicios de salud en el ISSSTE (absoluto, habitantes) | 70.1% | 29.9% | 0.0 | 7.5 | 170.0 |  |
-| `SALUD4_R` | relativo (%) | Población afiliada a servicios de salud en el ISSSTE (relativo, %) | 70.1% | 29.9% | 0.0 | 10.8 | 100.0 |  |
+| `SALUD4_R` | relativo (%) | Población afiliada a servicios de salud en el ISSSTE (relativo, % de la población afiliada a servicios de salud (SALUD1)) | 70.1% | 29.9% | 0.0 | 10.8 | 100.0 |  |
 | `SALUD5` | absoluto | Población afiliada a servicios de salud en el Instituto de Salud para el Bienestar (absoluto, habitantes) | 76.2% | 23.8% | 0.0 | 15.0 | 300.0 |  |
-| `SALUD5_R` | relativo (%) | Población afiliada a servicios de salud en el Instituto de Salud para el Bienestar (relativo, %) | 76.2% | 23.8% | 0.0 | 21.6 | 100.0 |  |
+| `SALUD5_R` | relativo (%) | Población afiliada a servicios de salud en el Instituto de Salud para el Bienestar (relativo, % de la población afiliada a servicios de salud (SALUD1)) | 76.2% | 23.8% | 0.0 | 21.6 | 100.0 |  |
 | `SALUD6` | absoluto | Población afiliada a servicios de salud en Pemex, Defensa o Marina (absoluto, habitantes) | 80.9% | 19.1% | 0.0 | 0.2 | 104.0 |  |
-| `SALUD6_R` | relativo (%) | Población afiliada a servicios de salud en Pemex, Defensa o Marina (relativo, %) | 80.9% | 19.1% | 0.0 | 0.2 | 100.0 |  |
+| `SALUD6_R` | relativo (%) | Población afiliada a servicios de salud en Pemex, Defensa o Marina (relativo, % de la población afiliada a servicios de salud (SALUD1)) | 80.9% | 19.1% | 0.0 | 0.2 | 100.0 |  |
 | `SALUD7` | absoluto | Población afiliada a servicios de salud en una institución privada (absoluto, habitantes) | 72.8% | 27.2% | 0.0 | 2.4 | 158.0 |  |
-| `SALUD7_R` | relativo (%) | Población afiliada a servicios de salud en una institución privada (relativo, %) | 72.8% | 27.2% | 0.0 | 4.5 | 100.0 |  |
+| `SALUD7_R` | relativo (%) | Población afiliada a servicios de salud en una institución privada (relativo, % de la población afiliada a servicios de salud (SALUD1)) | 72.8% | 27.2% | 0.0 | 4.5 | 100.0 |  |
 | `SALUD8` | absoluto | Población afiliada a servicios de salud en otra institución (absoluto, habitantes) | 80.4% | 19.6% | 0.0 | 0.2 | 43.0 |  |
-| `SALUD8_R` | relativo (%) | Población afiliada a servicios de salud en otra institución (relativo, %) | 80.4% | 19.6% | 0.0 | 0.2 | 73.1 |  |
+| `SALUD8_R` | relativo (%) | Población afiliada a servicios de salud en otra institución (relativo, % de la población afiliada a servicios de salud (SALUD1)) | 80.4% | 19.6% | 0.0 | 0.2 | 73.1 |  |
 | `SALUD9` | absoluto | Población afiliada a servicios de salud en el ISSSTE estatal (absoluto, habitantes) | 80.2% | 19.8% | 0.0 | 0.2 | 37.0 |  |
-| `SALUD9_R` | relativo (%) | Población afiliada a servicios de salud en el ISSSTE estatal (relativo, %) | 80.2% | 19.8% | 0.0 | 0.3 | 77.8 |  |
+| `SALUD9_R` | relativo (%) | Población afiliada a servicios de salud en el ISSSTE estatal (relativo, % de la población afiliada a servicios de salud (SALUD1)) | 80.2% | 19.8% | 0.0 | 0.3 | 77.8 |  |
 | `SALUD10` | absoluto | Población afiliada a servicios de salud en el IMSS Bienestar (absoluto, habitantes) | 82.3% | 17.7% | 0.0 | 0.1 | 42.0 |  |
-| `SALUD10_R` | relativo (%) | Población afiliada a servicios de salud en el IMSS Bienestar (relativo, %) | 82.3% | 17.7% | 0.0 | 0.1 | 48.0 |  |
+| `SALUD10_R` | relativo (%) | Población afiliada a servicios de salud en el IMSS Bienestar (relativo, % de la población afiliada a servicios de salud (SALUD1)) | 82.3% | 17.7% | 0.0 | 0.1 | 48.0 |  |
 | `SCONY1` | absoluto | pendiente | 82.7% | 17.3% | 0.0 | 26.3 | 423.0 |  |
 | `SCONY1_R` | relativo (%) | pendiente | 82.7% | 17.3% | 0.0 | 36.2 | 100.0 |  |
 | `SCONY4` | absoluto | pendiente | 84.5% | 15.5% | 0.0 | 36.9 | 513.0 |  |
