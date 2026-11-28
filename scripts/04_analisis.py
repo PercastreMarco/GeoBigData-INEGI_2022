@@ -1,15 +1,22 @@
 """Fase 1 - Análisis: réplica del notebook (KMeans + farmacias a 1500 m).
 
-Lee los Parquet locales (entrada original en metros, LCC), ejecuta el mismo análisis que el
-notebook (celdas 24-30 y 44), compara con los valores del notebook
-(config/referencia_notebook_ags.yaml) y guarda la corrida en MongoDB Atlas
-(corridas, resultados_manzanas, resultados_clusters), verificándola con el $group del
-documento de esquema (sección 6.1).
+Ejecuta el mismo análisis que el notebook (celdas 24-30 y 44) y lo compara con los valores
+del notebook (config/referencia_notebook_ags.yaml). Dos entradas:
+
+  --entrada parquet (por defecto): lee los Parquet locales (metros, LCC) y guarda la corrida
+      en MongoDB Atlas (corridas, resultados_manzanas, resultados_clusters), verificándola
+      con el $group del documento de esquema (sección 6.1).
+  --entrada mongo: lee manzanas y farmacias DESDE Atlas (GeoJSON en WGS84), las reproyecta
+      de vuelta a metros (LCC), repite el análisis y lo compara contra el notebook Y contra la
+      corrida guardada desde Parquet. Solo lee; no escribe nada en Atlas.
 
 Uso (raíz del repo, .venv activo, clúster de Atlas activo):
-    python scripts/04_analisis.py                # analiza, compara y guarda en Mongo
-    python scripts/04_analisis.py --sin-mongo    # solo analiza y compara
-    python scripts/04_analisis.py --nucleos 4    # núcleos de Spark (por defecto 2)
+    python scripts/04_analisis.py                       # Parquet: analiza, compara y guarda
+    python scripts/04_analisis.py --sin-mongo           # Parquet: solo analiza y compara
+    python scripts/04_analisis.py --entrada mongo       # MongoDB: lee de Atlas y compara
+    python scripts/04_analisis.py --nucleos 4           # núcleos de Spark (por defecto 2)
+
+Si existe MONGODB_URI_LECTURA en .env, la lectura usa ese usuario (solo lectura).
 
 Nota: KMeans depende del particionado de los datos; el notebook corrió en Colab. Si los conteos
 no coinciden con el notebook, prueba otro --nucleos antes de sospechar de la lógica.
@@ -57,16 +64,71 @@ def _ruta(cfg, fuente, nombre):
     return str(Path(cfg["datos"]["directorio_raw"]) / cfg["datos"][fuente]["directorio"] / nombre)
 
 
-def analizar(spark, cfg):
+def _limpias(variables):
+    # Celda 26: nulo o negativo -> 0
+    return [f"if(isnull({v}) or {v} < 0, 0, {v}) as {v}" for v in variables]
+
+
+def leer_entrada_parquet(spark, cfg):
+    """Celdas 24-26 y 43: manzanas y DENUE desde los Parquet locales (metros, LCC)."""
+    manzanas = (spark.read.parquet(_ruta(cfg, "scince", f'{cfg["estado"]}.parquet'))
+                .selectExpr("CVEGEO", *_limpias(cfg["variables"]), "geometry"))
+    denue = (spark.read.parquet(_ruta(cfg, "denue", f'{cfg["entidad_clave"]}.parquet'))
+             .select("codigo_act", "geometry"))
+    return manzanas, denue
+
+
+def _db_lectura():
+    from dotenv import load_dotenv
+    from pymongo import MongoClient
+    load_dotenv()
+    uri = os.environ.get("MONGODB_URI_LECTURA") or os.environ["MONGODB_URI"]
+    return MongoClient(uri)[os.environ["MONGODB_DB"]]
+
+
+def crear_a_wkt_lcc(cfg):
+    """GeoJSON (WGS84) -> WKT en metros (LCC). Inverso de la reproyección del ETL."""
+    import numpy as np
+    import shapely
+    from pyproj import Transformer
+    t = Transformer.from_crs(cfg["crs_destino"], cfg["crs_origen"], always_xy=True)
+
+    def a_wkt(geojson):
+        geom = shapely.geometry.shape(geojson)
+        g = shapely.transform(
+            geom, lambda c: np.column_stack(t.transform(c[:, 0], c[:, 1])), include_z=False)
+        return shapely.to_wkt(g, rounding_precision=6, trim=True)
+    return a_wkt
+
+
+def leer_entrada_mongo(spark, cfg, db, particiones=None):
+    """Manzanas y farmacias desde Atlas. Las manzanas se leen ordenadas por _id (CVEGEO)."""
+    a_wkt = crear_a_wkt_lcc(cfg)
+    variables = cfg["variables"]
+    filas_m = [(d["_id"], *[float(d["variables"][v]) for v in variables], a_wkt(d["geometria"]))
+               for d in db["manzanas_scince"].find({}, {"variables": 1, "geometria": 1}).sort("_id", 1)]
+    # El filtro por actividad.clase usa el índice compuesto clase_geo (prefijo)
+    filas_d = [(d["actividad"]["clase"], a_wkt(d["geometria"]))
+               for d in db["denue_negocios"].find(
+                   {"actividad.clase": {"$in": cfg["codigo_actividad_interes"]}},
+                   {"actividad.clase": 1, "geometria": 1})]
+    print(f"  leído de Atlas: {len(filas_m):,} manzanas, {len(filas_d):,} negocios de interés")
+    sc = spark.sparkContext
+    rdd = sc.parallelize(filas_m, particiones) if particiones else sc.parallelize(filas_m)
+    manzanas = (spark.createDataFrame(rdd, ["CVEGEO", *variables, "wkt"])
+                .selectExpr("CVEGEO", *_limpias(variables), "ST_GeomFromWKT(wkt) as geometry"))
+    denue = (spark.createDataFrame(filas_d, ["codigo_act", "wkt"])
+             .selectExpr("codigo_act", "ST_GeomFromWKT(wkt) as geometry"))
+    return manzanas, denue
+
+
+def analizar(spark, cfg, manzanas, denue):
     from pyspark.ml.clustering import KMeans
     from pyspark.ml.feature import VectorAssembler
     variables = cfg["variables"]
-    # Celdas 24-26: selección y limpieza (nulo o negativo -> 0)
-    limpias = [f"if(isnull({v}) or {v} < 0, 0, {v}) as {v}" for v in variables]
-    manzanas = (spark.read.parquet(_ruta(cfg, "scince", f'{cfg["estado"]}.parquet'))
-                .selectExpr("CVEGEO", *limpias, "geometry"))
     # Celdas 28-29: KMeans
     vec = VectorAssembler(inputCols=variables, outputCol="features").transform(manzanas).cache()
+    print(f"  particiones de la entrada: {vec.rdd.getNumPartitions()}")
     modelo = KMeans(k=cfg["k_clusters"], seed=cfg["semilla"], maxIter=cfg["max_iter"]).fit(
         vec.select("features"))
     resultado = modelo.transform(vec)
@@ -77,8 +139,6 @@ def analizar(spark, cfg):
         f"select prediction, {medias}, count(*) as conteo from result_kmeans "
         f"group by prediction order by m_{variables[0]}").collect()]
     # Celda 44: manzanas que intersectan el buffer de cada negocio de interés
-    denue = (spark.read.parquet(_ruta(cfg, "denue", f'{cfg["entidad_clave"]}.parquet'))
-             .select("codigo_act", "geometry"))
     denue.createOrReplaceTempView("denue")
     codigos = ",".join(f"'{c}'" for c in cfg["codigo_actividad_interes"])
     radio = cfg["radio_buffer_metros"]
@@ -126,6 +186,40 @@ def comparar(cfg, filas, clusters, ref):
     print("\nRESULTADO: " + ("la réplica coincide con el notebook." if todo_ok
                             else "hay diferencias con el notebook (ver arriba)."))
     return todo_ok
+
+
+def comparar_con_guardada(db, cid, cfg, filas):
+    """Entrada Mongo vs la corrida guardada desde Parquet (fidelidad del ciclo de ida y vuelta)."""
+    from collections import Counter, defaultdict
+    guardadas = {d["cvegeo"]: d for d in db["resultados_manzanas"].find({"corrida_id": cid})}
+    if not guardadas:
+        print(f"\nNo hay corrida guardada '{cid}' en Atlas; ejecuta primero la entrada parquet.")
+        return
+    variables = cfg["variables"]
+    dif_feat, dif_n, faltan = 0.0, [], 0
+    contingencia = defaultdict(Counter)
+    for f in filas:
+        g = guardadas.get(f["CVEGEO"])
+        if g is None:
+            faltan += 1
+            continue
+        dif_feat = max(dif_feat, max(abs(f[v] - g["features"][v]) for v in variables))
+        if f["n_farma"] != g["n_amenidad"]:
+            dif_n.append((f["CVEGEO"], f["n_farma"], g["n_amenidad"]))
+        contingencia[f["prediction"]][g["cluster"]] += 1
+    mayoritaria = {c: cont.most_common(1)[0][0] for c, cont in contingencia.items()}
+    acuerdo = sum(max(cont.values()) for cont in contingencia.values()) / max(len(filas), 1)
+    inyectiva = len(set(mayoritaria.values())) == len(mayoritaria)
+    print(f"\nComparación con la corrida guardada desde Parquet ('{cid}'):")
+    print(f"  manzanas: {len(filas):,} leídas de Mongo vs {len(guardadas):,} guardadas"
+          f" (sin pareja: {faltan})")
+    print(f"  variables: diferencia máxima {dif_feat:.1e}  {'OK' if dif_feat == 0 else 'REVISAR'}")
+    print(f"  n_amenidad distinto en {len(dif_n)} manzanas"
+          f"  {'OK' if not dif_n else 'REVISAR (efecto de la reproyección en casos de borde)'}")
+    for cve, nuevo, viejo in dif_n[:10]:
+        print(f"    {cve}: Mongo={nuevo}  Parquet={viejo}")
+    print(f"  clusters: concordancia {100 * acuerdo:.2f}% con correspondencia "
+          f"{'uno a uno' if inyectiva else 'NO uno a uno'} {mayoritaria}")
 
 
 # ----------------------------------------------------------------------- Mongo
@@ -198,21 +292,32 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config/config.yaml")
     ap.add_argument("--referencia", default="config/referencia_notebook_ags.yaml")
+    ap.add_argument("--entrada", choices=["parquet", "mongo"], default="parquet")
     ap.add_argument("--nucleos", default="2")
-    ap.add_argument("--sin-mongo", action="store_true")
+    ap.add_argument("--particiones", type=int, default=None,
+                    help="particiones de la entrada Mongo (para probar sensibilidad del KMeans)")
+    ap.add_argument("--sin-mongo", action="store_true", help="con entrada parquet: no escribe en Atlas")
     a = ap.parse_args()
     cfg = cargar_yaml(a.config)
     cid = corrida_id(cfg)
-    print(f"Corrida: {cid}")
+    print(f"Corrida: {cid}   entrada: {a.entrada}")
 
+    db_lectura = _db_lectura() if a.entrada == "mongo" else None
     spark = crear_spark(a.nucleos)
+    if a.entrada == "mongo":
+        print("Leyendo de MongoDB Atlas y reproyectando a metros (LCC)...")
+        manzanas, denue = leer_entrada_mongo(spark, cfg, db_lectura, a.particiones)
+    else:
+        manzanas, denue = leer_entrada_parquet(spark, cfg)
     print("Ejecutando KMeans y el join de farmacias (puede tardar unos minutos)...")
-    filas, clusters = analizar(spark, cfg)
+    filas, clusters = analizar(spark, cfg, manzanas, denue)
     print(f"  manzanas analizadas: {len(filas):,}")
     ref = cargar_yaml(a.referencia) if Path(a.referencia).exists() else None
     if ref:
         comparar(cfg, filas, clusters, ref)
-    if not a.sin_mongo:
+    if a.entrada == "mongo":
+        comparar_con_guardada(db_lectura, cid, cfg, filas)
+    elif not a.sin_mongo:
         db = guardar_en_mongo(cfg, cid, filas, clusters)
         verificar_en_mongo(db, cfg, cid, clusters, filas)
     spark.stop()
