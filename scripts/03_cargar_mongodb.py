@@ -135,10 +135,10 @@ def _ruta(cfg, fuente, nombre):
 
 
 def leer_manzanas(spark, cfg):
-    # Misma limpieza que la celda 26 del notebook: nulo o negativo -> 0
-    limpias = [f"if(isnull({v}) or {v} < 0, 0, {v}) as {v}" for v in cfg["variables"]]
+    # Valores CRUDOS: los negativos (-6, -8, -9) son códigos de supresión de INEGI y se conservan.
+    # La limpieza del notebook (nulo o negativo -> 0, celda 26) se aplica en 04_analisis.py.
     df = spark.read.parquet(_ruta(cfg, "scince", f'{cfg["estado"]}.parquet'))
-    df = df.selectExpr("CVEGEO", *limpias, "ST_AsText(geometry) as wkt")
+    df = df.selectExpr("CVEGEO", *cfg["variables"], "ST_AsText(geometry) as wkt")
     return [r.asDict() for r in df.collect()]
 
 
@@ -161,7 +161,8 @@ def docs_manzanas(filas, cfg, reproyectar):
         docs.append({
             "_id": f["CVEGEO"],
             "entidad": {"clave": cfg["entidad_clave"]},
-            "variables": {v: float(f[v]) for v in cfg["variables"]},
+            "variables": {v: float(f[v]) for v in cfg["variables"]
+                          if f[v] is not None and f[v] == f[v]},   # sin nulos ni NaN
             "fuente": {"nombre": "SCINCE 2020", "anio": 2020},
             "geometria": gj})
     return docs, rechazos

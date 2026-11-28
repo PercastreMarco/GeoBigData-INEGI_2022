@@ -1,0 +1,4 @@
+# Fase 2: como el notebook, pero las manzanas con las 5 variables suprimidas (nulo o negativo)
+# no entran al KMeans y quedan en el cluster -1 ("sin dato"). Hereda de config.yaml.
+base: config.yaml
+tratamiento_suprimidos: excluir_sin_dato

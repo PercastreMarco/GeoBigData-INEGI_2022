@@ -1,0 +1,3 @@
+# Fase 2: las manzanas con ALGUNA de las 5 variables suprimida no entran al KMeans (cluster -1).
+base: config.yaml
+tratamiento_suprimidos: excluir_alguna

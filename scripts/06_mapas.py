@@ -110,14 +110,15 @@ def centro(geoms):
 def mapa_clusters(resultados, clusters, geoms, cfg, centro_mapa, tiles):
     colores = colores_por_rango(clusters, cfg["variables"][0])
     fc = {"type": "FeatureCollection",
-          "features": [feature(r, geoms, {"color": colores[r["cluster"]]}) for r in resultados]}
+          "features": [feature(r, geoms, {"color": colores.get(r["cluster"], "gray")}) for r in resultados]}
     m = mapa_base(centro_mapa, 14, tiles)
     folium.GeoJson(
         fc, name="Estratos",
         style_function=lambda f: {"fillColor": f["properties"]["color"],
                                   "color": f["properties"]["color"],
                                   "weight": 0.5, "fill": True, "fillOpacity": 1},
-        tooltip=folium.GeoJsonTooltip(fields=["CVEGEO", "cluster"], aliases=["Manzana", "Cluster"]),
+        tooltip=folium.GeoJsonTooltip(fields=["CVEGEO", "cluster"],
+                                      aliases=["Manzana", "Cluster (-1 = sin dato)"]),
     ).add_to(m)
     return m
 

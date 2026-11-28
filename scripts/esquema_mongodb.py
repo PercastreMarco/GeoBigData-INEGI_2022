@@ -27,7 +27,9 @@ VALIDADORES = {
             "entidad": ENT,
             "variables": {
                 "bsonType": "object",
-                "patternProperties": {"^[A-Z0-9_]+$": {"bsonType": NUM, "minimum": 0}},
+                # valores crudos de INEGI: los negativos (-6, -8, -9) son códigos de supresión y se conservan;
+                # los nulos se omiten. La limpieza se aplica al analizar, no al cargar.
+                "patternProperties": {"^[A-Z0-9_]+$": {"bsonType": NUM}},
                 "additionalProperties": False},
             "fuente": {"bsonType": "object", "required": ["nombre", "anio"],
                        "properties": {"nombre": {"bsonType": "string"},
@@ -71,7 +73,8 @@ VALIDADORES = {
         "properties": {
             "corrida_id": {"bsonType": "string"}, "cvegeo": {"bsonType": "string"},
             "features": {"bsonType": "object"},
-            "cluster": {"bsonType": ["int", "long"], "minimum": 0},
+            "cluster": {"bsonType": ["int", "long"], "minimum": -1},   # -1 = excluida del KMeans (sin dato)
+            "suprimidas": {"bsonType": ["int", "long"], "minimum": 0},
             "n_amenidad": {"bsonType": ["int", "long"], "minimum": 0}}}},
     "resultados_clusters": {"$jsonSchema": {
         "bsonType": "object",

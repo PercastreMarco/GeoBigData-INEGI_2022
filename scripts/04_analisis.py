@@ -39,6 +39,12 @@ def cargar_yaml(ruta):
 
 VARIABLES_NOTEBOOK = ["ECO1_R", "EDU46_R", "VIV82_R", "VIV83_R", "VIV84_R"]
 METODOS_BUFFER = ("poligono", "distancia_exacta")
+# Qué hacer con los valores suprimidos de SCINCE (nulos o negativos):
+#   cero              -> como el notebook (celda 26): se reemplazan por 0 y la manzana entra al KMeans
+#   excluir_sin_dato  -> las manzanas con TODAS las variables suprimidas no entran al KMeans (cluster -1)
+#   excluir_alguna    -> las manzanas con ALGUNA variable suprimida no entran al KMeans (cluster -1)
+TRATAMIENTOS = ("cero", "excluir_sin_dato", "excluir_alguna")
+SUFIJO_TRATAMIENTO = {"cero": "", "excluir_sin_dato": "_sd", "excluir_alguna": "_xa"}
 
 
 def cargar_config(ruta):
@@ -49,6 +55,10 @@ def cargar_config(ruta):
         base.update(cfg)
         cfg = base
     cfg.setdefault("metodo_buffer", "poligono")
+    cfg.setdefault("tratamiento_suprimidos", "cero")
+    if cfg["tratamiento_suprimidos"] not in TRATAMIENTOS:
+        raise SystemExit(f"tratamiento_suprimidos debe ser uno de {TRATAMIENTOS}, "
+                         f"no '{cfg['tratamiento_suprimidos']}'")
     if cfg["metodo_buffer"] not in METODOS_BUFFER:
         raise SystemExit(f"metodo_buffer debe ser uno de {METODOS_BUFFER}, no '{cfg['metodo_buffer']}'")
     cfg["codigo_actividad_interes"] = [str(c) for c in cfg["codigo_actividad_interes"]]
@@ -63,6 +73,7 @@ def corrida_id(cfg):
     cid = f'{cfg["entidad_clave"]}_k{cfg["k_clusters"]}_{codigos}_r{cfg["radio_buffer_metros"]}'
     if cfg.get("metodo_buffer", "poligono") != "poligono":
         cid += "_dexacta"
+    cid += SUFIJO_TRATAMIENTO[cfg.get("tratamiento_suprimidos", "cero")]
     if cfg["variables"] != VARIABLES_NOTEBOOK:
         cid += "_v" + hashlib.md5(",".join(cfg["variables"]).encode()).hexdigest()[:6]
     return cid
@@ -98,7 +109,7 @@ def _limpias(variables):
 def leer_entrada_parquet(spark, cfg):
     """Celdas 24-26 y 43: manzanas y DENUE desde los Parquet locales (metros, LCC)."""
     manzanas = (spark.read.parquet(_ruta(cfg, "scince", f'{cfg["estado"]}.parquet'))
-                .selectExpr("CVEGEO", *_limpias(cfg["variables"]), "geometry"))
+                .selectExpr("CVEGEO", *cfg["variables"], "geometry"))      # valores crudos
     denue = (spark.read.parquet(_ruta(cfg, "denue", f'{cfg["entidad_clave"]}.parquet'))
              .select("codigo_act", "geometry"))
     return manzanas, denue
@@ -131,7 +142,9 @@ def leer_entrada_mongo(spark, cfg, db, particiones=None):
     """Manzanas y farmacias desde Atlas. Las manzanas se leen ordenadas por _id (CVEGEO)."""
     a_wkt = crear_a_wkt_lcc(cfg)
     variables = cfg["variables"]
-    filas_m = [(d["_id"], *[float(d["variables"][v]) for v in variables], a_wkt(d["geometria"]))
+    # Valores crudos tal como están en Atlas (ausente -> None); la limpieza va en analizar()
+    filas_m = [(d["_id"], *[(float(d["variables"][v]) if d["variables"].get(v) is not None else None)
+                            for v in variables], a_wkt(d["geometria"]))
                for d in db["manzanas_scince"].find({}, {"variables": 1, "geometria": 1}).sort("_id", 1)]
     # El filtro por actividad.clase usa el índice compuesto clase_geo (prefijo)
     filas_d = [(d["actividad"]["clase"], a_wkt(d["geometria"]))
@@ -141,8 +154,12 @@ def leer_entrada_mongo(spark, cfg, db, particiones=None):
     print(f"  leído de Atlas: {len(filas_m):,} manzanas, {len(filas_d):,} negocios de interés")
     sc = spark.sparkContext
     rdd = sc.parallelize(filas_m, particiones) if particiones else sc.parallelize(filas_m)
-    manzanas = (spark.createDataFrame(rdd, ["CVEGEO", *variables, "wkt"])
-                .selectExpr("CVEGEO", *_limpias(variables), "ST_GeomFromWKT(wkt) as geometry"))
+    from pyspark.sql.types import DoubleType, StringType, StructField, StructType
+    esquema = StructType([StructField("CVEGEO", StringType()),
+                          *[StructField(v, DoubleType()) for v in variables],
+                          StructField("wkt", StringType())])
+    manzanas = (spark.createDataFrame(rdd, esquema)
+                .selectExpr("CVEGEO", *variables, "ST_GeomFromWKT(wkt) as geometry"))
     denue = (spark.createDataFrame(filas_d, ["codigo_act", "wkt"])
              .selectExpr("codigo_act", "ST_GeomFromWKT(wkt) as geometry"))
     return manzanas, denue
@@ -151,7 +168,7 @@ def leer_entrada_mongo(spark, cfg, db, particiones=None):
 def condicion_espacial(cfg):
     """Predicado SQL del join manzana-negocio para el método 'poligono' (réplica del notebook:
     buffer poligonal de JTS). El método 'distancia_exacta' no usa SQL: ver contar_dwithin."""
-    return f"ST_Intersects(result_kmeans.geometry, ST_Buffer(denue.geometry, {cfg['radio_buffer_metros']}))"
+    return f"ST_Intersects(manzanas_todas.geometry, ST_Buffer(denue.geometry, {cfg['radio_buffer_metros']}))"
 
 
 def contar_dwithin(manzanas_wkt, puntos_wkt, radio):
@@ -170,11 +187,23 @@ def contar_dwithin(manzanas_wkt, puntos_wkt, radio):
 
 
 def analizar(spark, cfg, manzanas, denue):
+    """manzanas llega con valores CRUDOS (negativos = supresión). Aquí se limpian (celda 26),
+    se decide qué manzanas entran al KMeans según tratamiento_suprimidos, y el conteo de
+    negocios se calcula sobre TODAS las manzanas (también las excluidas del KMeans)."""
     from pyspark.ml.clustering import KMeans
     from pyspark.ml.feature import VectorAssembler
     variables = cfg["variables"]
+    trat = cfg["tratamiento_suprimidos"]
+    suprimidas = " + ".join(f"if(isnull({v}) or {v} < 0, 1, 0)" for v in variables)
+    todas = manzanas.selectExpr("CVEGEO", *_limpias(variables), f"({suprimidas}) as suprimidas", "geometry")
+    todas.createOrReplaceTempView("manzanas_todas")
+    entran = todas
+    if trat == "excluir_sin_dato":
+        entran = todas.filter(f"suprimidas < {len(variables)}")
+    elif trat == "excluir_alguna":
+        entran = todas.filter("suprimidas = 0")
     # Celdas 28-29: KMeans
-    vec = VectorAssembler(inputCols=variables, outputCol="features").transform(manzanas).cache()
+    vec = VectorAssembler(inputCols=variables, outputCol="features").transform(entran).cache()
     print(f"  particiones de la entrada: {vec.rdd.getNumPartitions()}")
     modelo = KMeans(k=cfg["k_clusters"], seed=cfg["semilla"], maxIter=cfg["max_iter"]).fit(
         vec.select("features"))
@@ -185,28 +214,36 @@ def analizar(spark, cfg, manzanas, denue):
     clusters = [r.asDict() for r in spark.sql(
         f"select prediction, {medias}, count(*) as conteo from result_kmeans "
         f"group by prediction order by m_{variables[0]}").collect()]
-    # Celda 44: manzanas que intersectan el buffer de cada negocio de interés
+    # Celda 44: negocios de interés por manzana (sobre todas las manzanas)
     denue.createOrReplaceTempView("denue")
     codigos = ",".join(f"'{c}'" for c in cfg["codigo_actividad_interes"])
     if cfg.get("metodo_buffer", "poligono") == "distancia_exacta":
-        base = [r.asDict() for r in resultado.select("CVEGEO", *variables, "prediction").collect()]
         m_wkt = [(r.CVEGEO, r.wkt) for r in
-                 spark.sql("select CVEGEO, ST_AsText(geometry) as wkt from result_kmeans").collect()]
+                 spark.sql("select CVEGEO, ST_AsText(geometry) as wkt from manzanas_todas").collect()]
         d_wkt = [r.wkt for r in spark.sql(
             f"select ST_AsText(geometry) as wkt from denue where codigo_act in ({codigos})").collect()]
         cuentas = contar_dwithin(m_wkt, d_wkt, cfg["radio_buffer_metros"])
-        for f in base:
-            f["n_farma"] = cuentas.get(f["CVEGEO"], 0)
-        return base, clusters
-    farmacias = spark.sql(
-        f"select CVEGEO, count(*) as n_farma from result_kmeans, denue "
-        f"where denue.codigo_act in ({codigos}) "
-        f"and {condicion_espacial(cfg)} "
-        f"group by CVEGEO")
-    filas = [r.asDict() for r in resultado.select("CVEGEO", *variables, "prediction")
-             .join(farmacias, "CVEGEO", "left").collect()]
+        conteos = lambda f: cuentas.get(f["CVEGEO"], 0)           # noqa: E731
+        base = (todas.select("CVEGEO", *variables, "suprimidas")
+                .join(resultado.select("CVEGEO", "prediction"), "CVEGEO", "left"))
+        filas = [r.asDict() for r in base.collect()]
+        for f in filas:
+            f["n_farma"] = conteos(f)
+    else:
+        farmacias = spark.sql(
+            f"select CVEGEO, count(*) as n_farma from manzanas_todas, denue "
+            f"where denue.codigo_act in ({codigos}) "
+            f"and {condicion_espacial(cfg)} "
+            f"group by CVEGEO")
+        filas = [r.asDict() for r in
+                 todas.select("CVEGEO", *variables, "suprimidas")
+                 .join(resultado.select("CVEGEO", "prediction"), "CVEGEO", "left")
+                 .join(farmacias, "CVEGEO", "left").collect()]
+        for f in filas:
+            f["n_farma"] = int(f["n_farma"] or 0)
     for f in filas:
-        f["n_farma"] = int(f["n_farma"] or 0)
+        f["prediction"] = -1 if f["prediction"] is None else int(f["prediction"])   # -1 = fuera del KMeans
+        f["suprimidas"] = int(f["suprimidas"])
     return filas, clusters
 
 
@@ -218,6 +255,13 @@ def resumen(cfg, filas, clusters):
     print(f"\nResumen ({nombre}, {cfg['radio_buffer_metros']} m, método {cfg['metodo_buffer']}):")
     print(f"  clusters (k={cfg['k_clusters']}): conteos "
           + ", ".join(str(c["conteo"]) for c in clusters) + " (orden por la 1a variable)")
+    n_vars = len(cfg["variables"])
+    sin_dato = sum(1 for f in filas if f["suprimidas"] == n_vars)
+    alguna = sum(1 for f in filas if f["suprimidas"] > 0)
+    fuera = sum(1 for f in filas if f["prediction"] == -1)
+    print(f"  suprimidas (nulo o negativo): {sin_dato:,} manzanas con las {n_vars} variables, "
+          f"{alguna:,} con alguna.  Tratamiento: {cfg['tratamiento_suprimidos']}"
+          f"  -> fuera del KMeans: {fuera:,}")
     print(f"  manzanas con al menos un negocio de interés: {len(con):,} de {len(filas):,}"
           + (f"; máximo por manzana: {max(con)}" if con else ""))
 
@@ -252,7 +296,9 @@ def comparar_metodos(db, cfg, filas):
 def comparar(cfg, filas, clusters, ref):
     """Compara con el notebook. Devuelve True si todo coincide."""
     aplica = ref["aplica_a"]
-    if cfg.get("metodo_buffer", "poligono") != "poligono" or any(cfg.get(k) != v for k, v in aplica.items()):
+    if (cfg.get("metodo_buffer", "poligono") != "poligono"
+            or cfg.get("tratamiento_suprimidos", "cero") != "cero"
+            or any(cfg.get(k) != v for k, v in aplica.items())):
         print("Referencia del notebook no aplica a esta configuración; se omite la comparación.")
         return None
     todo_ok = True
@@ -335,14 +381,17 @@ def guardar_en_mongo(cfg, cid, filas, clusters):
                    "max_iter": int(cfg["max_iter"]),
                    "codigo_actividad_interes": cfg["codigo_actividad_interes"],
                    "nombre_amenidad": cfg["nombre_amenidad"],
-                   "radio_buffer_metros": cfg["radio_buffer_metros"]}}, upsert=True)
+                   "radio_buffer_metros": cfg["radio_buffer_metros"],
+                   "metodo_buffer": cfg["metodo_buffer"],
+                   "tratamiento_suprimidos": cfg["tratamiento_suprimidos"]}}, upsert=True)
 
     # Idempotente: se reemplazan los resultados de esta corrida
     db["resultados_manzanas"].delete_many({"corrida_id": cid})
     db["resultados_clusters"].delete_many({"corrida_id": cid})
     docs = [{"_id": f"{cid}|{f['CVEGEO']}", "corrida_id": cid, "cvegeo": f["CVEGEO"],
              "features": {v: float(f[v]) for v in variables},
-             "cluster": int(f["prediction"]), "n_amenidad": int(f["n_farma"])} for f in filas]
+             "cluster": int(f["prediction"]), "suprimidas": int(f["suprimidas"]),
+             "n_amenidad": int(f["n_farma"])} for f in filas]
     for i in range(0, len(docs), 1000):
         db["resultados_manzanas"].insert_many(docs[i:i + 1000], ordered=False)
     db["resultados_clusters"].insert_many([
@@ -361,7 +410,9 @@ def verificar_en_mongo(db, cfg, cid, clusters, filas):
                             **{f"m_{v}": {"$avg": f"$features.{v}"} for v in variables}}},
                 {"$sort": {"_id": 1}}]
     en_mongo = {d["_id"]: d for d in db["resultados_manzanas"].aggregate(pipeline)}
-    ok = len(en_mongo) == len(clusters)
+    fuera_mongo = en_mongo.pop(-1, {"conteo": 0})["conteo"]      # excluidas del KMeans (sin dato)
+    fuera_spark = sum(1 for f in filas if f["prediction"] == -1)
+    ok = len(en_mongo) == len(clusters) and fuera_mongo == fuera_spark
     print("\nVerificación en Atlas ($group por cluster contra Spark):")
     for c in clusters:
         m = en_mongo.get(c["prediction"])
@@ -374,6 +425,8 @@ def verificar_en_mongo(db, cfg, cid, clusters, filas):
         ok &= bien
         print(f"  cluster {c['prediction']}: conteo={m['conteo']:>5} (Spark {c['conteo']:>5})"
               f"  máx dif. medias={dif:.1e}  {'OK' if bien else 'DIFERENTE'}")
+    print(f"  manzanas fuera del KMeans (cluster -1): {fuera_mongo:,} (Spark {fuera_spark:,})  "
+          f"{'OK' if fuera_mongo == fuera_spark else 'DIFERENTE'}")
     con_mongo = db["resultados_manzanas"].count_documents({"corrida_id": cid, "n_amenidad": {"$gt": 0}})
     con_spark = sum(1 for f in filas if f["n_farma"] > 0)
     ok &= con_mongo == con_spark
