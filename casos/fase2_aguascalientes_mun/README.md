@@ -26,29 +26,58 @@ python scripts/04_analisis.py --config casos/fase2_aguascalientes_mun/config.yam
 python scripts/06_mapas.py --config casos/fase2_aguascalientes_mun/config.yaml
 ```
 
-## Resultados (corrida `01001_k4_621-622_r1500_dexacta_xa_v44f1cb`)
+## Elección de k y estandarización
+
+Con las variables estandarizadas (`config_estandarizado.yaml`: z-score antes del KMeans) se evaluó k de 2 a 8
+con `scripts/08_elegir_k.py`:
+
+| k | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|
+| Silueta | 0.477 | 0.430 | 0.456 | 0.354 | 0.375 | 0.378 | 0.380 |
+| Cluster menor (% de manzanas) | 30.5 | 23.0 | 12.1 | 8.8 | 6.9 | 6.3 | 5.1 |
+
+Se eligió k=4: es un máximo local de la silueta (la mayor caída es de k=4 a k=5), no tiene clusters diminutos
+y es comparable con la corrida sin estandarizar. Todas las siluetas son menores a 0.5: la estructura es
+moderada, con solapamiento entre grupos.
+
+## Resultados
+
+Corrida principal, estandarizada (`01001_k4_621-622_r1500_dexacta_xa_std_v44f1cb`): 7,205 manzanas en el
+KMeans y 3,825 fuera por datos suprimidos. Medias en unidades originales.
 
 | Cluster | Manzanas | Sin afiliación (% pob. total) | IMSS (% afiliados) | ISSSTE (% afiliados) | Mediana de servicios a 1500 m | Manzanas sin ninguno |
 |---|---|---|---|---|---|---|
-| 2 | 891 | 16.9 | 58.9 | 34.2 | 64 | 4.5 % |
-| 1 | 3,110 | 18.5 | 73.0 | 10.9 | 69 | 3.3 % |
-| 0 | 2,448 | 18.7 | 87.7 | 3.5 | 40 | 4.4 % |
-| 3 | 756 | 22.0 | 46.8 | 4.1 | 34 | 7.4 % |
+| 0 | 3,456 | 14.3 | 81.6 | 6.2 | 43 | 4.1 % |
+| 2 | 1,400 | 16.0 | 63.3 | 29.4 | 67 | 4.5 % |
+| 3 | 870 | 19.2 | 49.8 | 4.2 | 38 | 6.0 % |
+| 1 | 1,479 | 31.4 | 78.0 | 6.7 | 80 | 3.5 % |
 | -1 (fuera del KMeans) | 3,825 | sin dato | sin dato | sin dato | 49 | 6.0 % |
 
-- **Cluster 3**: mayor población sin afiliación y menor peso del IMSS; menor oferta cercana y mayor
-  proporción de manzanas sin ningún servicio. En el mapa se concentra en la periferia (noroeste,
-  oriente y sureste).
-- **Cluster 0**: cobertura casi toda del IMSS, con oferta cercana baja (mediana 40).
-- **Cluster 2**: perfil ISSSTE alto, en parches pequeños. **Cluster 1**: perfil mixto, el más grande.
+- **Cluster 0**: IMSS dominante y poca población sin afiliación; oferta cercana baja (mediana 43).
+- **Cluster 2**: perfil ISSSTE alto (29.4 % de los afiliados).
+- **Cluster 3**: menor peso del IMSS (49.8 %), es decir, más peso de otras instituciones; menor oferta cercana
+  (mediana 38) y mayor proporción de manzanas sin ningún servicio (6.0 %). En el mapa domina la periferia
+  (oriente, sureste y noroeste).
+- **Cluster 1**: mayor población sin afiliación (31.4 %) y, a la vez, la mejor oferta cercana (mediana 80).
 - Las manzanas fuera del KMeans reúnen 230 de las 538 manzanas sin ningún servicio (43 %).
 - La oferta de servicios cae del centro a la periferia (mapa de servicios).
 
+## Sensibilidad: sin estandarizar
+
+Corrida `01001_k4_621-622_r1500_dexacta_xa_v44f1cb` (clusters de 2,448 / 3,110 / 891 / 756 manzanas).
+La concordancia con la estandarizada es baja (índice de Rand ajustado 0.257):
+
+- **Estable:** el grupo ISSSTE (872 de 891 manzanas caen en el mismo cluster) y el grupo con menor peso del
+  IMSS (654 de 756).
+- **Sensible:** cómo se reparte la masa de manzanas con IMSS dominante o mixto. El cluster de 3,110 manzanas
+  se divide en cuatro al estandarizar, porque la población sin afiliación pasa a pesar más.
+- Por eso no hay base para afirmar que las zonas con más población sin afiliación tengan menos servicios
+  cerca: con una especificación el cluster con más población sin afiliación (22 %) tiene oferta baja y con
+  la otra (31.4 %) tiene la mejor.
+
 ## Limitaciones
 - Cuenta establecimientos del DENUE (SCIAN 621 y 622), no capacidad ni calidad, en línea recta.
-- Variables sin estandarizar (como el notebook): el IMSS y el ISSSTE pesan más en el KMeans que la
-  afiliación; las diferencias en "sin afiliación" entre clusters son modestas (16.9 a 22.0 %).
-- k=4 sin criterio de ajuste (no se calculó silueta).
+- Estructura de clusters moderada (siluetas menores a 0.5) y dependiente de la especificación (ver arriba).
 - El KMeans usa solo manzanas con las 3 variables completas (65 % del municipio), las más pobladas.
 - Entrada desde Atlas: 99.91 % de concordancia con la de Parquet (el KMeans depende del orden de
   las filas); 5 manzanas difieren en +-1 servicio por la reproyección.

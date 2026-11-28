@@ -1,0 +1,6 @@
+# Variante de la Fase 2 con variables estandarizadas (z-score) antes del KMeans.
+# Hereda todo de config.yaml. Corrida nueva: el id lleva el sufijo _std.
+# Tras correr scripts/08_elegir_k.py con este archivo, ajustar k_clusters aquí.
+base: config.yaml
+
+estandarizar: true

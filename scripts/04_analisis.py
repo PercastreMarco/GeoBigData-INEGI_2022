@@ -54,6 +54,9 @@ def cargar_config(ruta):
     cfg = cargar_con_base(ruta)            # admite `base:` (herencia, varios niveles)
     cfg.setdefault("metodo_buffer", "poligono")
     cfg.setdefault("tratamiento_suprimidos", "cero")
+    cfg.setdefault("estandarizar", False)
+    if not isinstance(cfg["estandarizar"], bool):
+        raise SystemExit(f"estandarizar debe ser true o false, no '{cfg['estandarizar']}'")
     if cfg["tratamiento_suprimidos"] not in TRATAMIENTOS:
         raise SystemExit(f"tratamiento_suprimidos debe ser uno de {TRATAMIENTOS}, "
                          f"no '{cfg['tratamiento_suprimidos']}'")
@@ -111,6 +114,8 @@ def corrida_id(cfg):
     if cfg.get("metodo_buffer", "poligono") != "poligono":
         cid += "_dexacta"
     cid += SUFIJO_TRATAMIENTO[cfg.get("tratamiento_suprimidos", "cero")]
+    if cfg.get("estandarizar"):
+        cid += "_std"
     if cfg["variables"] != VARIABLES_NOTEBOOK:
         cid += "_v" + hashlib.md5(",".join(cfg["variables"]).encode()).hexdigest()[:6]
     return cid
@@ -226,12 +231,12 @@ def contar_dwithin(manzanas_wkt, puntos_wkt, radio):
     return {cve: int(n) for (cve, _), n in zip(manzanas_wkt, conteos) if n > 0}
 
 
-def analizar(spark, cfg, manzanas, denue):
-    """manzanas llega con valores CRUDOS (negativos = supresión). Aquí se limpian (celda 26),
-    se decide qué manzanas entran al KMeans según tratamiento_suprimidos, y el conteo de
-    negocios se calcula sobre TODAS las manzanas (también las excluidas del KMeans)."""
-    from pyspark.ml.clustering import KMeans
-    from pyspark.ml.feature import VectorAssembler
+def preparar_entrada(cfg, manzanas):
+    """manzanas llega con valores CRUDOS (negativos = supresión). Limpia (celda 26), decide qué manzanas
+    entran al KMeans según tratamiento_suprimidos y arma el vector de características (estandarizado
+    si cfg['estandarizar']). Devuelve (todas, vec): `todas` con todas las manzanas y `vec` solo con las
+    que entran, con la columna `features`. Registra la vista manzanas_todas."""
+    from pyspark.ml.feature import StandardScaler, VectorAssembler
     variables = cfg["variables"]
     trat = cfg["tratamiento_suprimidos"]
     suprimidas = " + ".join(f"if(isnull({v}) or {v} < 0, 1, 0)" for v in variables)
@@ -242,8 +247,24 @@ def analizar(spark, cfg, manzanas, denue):
         entran = todas.filter(f"suprimidas < {len(variables)}")
     elif trat == "excluir_alguna":
         entran = todas.filter("suprimidas = 0")
+    if cfg.get("estandarizar"):
+        # z-score (media 0, desviación 1) para que ninguna variable pese más por su escala
+        ens = VectorAssembler(inputCols=variables, outputCol="features_raw").transform(entran)
+        ens = (StandardScaler(inputCol="features_raw", outputCol="features", withMean=True, withStd=True)
+               .fit(ens).transform(ens))
+    else:
+        ens = VectorAssembler(inputCols=variables, outputCol="features").transform(entran)
+    return todas, ens.cache()
+
+
+def analizar(spark, cfg, manzanas, denue):
+    """manzanas llega con valores CRUDOS (negativos = supresión). Aquí se limpian (celda 26),
+    se decide qué manzanas entran al KMeans según tratamiento_suprimidos, y el conteo de
+    negocios se calcula sobre TODAS las manzanas (también las excluidas del KMeans)."""
+    from pyspark.ml.clustering import KMeans
+    variables = cfg["variables"]
+    todas, vec = preparar_entrada(cfg, manzanas)
     # Celdas 28-29: KMeans
-    vec = VectorAssembler(inputCols=variables, outputCol="features").transform(entran).cache()
     print(f"  particiones de la entrada: {vec.rdd.getNumPartitions()}")
     modelo = KMeans(k=cfg["k_clusters"], seed=cfg["semilla"], maxIter=cfg["max_iter"]).fit(
         vec.select("features"))
@@ -423,7 +444,8 @@ def guardar_en_mongo(cfg, cid, filas, clusters):
                    "nombre_amenidad": cfg["nombre_amenidad"],
                    "radio_buffer_metros": cfg["radio_buffer_metros"],
                    "metodo_buffer": cfg["metodo_buffer"],
-                   "tratamiento_suprimidos": cfg["tratamiento_suprimidos"]}}, upsert=True)
+                   "tratamiento_suprimidos": cfg["tratamiento_suprimidos"],
+                   "estandarizar": cfg["estandarizar"]}}, upsert=True)
 
     # Idempotente: se reemplazan los resultados de esta corrida
     db["resultados_manzanas"].delete_many({"corrida_id": cid})

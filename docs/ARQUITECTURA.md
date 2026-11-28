@@ -126,7 +126,7 @@ a 1500 m. Lo que se añadió al pipeline:
 - **Casos y configuración:** `casos/<caso>/config.yaml` con herencia (`base:`, varios niveles) de `config/base.yaml`;
   utilidades compartidas en `scripts/comun.py`. Los ids de corrida de la Fase 1 no cambiaron.
 - **Parámetros nuevos del config:** `metodo_buffer` (`poligono` | `distancia_exacta`), `tratamiento_suprimidos`
-  (`cero` | `excluir_sin_dato` | `excluir_alguna`), `municipio`, códigos SCIAN de 2, 3 o 6 dígitos (prefijo) y,
+  (`cero` | `excluir_sin_dato` | `excluir_alguna`), `municipio`, `estandarizar`, códigos SCIAN de 2, 3 o 6 dígitos (prefijo) y,
   para los mapas, `colores_categoricos` y `escala_percentil`. El id de corrida lleva el ámbito
   (`01` estado, `01001` municipio).
 - **Municipio:** se filtran las manzanas por los dígitos 3 a 5 del CVEGEO. El DENUE no se filtra: los negocios de
@@ -151,8 +151,8 @@ Hallazgos sobre los datos del SCINCE que condicionan los análisis:
 
 ### Pendiente
 
-- Estandarizar las variables y elegir k con un criterio de ajuste (silueta) para el caso de salud; sería una
-  corrida nueva con otro id.
+- Evaluar otras especificaciones del caso de salud (más variables, como población de 60 años y más y
+  discapacidad). La estandarización y la elección de k ya están hechas (`scripts/08_elegir_k.py`).
 - Soporte de varios estados (revisar la capacidad del M0 de 512 MB) y otros temas y amenidades.
 - Completar las descripciones de variables con el diccionario de datos del SCINCE 2020 y confirmar el significado
   de los códigos negativos.
