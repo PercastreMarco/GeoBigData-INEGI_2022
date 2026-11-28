@@ -135,7 +135,9 @@ def catalogo_scince(cfg, desc, usadas):
     for c in orden:
         s = df[c]
         val = s[s >= 0]
-        tipo = "relativo (%)" if c.endswith("_R") else "absoluto"
+        tipo = "absoluto"
+        if c.endswith("_R"):
+            tipo = "relativo (%)" if (len(val) == 0 or val.max() <= 100.0001) else "relativo, NO es % (máx > 100)"
         info = desc.get(c)
         texto = md(info["descripcion"]) if info else "pendiente"
         pendientes += 0 if info else 1
@@ -154,6 +156,11 @@ def catalogo_scince(cfg, desc, usadas):
         sal.append(f"| {k:g} | {v:,} |")
     if neg.empty:
         sal.append("| (ninguno) | 0 |")
+    if rel_fuera:
+        sal += ["", "Las variables `_R` con máximo > 100 no son porcentajes. El tema Población de SCINCE "
+                "incluye 'medidas' (relación hombres-mujeres, razón de dependencia, edad mediana e "
+                "índice de envejecimiento), que pueden pasar de 100; confirmar cuál es cuál con la "
+                "fuente oficial."]
     sal += ["", f"Verificación: relativas con máximo > 100: {len(rel_fuera)}"
             + (f" ({', '.join(rel_fuera[:10])})" if rel_fuera else "") + f". "
             f"Variables con descripción pendiente: {pendientes} de {len(cols)}.\n"]

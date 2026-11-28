@@ -412,7 +412,7 @@ Convención: un código terminado en `_R` es el indicador **relativo** (porcenta
 | `POB83` | absoluto | pendiente | 67.9% | 32.1% | 0.0 | 0.1 | 22.0 |  |
 | `POB83_R` | relativo (%) | pendiente | 67.9% | 32.1% | 0.0 | 0.1 | 36.0 |  |
 | `POB84` | absoluto | pendiente | 84.8% | 15.2% | 0.0 | 43.4 | 638.0 |  |
-| `POB84_R` | relativo (%) | pendiente | 84.8% | 15.2% | 0.0 | 48.8 | 104.9 |  |
+| `POB84_R` | relativo, NO es % (máx > 100) | pendiente | 84.8% | 15.2% | 0.0 | 48.8 | 104.9 |  |
 | `POB85` | absoluto | pendiente | 51.8% | 48.2% | 0.0 | 2.7 | 31.0 |  |
 | `POB85_R` | relativo (%) | pendiente | 51.8% | 48.2% | 0.0 | 2.2 | 25.0 |  |
 | `POB86` | absoluto | pendiente | 58.6% | 41.4% | 0.0 | 4.9 | 49.0 |  |
@@ -493,16 +493,16 @@ Convención: un código terminado en `_R` es el indicador **relativo** (porcenta
 | `POB123_R` | relativo (%) | pendiente | 69.5% | 30.5% | 0.0 | 0.0 | 11.1 |  |
 | `POB124` | absoluto | pendiente | 71.9% | 28.1% | 0.0 | 0.0 | 11.0 |  |
 | `POB124_R` | relativo (%) | pendiente | 71.9% | 28.1% | 0.0 | 0.0 | 14.5 |  |
-| `POB125_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 98.1 | 1,700.0 |  |
-| `POB126_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 52.1 | 414.3 |  |
-| `POB127_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 40.2 | 176.7 |  |
-| `POB128_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 11.9 | 357.1 |  |
+| `POB125_R` | relativo, NO es % (máx > 100) | pendiente | 85.0% | 15.0% | 0.0 | 98.1 | 1,700.0 |  |
+| `POB126_R` | relativo, NO es % (máx > 100) | pendiente | 85.0% | 15.0% | 0.0 | 52.1 | 414.3 |  |
+| `POB127_R` | relativo, NO es % (máx > 100) | pendiente | 85.0% | 15.0% | 0.0 | 40.2 | 176.7 |  |
+| `POB128_R` | relativo, NO es % (máx > 100) | pendiente | 85.0% | 15.0% | 0.0 | 11.9 | 357.1 |  |
 | `POB129_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 29.3 | 77.0 |  |
 | `POB130_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 30.5 | 88.0 |  |
 | `POB131_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 28.2 | 84.5 |  |
-| `POB132_R` | relativo (%) | pendiente | 84.1% | 15.9% | 0.0 | 68.7 | 4,200.0 |  |
-| `POB133_R` | relativo (%) | pendiente | 82.8% | 17.2% | 0.0 | 74.5 | 3,000.0 |  |
-| `POB134_R` | relativo (%) | pendiente | 82.9% | 17.1% | 0.0 | 57.7 | 1,500.0 |  |
+| `POB132_R` | relativo, NO es % (máx > 100) | pendiente | 84.1% | 15.9% | 0.0 | 68.7 | 4,200.0 |  |
+| `POB133_R` | relativo, NO es % (máx > 100) | pendiente | 82.8% | 17.2% | 0.0 | 74.5 | 3,000.0 |  |
+| `POB134_R` | relativo, NO es % (máx > 100) | pendiente | 82.9% | 17.1% | 0.0 | 57.7 | 1,500.0 |  |
 | `RELIG1` | absoluto | pendiente | 84.9% | 15.1% | 0.0 | 78.7 | 1,145.0 |  |
 | `RELIG1_R` | relativo (%) | pendiente | 84.9% | 15.1% | 0.0 | 88.5 | 100.0 |  |
 | `RELIG2` | absoluto | pendiente | 72.4% | 27.6% | 0.0 | 5.5 | 76.0 |  |
@@ -664,6 +664,8 @@ Valores negativos distintos encontrados en todas las variables y cuántas veces 
 | -9 | 827 |
 | -8 | 997,530 |
 | -6 | 1,821,224 |
+
+Las variables `_R` con máximo > 100 no son porcentajes. El tema Población de SCINCE incluye 'medidas' (relación hombres-mujeres, razón de dependencia, edad mediana e índice de envejecimiento), que pueden pasar de 100; confirmar cuál es cuál con la fuente oficial.
 
 Verificación: relativas con máximo > 100: 8 (POB84_R, POB125_R, POB126_R, POB127_R, POB128_R, POB132_R, POB133_R, POB134_R). Variables con descripción pendiente: 612 de 617.
 
