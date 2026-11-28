@@ -91,6 +91,8 @@ radio_buffer_metros: 1500
 
 Esto permite ejecutar el análisis para cualquier estado, conjunto de variables o giro comercial (por ejemplo, escuelas, bancos, gimnasios) sin tocar el código fuente, simplemente cambiando el archivo de configuración o pasándolo como argumento (`python scripts/04_analisis.py --config casos/<caso>/config.yaml`).
 
+**Implementación (28/11/2026):** la generalización se materializó como una carpeta por caso en `casos/`, cada una con su `config.yaml` que hereda de `config/base.yaml` (CRS y origen de datos). El código en `scripts/` es único. Ver la sección 5.
+
 ## 4. Justificación del orden de las fases
 
 Abordar primero la réplica exacta permite:
@@ -99,7 +101,7 @@ Abordar primero la réplica exacta permite:
 2. Tener un punto de comparación objetivo: si los resultados no coinciden con el notebook original, el error está en la migración de infraestructura, no en un rediseño de la lógica.
 3. Generalizar sobre una base ya probada, reduciendo el riesgo de construir una capa de configuración flexible sobre un pipeline que aún no se sabe si funciona correctamente.
 
-## 5. Estado de implementación (Fase 1 completada, 27/11/2026)
+## 5. Estado de implementación (Fase 1 completada 27/11/2026; primer caso de la Fase 2, 28/11/2026)
 
 La Fase 1 está implementada y validada para Aguascalientes:
 
@@ -115,6 +117,43 @@ La entrada desde Atlas se lee con PyMongo y se construyen los DataFrames de Spar
 
 MongoDB aporta el almacenamiento geoespacial y las consultas por zona, pero no tiene `ST_Buffer`; el join con buffer de 1500 m sigue en Spark + Sedona. Detalle de la validación y de la única diferencia observada (1 de 15,750 manzanas, por el buffer poligonal) en `docs/VALIDACION_ENTRADA_MONGO.md`.
 
-### Pendiente para la Fase 2
+### Fase 2 implementada (primer caso: municipio de Aguascalientes, salud)
 
-Parámetros `metodo_buffer: poligono | distancia_exacta`, soporte de varios estados (revisar capacidad del M0 de 512 MB), y otras variables y amenidades desde `config.yaml`.
+Caso `casos/fase2_aguascalientes_mun` (etiqueta `fase2-aguascalientes-salud`): KMeans (k=4) del perfil de
+derechohabiencia de las manzanas del municipio 001 y conteo de servicios de salud del DENUE (SCIAN 621 y 622)
+a 1500 m. Lo que se añadió al pipeline:
+
+- **Casos y configuración:** `casos/<caso>/config.yaml` con herencia (`base:`, varios niveles) de `config/base.yaml`;
+  utilidades compartidas en `scripts/comun.py`. Los ids de corrida de la Fase 1 no cambiaron.
+- **Parámetros nuevos del config:** `metodo_buffer` (`poligono` | `distancia_exacta`), `tratamiento_suprimidos`
+  (`cero` | `excluir_sin_dato` | `excluir_alguna`), `municipio`, códigos SCIAN de 2, 3 o 6 dígitos (prefijo) y,
+  para los mapas, `colores_categoricos` y `escala_percentil`. El id de corrida lleva el ámbito
+  (`01` estado, `01001` municipio).
+- **Municipio:** se filtran las manzanas por los dígitos 3 a 5 del CVEGEO. El DENUE no se filtra: los negocios de
+  municipios vecinos dentro del radio cuentan, por lo que no hace falta guardar el municipio del DENUE en Atlas.
+- **ETL que fusiona:** las manzanas se actualizan en Atlas con `$set` por variable (`--solo manzanas`), de modo que
+  un caso nuevo añade variables sin borrar las de otro. Atlas guarda solo las variables que usan los casos:
+  las 617 variables de Aguascalientes ocuparían unos 200 MB del M0.
+- **Distancia exacta:** el conteo con `distancia_exacta` usa shapely (`dwithin`); el join por distancia de
+  Sedona 1.2.0 descartó pares en las pruebas.
+
+Hallazgos sobre los datos del SCINCE que condicionan los análisis:
+
+- **Valores suprimidos:** los códigos negativos (-6, -8, -9) son supresión por confidencialidad. Las manzanas con
+  todas las variables suprimidas son prácticamente deshabitadas (población total mediana 0), y la supresión
+  parcial se concentra en manzanas poco pobladas. Esto explica el cluster de menor media de la Fase 1. El
+  significado exacto de cada código no está confirmado con la fuente oficial.
+- **Denominadores de las variables relativas:** no son uniformes. `SALUD1_R` y `SALUD2_R` son porcentaje de la
+  población total; `SALUD3_R` a `SALUD10_R` son porcentaje de la población afiliada (`SALUD1`). Se verificó
+  contra los datos; sumar variables `_R` sin revisarlo da más de 100 %.
+- **Descripciones:** hay 25 de 617 variables con descripción oficial (las 5 de la Fase 1 y `SALUD1` a `SALUD10`,
+  absolutas y relativas); el resto aparece como "pendiente" en `docs/CATALOGO_VARIABLES.md`.
+
+### Pendiente
+
+- Estandarizar las variables y elegir k con un criterio de ajuste (silueta) para el caso de salud; sería una
+  corrida nueva con otro id.
+- Soporte de varios estados (revisar la capacidad del M0 de 512 MB) y otros temas y amenidades.
+- Completar las descripciones de variables con el diccionario de datos del SCINCE 2020 y confirmar el significado
+  de los códigos negativos.
+- Medir el acceso por red vial en lugar de línea recta, y evaluar el Mongo Spark Connector si el volumen crece.
