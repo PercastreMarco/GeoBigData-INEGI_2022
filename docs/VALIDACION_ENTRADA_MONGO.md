@@ -55,3 +55,13 @@ Diagnóstico reproducible: `python scripts/05_diagnostico_borde.py --cvegeo 0100
 
 ### Advertencia técnica
 `ST_Distance(a, b) <= radio` en el `WHERE` de un join de Sedona 1.2.0 devolvió menos pares de los correctos (14,577 manzanas, menos que el método poligonal, lo cual es geométricamente imposible). La distancia exacta se calcula por eso con `shapely` (`STRtree` con `dwithin`) y se valida contra la corrida poligonal guardada.
+
+## Hallazgo: el cluster de menor media agrupa datos suprimidos (27/11/2026)
+
+En los Parquet de SCINCE 2020 los datos suprimidos o no aplicables se codifican como números negativos (-6, -8 y -9; ver `docs/CATALOGO_VARIABLES.md`, sección 1.3). El notebook convierte nulos y negativos en 0 antes del KMeans (celda 26), y nuestro ETL aplica la misma limpieza al cargar a Atlas, por lo que Atlas ya no conserva esos códigos.
+
+Para las 5 variables del análisis, el porcentaje de manzanas con código negativo es: `ECO1_R` 15.2 %, `EDU46_R` 26.6 %, `VIV82_R` 23.7 %, `VIV83_R` 32.6 %, `VIV84_R` 36.9 %.
+
+Comprobación contra el Parquet original: el cluster de menor `ECO1_R` (2,416 manzanas) contiene 2,365 manzanas con las 5 variables negativas a la vez (97.9 %), y esas 2,365 son todas las que existen en Aguascalientes con esa condición. Es decir, ese cluster agrupa manzanas con datos suprimidos, no manzanas con baja actividad económica. El significado de cada código negativo está pendiente de confirmarse con la fuente oficial.
+
+Consecuencias: la réplica reproduce el notebook, incluido este artefacto; la interpretación del cluster debe tener en cuenta que mezcla "sin dato" con valores cero. Propuesta para la siguiente etapa: guardar los valores crudos en Atlas (negativo como nulo o conservando el código), aplicar la limpieza al analizar y ofrecer una opción en `config.yaml` para tratar las manzanas suprimidas (0, como el notebook, o excluirlas del KMeans y etiquetarlas como "sin dato").

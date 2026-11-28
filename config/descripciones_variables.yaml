@@ -1,0 +1,19 @@
+# Descripciones verificadas de variables. Lo que no esté aquí aparece como "pendiente" en
+# docs/CATALOGO_VARIABLES.md. Agregar entradas conforme se confirmen con la fuente oficial.
+# Campo "fuente": de dónde sale la descripción.
+scince:
+  ECO1_R:
+    descripcion: "Población económicamente activa (indicador relativo, %)"
+    fuente: "alias del notebook original (config.yaml); rango observado 0-100 confirma que es porcentaje"
+  EDU46_R:
+    descripcion: "Población con educación superior (indicador relativo, %)"
+    fuente: "alias del notebook original (config.yaml); rango observado 0-100"
+  VIV82_R:
+    descripcion: "Viviendas particulares habitadas con servicio de televisión de paga (relativo, %)"
+    fuente: "alias del notebook; concepto confirmado en la síntesis metodológica del INV 2020 de INEGI"
+  VIV83_R:
+    descripcion: "Viviendas particulares habitadas con servicio de películas, música o videos de paga por Internet ('streaming') (relativo, %)"
+    fuente: "alias del notebook; variable del Censo 2020 en el diccionario de datos del RNM de INEGI (catálogo 632)"
+  VIV84_R:
+    descripcion: "Viviendas particulares habitadas con consola de videojuegos (relativo, %)"
+    fuente: "alias del notebook; concepto confirmado en la síntesis metodológica del INV 2020 de INEGI"
