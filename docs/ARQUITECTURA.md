@@ -89,7 +89,7 @@ nombre_amenidad: "Farmacias"
 radio_buffer_metros: 1500
 ```
 
-Esto permite ejecutar el análisis para cualquier estado, conjunto de variables o giro comercial (por ejemplo, escuelas, bancos, gimnasios) sin tocar el código fuente, simplemente cambiando el archivo de configuración o pasándolo como argumento (`python run_analysis.py --config config_jalisco.yaml`).
+Esto permite ejecutar el análisis para cualquier estado, conjunto de variables o giro comercial (por ejemplo, escuelas, bancos, gimnasios) sin tocar el código fuente, simplemente cambiando el archivo de configuración o pasándolo como argumento (`python scripts/04_analisis.py --config casos/<caso>/config.yaml`).
 
 ## 4. Justificación del orden de las fases
 
