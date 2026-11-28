@@ -37,9 +37,35 @@ def cargar_yaml(ruta):
         return yaml.safe_load(f)
 
 
+VARIABLES_NOTEBOOK = ["ECO1_R", "EDU46_R", "VIV82_R", "VIV83_R", "VIV84_R"]
+METODOS_BUFFER = ("poligono", "distancia_exacta")
+
+
+def cargar_config(ruta):
+    """Lee el YAML, aplica valores por defecto y valida lo que cambia entre corridas."""
+    cfg = cargar_yaml(ruta)
+    if "base" in cfg:                      # config que hereda de otra y solo cambia lo suyo
+        base = cargar_yaml(Path(ruta).parent / cfg.pop("base"))
+        base.update(cfg)
+        cfg = base
+    cfg.setdefault("metodo_buffer", "poligono")
+    if cfg["metodo_buffer"] not in METODOS_BUFFER:
+        raise SystemExit(f"metodo_buffer debe ser uno de {METODOS_BUFFER}, no '{cfg['metodo_buffer']}'")
+    cfg["codigo_actividad_interes"] = [str(c) for c in cfg["codigo_actividad_interes"]]
+    return cfg
+
+
 def corrida_id(cfg):
+    """Identificador estable de la corrida. Las farmacias de la Fase 1 conservan su id original;
+    solo se agregan sufijos cuando algo se aparta de ese caso (método de buffer, variables)."""
+    import hashlib
     codigos = "-".join(cfg["codigo_actividad_interes"])
-    return f'{cfg["entidad_clave"]}_k{cfg["k_clusters"]}_{codigos}_r{cfg["radio_buffer_metros"]}'
+    cid = f'{cfg["entidad_clave"]}_k{cfg["k_clusters"]}_{codigos}_r{cfg["radio_buffer_metros"]}'
+    if cfg.get("metodo_buffer", "poligono") != "poligono":
+        cid += "_dexacta"
+    if cfg["variables"] != VARIABLES_NOTEBOOK:
+        cid += "_v" + hashlib.md5(",".join(cfg["variables"]).encode()).hexdigest()[:6]
+    return cid
 
 
 # ---------------------------------------------------------------------- Spark
@@ -122,6 +148,27 @@ def leer_entrada_mongo(spark, cfg, db, particiones=None):
     return manzanas, denue
 
 
+def condicion_espacial(cfg):
+    """Predicado SQL del join manzana-negocio para el método 'poligono' (réplica del notebook:
+    buffer poligonal de JTS). El método 'distancia_exacta' no usa SQL: ver contar_dwithin."""
+    return f"ST_Intersects(result_kmeans.geometry, ST_Buffer(denue.geometry, {cfg['radio_buffer_metros']}))"
+
+
+def contar_dwithin(manzanas_wkt, puntos_wkt, radio):
+    """Negocios a distancia <= radio de cada manzana, con shapely (STRtree + dwithin).
+    Evita el join por distancia de Sedona 1.2.0, que en la práctica descartó pares.
+    manzanas_wkt: lista de (CVEGEO, wkt); puntos_wkt: lista de wkt. Devuelve {CVEGEO: n}."""
+    import numpy as np
+    import shapely
+    if not puntos_wkt:
+        return {}
+    arbol = shapely.STRtree(shapely.from_wkt(puntos_wkt))
+    geoms = shapely.from_wkt([w for _, w in manzanas_wkt])
+    idx_manzana, _ = arbol.query(geoms, predicate="dwithin", distance=radio)
+    conteos = np.bincount(idx_manzana, minlength=len(geoms))
+    return {cve: int(n) for (cve, _), n in zip(manzanas_wkt, conteos) if n > 0}
+
+
 def analizar(spark, cfg, manzanas, denue):
     from pyspark.ml.clustering import KMeans
     from pyspark.ml.feature import VectorAssembler
@@ -141,11 +188,20 @@ def analizar(spark, cfg, manzanas, denue):
     # Celda 44: manzanas que intersectan el buffer de cada negocio de interés
     denue.createOrReplaceTempView("denue")
     codigos = ",".join(f"'{c}'" for c in cfg["codigo_actividad_interes"])
-    radio = cfg["radio_buffer_metros"]
+    if cfg.get("metodo_buffer", "poligono") == "distancia_exacta":
+        base = [r.asDict() for r in resultado.select("CVEGEO", *variables, "prediction").collect()]
+        m_wkt = [(r.CVEGEO, r.wkt) for r in
+                 spark.sql("select CVEGEO, ST_AsText(geometry) as wkt from result_kmeans").collect()]
+        d_wkt = [r.wkt for r in spark.sql(
+            f"select ST_AsText(geometry) as wkt from denue where codigo_act in ({codigos})").collect()]
+        cuentas = contar_dwithin(m_wkt, d_wkt, cfg["radio_buffer_metros"])
+        for f in base:
+            f["n_farma"] = cuentas.get(f["CVEGEO"], 0)
+        return base, clusters
     farmacias = spark.sql(
         f"select CVEGEO, count(*) as n_farma from result_kmeans, denue "
         f"where denue.codigo_act in ({codigos}) "
-        f"and ST_Intersects(result_kmeans.geometry, ST_Buffer(denue.geometry, {radio})) "
+        f"and {condicion_espacial(cfg)} "
         f"group by CVEGEO")
     filas = [r.asDict() for r in resultado.select("CVEGEO", *variables, "prediction")
              .join(farmacias, "CVEGEO", "left").collect()]
@@ -155,10 +211,48 @@ def analizar(spark, cfg, manzanas, denue):
 
 
 # ----------------------------------------------------------------- comparación
+def resumen(cfg, filas, clusters):
+    """Resumen de una corrida que no tiene referencia en el notebook."""
+    nombre = cfg["nombre_amenidad"]
+    con = [f["n_farma"] for f in filas if f["n_farma"] > 0]
+    print(f"\nResumen ({nombre}, {cfg['radio_buffer_metros']} m, método {cfg['metodo_buffer']}):")
+    print(f"  clusters (k={cfg['k_clusters']}): conteos "
+          + ", ".join(str(c["conteo"]) for c in clusters) + " (orden por la 1a variable)")
+    print(f"  manzanas con al menos un negocio de interés: {len(con):,} de {len(filas):,}"
+          + (f"; máximo por manzana: {max(con)}" if con else ""))
+
+
+def comparar_metodos(db, cfg, filas):
+    """Sanidad: la distancia exacta debe contar al menos lo que cuenta el buffer poligonal."""
+    import copy
+    cfg_pol = copy.deepcopy(cfg)
+    cfg_pol["metodo_buffer"] = "poligono"
+    cid_pol = corrida_id(cfg_pol)
+    pol = {d["cvegeo"]: d["n_amenidad"] for d in
+           db["resultados_manzanas"].find({"corrida_id": cid_pol}, {"cvegeo": 1, "n_amenidad": 1})}
+    if not pol:
+        print(f"\nNo hay corrida poligonal '{cid_pol}' en Atlas para comparar los métodos.")
+        return
+    menos = [(f["CVEGEO"], f["n_farma"], pol[f["CVEGEO"]]) for f in filas
+             if f["CVEGEO"] in pol and f["n_farma"] < pol[f["CVEGEO"]]]
+    mas = [(f["n_farma"] - pol[f["CVEGEO"]]) for f in filas
+           if f["CVEGEO"] in pol and f["n_farma"] > pol[f["CVEGEO"]]]
+    con_ex = sum(1 for f in filas if f["n_farma"] > 0)
+    con_pol = sum(1 for v in pol.values() if v > 0)
+    print(f"\nComparación de métodos contra la corrida poligonal ('{cid_pol}'):")
+    print(f"  manzanas con negocio: exacta {con_ex:,} vs poligonal {con_pol:,}")
+    print(f"  manzanas donde la exacta cuenta MENOS que la poligonal: {len(menos)}"
+          f"  {'OK' if not menos else 'REVISAR: imposible geométricamente'}")
+    for cve, ex, po in menos[:10]:
+        print(f"    {cve}: exacta={ex}  poligonal={po}")
+    print(f"  manzanas donde la exacta cuenta MÁS: {len(mas):,}"
+          + (f" (diferencia máxima {max(mas)})" if mas else ""))
+
+
 def comparar(cfg, filas, clusters, ref):
     """Compara con el notebook. Devuelve True si todo coincide."""
     aplica = ref["aplica_a"]
-    if any(cfg.get(k) != v for k, v in aplica.items()):
+    if cfg.get("metodo_buffer", "poligono") != "poligono" or any(cfg.get(k) != v for k, v in aplica.items()):
         print("Referencia del notebook no aplica a esta configuración; se omite la comparación.")
         return None
     todo_ok = True
@@ -298,9 +392,10 @@ def main():
                     help="particiones de la entrada Mongo (para probar sensibilidad del KMeans)")
     ap.add_argument("--sin-mongo", action="store_true", help="con entrada parquet: no escribe en Atlas")
     a = ap.parse_args()
-    cfg = cargar_yaml(a.config)
+    cfg = cargar_config(a.config)
     cid = corrida_id(cfg)
-    print(f"Corrida: {cid}   entrada: {a.entrada}")
+    print(f"Corrida: {cid}   entrada: {a.entrada}   amenidad: {cfg['nombre_amenidad']}"
+          f"   método de buffer: {cfg['metodo_buffer']}")
 
     db_lectura = _db_lectura() if a.entrada == "mongo" else None
     spark = crear_spark(a.nucleos)
@@ -314,7 +409,12 @@ def main():
     print(f"  manzanas analizadas: {len(filas):,}")
     ref = cargar_yaml(a.referencia) if Path(a.referencia).exists() else None
     if ref:
-        comparar(cfg, filas, clusters, ref)
+        if comparar(cfg, filas, clusters, ref) is None:
+            resumen(cfg, filas, clusters)
+    else:
+        resumen(cfg, filas, clusters)
+    if cfg["metodo_buffer"] == "distancia_exacta":
+        comparar_metodos(_db_lectura(), cfg, filas)
     if a.entrada == "mongo":
         comparar_con_guardada(db_lectura, cid, cfg, filas)
     elif not a.sin_mongo:

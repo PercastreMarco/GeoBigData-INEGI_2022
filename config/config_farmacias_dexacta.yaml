@@ -1,0 +1,3 @@
+# Fase 2: farmacias con distancia exacta en lugar del buffer poligonal del notebook.
+base: config.yaml
+metodo_buffer: distancia_exacta

@@ -38,3 +38,20 @@ La Fase 1 conserva el método del notebook. Para la Fase 2 se plantea un paráme
 `metodo_buffer: poligono | distancia_exacta` en `config/config.yaml`.
 
 Diagnóstico reproducible: `python scripts/05_diagnostico_borde.py --cvegeo 0100500010124003`.
+
+## Fase 2: parametrización y método de buffer (27/11/2026)
+
+`config/config.yaml` admite `metodo_buffer: poligono | distancia_exacta` (por defecto `poligono`, réplica del notebook). Las corridas alternativas se definen con YAML que heredan de `config.yaml` (`base: config.yaml`), por ejemplo `config/config_bancos_ags.yaml` y `config/config_farmacias_dexacta.yaml`. El id de corrida agrega `_dexacta` o un sufijo `_v<hash>` solo cuando se aparta del caso del notebook.
+
+### Bancos (SCIAN 522110, 1500 m)
+- 797 negocios; 13,909 de 15,750 manzanas con al menos un banco; máximo 162 por manzana.
+- Entrada desde Mongo vs Parquet: variables idénticas, clusters concordantes al 100 %, y `n_amenidad` distinto en 3 manzanas (±1, en ambos sentidos): ruido de milímetros de la reproyección en el borde.
+
+### Distancia exacta vs buffer poligonal (farmacias)
+- La distancia exacta no cuenta menos en ninguna manzana (0 de 15,750).
+- Cuenta más en 1,182 manzanas (7.5 %), con diferencia máxima de 4 farmacias.
+- Manzanas con al menos una farmacia: 14,655 (exacta) vs 14,645 (poligonal).
+- Los clusters no cambian: el método solo afecta `n_amenidad`.
+
+### Advertencia técnica
+`ST_Distance(a, b) <= radio` en el `WHERE` de un join de Sedona 1.2.0 devolvió menos pares de los correctos (14,577 manzanas, menos que el método poligonal, lo cual es geométricamente imposible). La distancia exacta se calcula por eso con `shapely` (`STRtree` con `dwithin`) y se valida contra la corrida poligonal guardada.

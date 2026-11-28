@@ -1,6 +1,6 @@
 """Mapas interactivos (Folium) leyendo de MongoDB Atlas.
 
-Genera dos HTML en salidas/:
+Genera dos HTML en salidas/<id de la corrida>/ (usa --config para elegir la corrida):
   - mapa_clusters.html : manzanas coloreadas por cluster (celdas 37-40 del notebook).
   - mapa_farmacias.html: manzanas coloreadas por número de farmacias a 1500 m (celdas 44-47).
 
@@ -41,9 +41,14 @@ def mapa_base(centro_mapa, zoom, tiles):
     return folium.Map(location=centro_mapa, zoom_start=zoom, tiles=tiles)
 
 
-def corrida_id(cfg):
-    codigos = "-".join(cfg["codigo_actividad_interes"])
-    return f'{cfg["entidad_clave"]}_k{cfg["k_clusters"]}_{codigos}_r{cfg["radio_buffer_metros"]}'
+def cargar_config_y_corrida(ruta):
+    """Reutiliza cargar_config y corrida_id de 04_analisis.py para que el id sea idéntico."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("analisis", Path(__file__).with_name("04_analisis.py"))
+    an = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(an)
+    cfg = an.cargar_config(ruta)
+    return cfg, an.corrida_id(cfg)
 
 
 def db_lectura():
@@ -58,9 +63,10 @@ def colores_por_rango(clusters, variable):
     """cluster -> color, por posición ordenada por la media de `variable` (ascendente)."""
     orden = [c["cluster"] for c in sorted(clusters, key=lambda c: c["medias"][variable])]
     n = len(orden)
+    verdes = max(1, n // 5)          # el quinto superior (k=5: 1 cluster)
     colores = {}
     for pos, cl in enumerate(orden):
-        colores[cl] = "green" if pos == n - 1 else ("red" if pos < 2 else "yellow")
+        colores[cl] = "green" if pos >= n - verdes else ("red" if pos < n / 3 else "yellow")
     return colores
 
 
@@ -136,13 +142,12 @@ def main():
                          "los HTML abiertos como archivo (sin Referer); CartoDB exige API key; "
                          "Esri gris claro funciona desde archivo y sin llave")
     a = ap.parse_args()
-    cfg = cargar_yaml(a.config)
-    cid = corrida_id(cfg)
-    print(f"Corrida: {cid}")
+    cfg, cid = cargar_config_y_corrida(a.config)
+    print(f"Corrida: {cid}   amenidad: {cfg['nombre_amenidad']}")
     resultados, clusters, geoms = leer_datos(db_lectura(), cid)
     print(f"  leídas {len(resultados):,} manzanas y {len(clusters)} clusters de Atlas")
-    salida = Path(a.salida)
-    salida.mkdir(exist_ok=True)
+    salida = Path(a.salida) / cid          # una carpeta por corrida: no se pisan entre sí
+    salida.mkdir(parents=True, exist_ok=True)
     c = centro(geoms)
     mapa_clusters(resultados, clusters, geoms, cfg, c, a.tiles).save(salida / "mapa_clusters.html")
     m2, n = mapa_farmacias(resultados, geoms, cfg, c, a.incluir_ceros, a.tiles)

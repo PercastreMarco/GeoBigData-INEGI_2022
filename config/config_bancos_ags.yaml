@@ -1,0 +1,5 @@
+# Fase 2: mismo análisis de Aguascalientes con otra amenidad (bancos). Hereda de config.yaml.
+base: config.yaml
+codigo_actividad_interes: ["522110"]
+nombre_amenidad: "Bancos"
+radio_buffer_metros: 1500
