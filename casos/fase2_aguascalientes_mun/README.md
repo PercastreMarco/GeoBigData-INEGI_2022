@@ -24,6 +24,12 @@ python scripts/03_cargar_mongodb.py --config casos/fase2_aguascalientes_mun/conf
 python scripts/04_analisis.py --config casos/fase2_aguascalientes_mun/config.yaml
 python scripts/04_analisis.py --config casos/fase2_aguascalientes_mun/config.yaml --entrada mongo
 python scripts/06_mapas.py --config casos/fase2_aguascalientes_mun/config.yaml
+
+# Corrida principal (estandarizada), elección de k y gráfico de radar
+python scripts/08_elegir_k.py --config casos/fase2_aguascalientes_mun/config_estandarizado.yaml
+python scripts/04_analisis.py --config casos/fase2_aguascalientes_mun/config_estandarizado.yaml
+python scripts/06_mapas.py --config casos/fase2_aguascalientes_mun/config_estandarizado.yaml
+python scripts/09_grafico_radar.py --config casos/fase2_aguascalientes_mun/config_estandarizado.yaml
 ```
 
 ## Elección de k y estandarización
@@ -61,6 +67,68 @@ KMeans y 3,825 fuera por datos suprimidos. Medias en unidades originales.
 - **Cluster 1**: mayor población sin afiliación (31.4 %) y, a la vez, la mejor oferta cercana (mediana 80).
 - Las manzanas fuera del KMeans reúnen 230 de las 538 manzanas sin ningún servicio (43 %).
 - La oferta de servicios cae del centro a la periferia (mapa de servicios).
+
+## Interpretación
+
+### Perfil de los clusters
+
+![Comparación de clusters: perfil de derechohabiencia de la corrida estandarizada](radar_config_estandarizado.png)
+
+*Cada eje es una variable y cada línea un cluster; los colores son los del mapa de clusters. Los ejes no
+tienen el mismo denominador: sin afiliación es porcentaje de la población total; IMSS e ISSSTE son porcentaje
+de la población afiliada. Gráfico generado con `scripts/09_grafico_radar.py`.*
+
+### Lectura técnica
+
+- **Qué se hizo.** KMeans (k=4, semilla 1) sobre tres indicadores relativos del SCINCE 2020 (`SALUD2_R`,
+  `SALUD3_R`, `SALUD4_R`), estandarizados con z-score, para las 7,205 manzanas del municipio 001 con las tres
+  variables completas. A cada manzana (las 11,030, también las excluidas) se le contó el número de unidades
+  económicas del DENUE de los SCIAN 621 y 622 a 1,500 m, por distancia exacta.
+- **Denominadores distintos.** `SALUD2_R` es porcentaje de la población total; `SALUD3_R` y `SALUD4_R` son
+  porcentaje de la población afiliada (`SALUD1`). No son sumables entre sí, y el gráfico de radar compara
+  magnitudes en escalas que no son homogéneas.
+- **Calidad de la partición.** La silueta con k=4 es 0.456 (menor a 0.5: estructura moderada, con
+  solapamiento entre grupos). El índice de Rand ajustado contra la corrida sin estandarizar es 0.257, de modo
+  que la partición es sensible a la escala de las variables. Son estables el cluster ISSSTE (98 % de coincidencia)
+  y el de menor peso del IMSS (87 %); no lo es el reparto de la masa de manzanas con IMSS dominante o mixto.
+- **Acceso.** El conteo de unidades de salud cae de forma continua del centro a la periferia (de cientos de
+  unidades a 1,500 m en el centro hasta valores cercanos a cero en las orillas). Las medianas por cluster
+  (38 a 80) son cercanas entre sí frente a ese rango. No se hicieron pruebas de significancia: las diferencias
+  entre clusters son descriptivas.
+- **Relación entre afiliación y oferta.** No hay base para afirmar que las zonas con más población sin
+  afiliación tengan menos oferta cercana: el cluster con 31.4 % sin afiliación tiene la mediana más alta
+  (80) y la menor proporción de manzanas sin ninguna unidad (3.5 %).
+- **Alcance.** Es un análisis descriptivo y transversal (Censo 2020 y DENUE 05/2022), sin inferencia causal. El
+  indicador cuenta establecimientos, no capacidad, calidad ni disponibilidad real, y mide línea recta, no el
+  recorrido por calles. Se excluyó el 34.7 % de las manzanas (3,825) por valores suprimidos; son las menos
+  pobladas y reúnen 230 de las 538 manzanas sin ninguna unidad, así que la cobertura en zonas poco pobladas
+  queda subrepresentada.
+
+### En palabras sencillas
+
+Se agruparon las manzanas del municipio según cómo está atendida su gente en salud y se midió cuántos
+consultorios y hospitales hay a menos de 1.5 km de cada una. Salen cuatro tipos de zonas:
+
+1. **Zonas del IMSS (cluster 0, el grupo más grande, 3,456 manzanas).** Casi todos los afiliados están en el IMSS y
+   hay pocas personas sin servicio de salud (14 de cada 100). Tienen pocos consultorios y hospitales cerca.
+2. **Zonas del ISSSTE (cluster 2).** Cerca de 3 de cada 10 afiliados son trabajadores del Estado (ISSSTE).
+3. **Zonas con otras instituciones (cluster 3), sobre todo en las orillas de la ciudad.** Aquí el IMSS pesa menos
+   (la mitad de los afiliados) y es donde menos consultorios y hospitales hay cerca: 6 de cada 100 manzanas
+   no tienen ninguno.
+4. **Zonas con más gente sin servicio de salud (cluster 1).** Unas 31 de cada 100 personas no están afiliadas a
+   ninguna institución, pero estas zonas tienen más consultorios y hospitales cerca que las demás.
+
+Lo más claro del estudio es el patrón del mapa: los consultorios y hospitales se concentran en el centro y
+disminuyen hacia las orillas, sea cual sea el tipo de zona.
+
+Lo que **no** se puede concluir:
+- Que las zonas con más personas sin afiliación estén peor atendidas: en estos datos están mejor servidas en
+  cuanto a cercanía.
+- Que tener un consultorio cerca signifique poder usarlo: faltan datos de costo, capacidad y afiliación efectiva.
+  "Sin afiliación" significa no tener derecho a servicios médicos por ninguna institución, no que no se
+  atiendan en consultorios privados.
+- Que los resultados valgan para toda la ciudad: una de cada tres manzanas quedó fuera del análisis porque el
+  INEGI reserva los datos de manzanas con muy poca población.
 
 ## Sensibilidad: sin estandarizar
 

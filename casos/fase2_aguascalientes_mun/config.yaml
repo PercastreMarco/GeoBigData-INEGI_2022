@@ -14,6 +14,11 @@ alias_variables:
   SALUD2_R: "Sin afiliación a servicios de salud"
   SALUD3_R: "Afiliada al IMSS"
   SALUD4_R: "Afiliada al ISSSTE"
+# Etiquetas del gráfico de radar: incluyen el denominador de cada variable (no es el mismo).
+etiquetas_radar:
+  SALUD2_R: "Sin afiliación (% de la población total)"
+  SALUD3_R: "IMSS (% de la población afiliada)"
+  SALUD4_R: "ISSSTE (% de la población afiliada)"
 
 k_clusters: 4
 semilla: 1
