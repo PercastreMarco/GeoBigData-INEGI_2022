@@ -1,0 +1,227 @@
+# Proyecto final: rezago educativo y cobertura escolar en Guanajuato, con enfoque actuarial y base documental
+
+**Estado:** borrador v0.3 (29-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos y dashboard. Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
+**Motor:** MongoDB (Atlas M0). **Alcance geográfico:** estado de Guanajuato (clave `11`, 46 municipios).
+**Fuentes:** SCINCE 2020 (INEGI, nivel manzana urbana) y DENUE 05/2022 (INEGI, establecimientos del sector 61, servicios educativos).
+
+---
+
+## 1. Problema
+
+En Guanajuato la planeación de oferta educativa y de apoyos suele apoyarse en cifras municipales. Esos totales ocultan lo que pasa dentro de cada municipio: hay manzanas con mucha población en edad escolar que quedan lejos de una escuela del nivel que les corresponde, y que además se ubican en hogares con menor capacidad económica. La solución propuesta es una base de datos documental a nivel de manzana que une el censo 2020 con las escuelas registradas en el DENUE, y que permite preguntar por zonas concretas, no por promedios.
+
+El enfoque es actuarial en el sentido de tratar el rezago educativo como un riesgo medible:
+
+- **Exposición:** población en edad escolar de cada manzana, por nivel: 3 a 5 años (preescolar), 6 a 11 (primaria) y 12 a 14 (secundaria).
+- **Frecuencia:** porcentaje de esa población que no asiste a la escuela (`EDU4_R`, `EDU10_R` y `EDU16_R`; la población de referencia es el propio grupo de edad).
+- **Casos:** el SCINCE publica además el conteo de personas que no asisten (`EDU4`, `EDU10`, `EDU16`), así que los casos se observan; la frecuencia sirve para comparar zonas de distinto tamaño.
+- **Factores agravantes:** distancia a la escuela más cercana del nivel correspondiente y vulnerabilidad económica y educativa del entorno (desocupación, escolaridad de los adultos, bienes de la vivienda).
+
+Con ellos se construye un índice de riesgo por manzana, con versión y parámetros explícitos.
+
+**Quién lo usaría y qué decisión apoya:**
+
+- Un analista de planeación educativa (estatal o municipal) que decide dónde ubicar nueva oferta o programas de apoyo.
+- Como uso secundario, un analista de una entidad que ofrece seguros o ahorro educativo, que decide en qué zonas hay demanda potencial.
+
+**Límites que se declaran desde el inicio:**
+
+- No hay matrícula ni capacidad de cada escuela. El DENUE solo da el estrato de personal ocupado, que sería una aproximación al tamaño, no al cupo **[PENDIENTE: decidir si se usa y cómo se rotula]**.
+- El censo es de 2020 y el DENUE de 2022, con la pandemia de por medio.
+- El SCINCE tiene indicadores de asistencia escolar solo para 3 a 14 años. Media superior (15 a 17) se conoce únicamente por escolaridad alcanzada (`EDU43_R`), así que no tiene frecuencia de inasistencia y entra solo como contexto.
+- El SCINCE no muestra indicadores con valor 1 o 2 (confidencialidad), y en manzanas con una o dos viviendas habitadas solo publica VIV0, VIV1 y POB1. Los conteos de inasistencia por manzana son pequeños, así que justo ahí cae la supresión: en nuestro Parquet `EDU4` tiene dato en 53.4% de las manzanas. El dato faltante no es cero. Si la regla de 1 o 2 fuera la única causa de supresión, una suma por AGEB o municipio quedaría acotada entre la suma publicada y esa suma más 2 por cada manzana suprimida **[PENDIENTE: comprobarlo, hay que confirmar el significado de −6, −8 y −9 y si hay supresión complementaria]**.
+- Una escuela cercana no implica que la manzana tenga lugar en ella.
+
+## 2. Preguntas que se responderán con los datos
+
+Expresadas en términos del problema; la técnica con la que se resuelven es una decisión posterior.
+
+1. **Brecha de cobertura.** ¿Qué manzanas tienen población en edad escolar relevante y no cuentan con ninguna escuela del nivel correspondiente a menos de una distancia razonable (por ejemplo 1 km en preescolar y primaria, 3 km en secundaria)?
+2. **Oferta alrededor de un punto.** Dada una ubicación (una colonia, una dirección), ¿qué escuelas de cada nivel hay cerca, ordenadas por distancia, y de qué tamaño aproximado son?
+3. **Concentración territorial.** ¿Qué municipios concentran más casos esperados de inasistencia sin cobertura cercana, y cómo cambia el orden si se mira por tamaño de población o por casos esperados?
+4. **Riesgo combinado.** ¿Qué manzanas acumulan a la vez alta exposición, alta inasistencia, lejanía y vulnerabilidad económica, y cuáles son las 50 prioritarias de cada municipio?
+5. **Búsqueda de escuelas.** ¿Cómo localizar escuelas por nombre o por palabras del nombre (por ejemplo, "telesecundaria", "técnica", "CONALEP") y ver qué zonas atienden?
+
+Cada pregunta ejercita un patrón de consulta distinto, para poder justificar un índice por patrón:
+
+| Pregunta | Patrón | Índice candidato |
+|---|---|---|
+| 1 | filtro de varios campos + geoespacial | compuesto sobre `municipio` y cobertura |
+| 2 | consulta puntual por cercanía | 2dsphere sobre `escuelas.ubicacion` |
+| 3 | agregación por municipio | índice de apoyo sobre `municipio` |
+| 4 | filtro + orden + límite | compuesto sobre `municipio` e índice de riesgo |
+| 5 | búsqueda de texto | índice de texto sobre `nombre` |
+
+## 3. Modelo documental
+
+### Colecciones
+
+| Colección | Papel | Contenido |
+|---|---|---|
+| `manzanas` | **principal** | Una manzana por documento: variables del SCINCE seleccionadas, cobertura escolar calculada e índice de riesgo. |
+| `escuelas` | relacionada | Establecimientos del sector 61 del DENUE, un documento por escuela. |
+| `municipios` | relacionada (catálogo) | 46 documentos con nombre, clave y agregados precalculados. |
+
+### Documento representativo: `manzanas`
+
+Los valores son **ilustrativos**. La estructura es la propuesta, no los datos reales.
+
+```json
+{
+  "_id": "1102000010123045",
+  "entidad": "11",
+  "municipio": "020",
+  "localidad": "0001",
+  "ageb": "0123",
+  "centroide": { "type": "Point", "coordinates": [-101.68, 21.12] },
+  "variables": {
+    "POB1": 214,
+    "EDU4": 4,
+    "EDU4_R": 9.8,
+    "EDU16_R": 6.1,
+    "EDU40_R": 47.2,
+    "EDU49_R": 8.4,
+    "ECO1_R": 58.3,
+    "ECO25_R": 3.9,
+    "VIV82_R": 41.7
+  },
+  "variables_suprimidas": ["EDU10", "EDU10_R"],
+  "cobertura_escolar": {
+    "primaria": {
+      "n_1km": 2,
+      "mas_cercana": { "escuela_id": "9999001", "dist_m": 410 }
+    },
+    "secundaria": {
+      "n_3km": 1,
+      "mas_cercana": { "escuela_id": "9999002", "dist_m": 1850 }
+    }
+  },
+  "riesgo": { "indice": 0.37, "version": "v0", "corrida_id": "11_gto_v0_r1" },
+  "meta": { "fuente": "SCINCE 2020", "carga": "2026-12-01" }
+}
+```
+
+### Documento representativo: `escuelas`
+
+Nombre y datos de ejemplo ficticios.
+
+```json
+{
+  "_id": "9999001",
+  "nombre": "PRIMARIA EJEMPLO",
+  "scian": { "clase": "611122", "rama": "6111", "sector": "61" },
+  "nivel": "primaria",
+  "sostenimiento": "publico",
+  "per_ocu": "31 a 50 personas",
+  "ubicacion": { "type": "Point", "coordinates": [-101.681, 21.118] },
+  "municipio": "020",
+  "manzana_id": "1102000010123045"
+}
+```
+
+### Decisiones de anidamiento y referencia
+
+| Decisión | Justificación |
+|---|---|
+| `variables` anidadas como subdocumento dentro de la manzana. | Se leen siempre junto con la manzana, son un conjunto acotado y estable, y evitan una colección con un documento por variable. |
+| `cobertura_escolar` anidada, con un objeto por nivel (no arreglo). | Son pocos niveles y se leen con la manzana. Un objeto permite indexar `cobertura_escolar.primaria.mas_cercana.dist_m` con un índice normal, sin multikey. Es un valor **calculado** al cargar, no una referencia en vivo. |
+| `escuelas` como colección aparte, referenciada por `escuela_id`. | Una escuela atiende a muchas manzanas y su cantidad no está acotada dentro de una manzana. Anidarla duplicaría documentos y complicaría las actualizaciones. |
+| `manzana_id` en la escuela. | Permite pasar de la escuela a su manzana. Se calcula una vez por contención espacial **[PENDIENTE: confirmar que todas las escuelas caen en alguna manzana urbana; las rurales no]**. |
+| Agregados precalculados en `municipios`. | La pregunta 3 se consulta a menudo y recalcularla sobre cientos de miles de manzanas no vale la pena. Se refrescan con cada carga. |
+| `variables_suprimidas` como lista aparte. | Distingue "sin dato por confidencialidad" de "valor cero". |
+
+### Variables del SCINCE que usa el proyecto (verificadas con el diccionario)
+
+| Variable | Qué mide | Población de referencia | En nuestro Parquet |
+|---|---|---|---|
+| `EDU1_R` / `EDU4_R` | % que asiste / % que no asiste a la escuela | 3 a 5 años | `EDU4` sí; `EDU1` por verificar |
+| `EDU7_R` / `EDU10_R` | ídem | 6 a 11 años | por verificar |
+| `EDU13_R` / `EDU16_R` | ídem | 12 a 14 años | por verificar |
+| `EDU40_R` | % con educación posbásica | 15 años y más | sí |
+| `EDU43_R` | % con al menos un grado en media superior | 18 años y más | sí |
+| `EDU46_R` | % con al menos un grado en educación superior | 25 años y más | sí |
+| `EDU49_R` | grado promedio de escolaridad (**años**, no porcentaje) | 15 años y más | sí |
+| `ECO1_R` | % económicamente activa | 12 años y más | sí |
+| `ECO4_R` | % ocupada | población económicamente activa | sí |
+| `ECO25_R` | % desocupada | población económicamente activa | sí |
+| `ECO28_R` | % no económicamente activa | 12 años y más | sí |
+| `ECO7_R` | % ocupada sin escolaridad | población ocupada de 12 años y más | sí |
+
+Las columnas de edad y de ocupación tienen denominadores distintos entre sí, igual que en SALUD; no se pueden promediar ni sumar entre variables sin tenerlo presente.
+
+## 4. Datos de prueba
+
+| Conjunto | Origen | Uso |
+|---|---|---|
+| Manzanas de Guanajuato | SCINCE 2020, públicos, agregados, sin datos personales. | Consultas reales y medición de índices. |
+| Escuelas | DENUE 05/2022, solo sector 61. Se descartan campos de contacto (teléfono, correo, web). | Consultas por cercanía, filtro y texto. |
+| Documentos sintéticos (unos 30 a 50, generados a mano) | Propios. Incluyen válidos e inválidos. | Probar las reglas de validación: aceptar los correctos y rechazar inconsistencias (coordenadas fuera de rango, porcentajes mayores a 100, municipio inexistente, `_id` malformado). |
+
+La carga real se hace con el mismo esquema de upsert del repo. La base será `proyecto_gto`, con usuarios propios, separada de las bases de los casos.
+
+## 5. Decisiones pendientes
+
+| # | Tema | Estado |
+|---|---|---|
+| 1 | Variables de asistencia escolar. El diccionario ya las identifica (`EDU1/4` para 3 a 5 años, `EDU7/10` para 6 a 11, `EDU13/16` para 12 a 14). Falta confirmar cuáles de ellas existen a nivel manzana en nuestro Parquet (solo 35 de 99 indicadores de educación lo hacen). | **PARCIAL (verificar columnas)** |
+| 2 | Población por grupo de edad para la exposición. Opciones: variable `POB*` del grupo, o derivarla de asiste + no asiste (`EDU1 + EDU4`), que solo vale si ambos tienen dato. | **PENDIENTE** |
+| 3 | Variables de vulnerabilidad. Candidatas ya descritas en el diccionario: `ECO25_R` (desocupación), `ECO7_R` (ocupados sin escolaridad), `ECO28_R` (población no activa), `EDU40_R` y `EDU49_R` (escolaridad de adultos) y `VIV82_R` a `VIV84_R` (bienes de la vivienda). Cuáles entran al índice se decide con los datos, no de antemano. | **PENDIENTE (selección)** |
+| 4 | Unidad de análisis: manzana (disponible en el Parquet) frente a AGEB. | Propuesta: manzana |
+| 5 | Clases SCIAN de escuelas por nivel y sostenimiento (6111xx): verificar en el catálogo del DENUE. | **PENDIENTE** |
+| 6 | Si el DENUE de nuestro Parquet trae fecha de alta de los establecimientos (solo así habría análisis temporal). | **PENDIENTE (verificar columnas)** |
+| 7 | Que Guanajuato (`11_GTO`) esté en los zips del Drive. | **PENDIENTE (verificar)** |
+| 8 | Capacidad del M0: manzanas y escuelas de Guanajuato, tamaño con polígono frente a solo centroide. | **PENDIENTE (medir)** |
+| 9 | Umbrales de distancia por nivel y pesos del índice de riesgo. | **PENDIENTE (se justificarán con datos)** |
+| 10 | Técnica especializada principal: geoespacial (propuesta). El texto queda como técnica secundaria. | Propuesta |
+| 11 | Tratamiento de la supresión en agregados (intervalo entre mínimo y máximo, o solo suma publicada con aviso). | **PENDIENTE** |
+| 12 | Media superior: sin indicador de asistencia, se deja como contexto o se excluye de las preguntas de cobertura. | Propuesta: contexto |
+| 13 | Suavizado de tasas por credibilidad (parámetro) y exposición mínima para incluir una manzana. | **PENDIENTE** |
+| 14 | Herramienta del dashboard (Plotly y Folium) y dependencias nuevas. | Propuesta |
+| 15 | Librería de clúster: scikit-learn (propuesta) frente a Spark MLlib, usado en los casos. | Propuesta |
+
+## 6. Análisis estadístico y dashboard
+
+### Reglas comunes a todos los análisis
+
+- **Datos de entrada:** se leen de MongoDB con un usuario de solo lectura. Cada resultado cita su `n` y cuántas manzanas se excluyeron y por qué (sin dato, exposición menor al mínimo **[PENDIENTE: umbral]**).
+- **Dato suprimido:** nunca se trata como cero. Cada análisis que dependa de conteos se repite como sensibilidad con los suprimidos imputados con 1 y con 2, y se reporta si la conclusión cambia.
+- **Tasas con poca exposición:** una manzana con 3 niños de 3 a 5 años da tasas inestables. Las frecuencias se suavizan con un estimador de **credibilidad** (tipo Bühlmann: el peso de la manzana crece con su exposición y el resto se toma de la tasa municipal) **[PENDIENTE: parámetro de credibilidad, o Bayes empírico beta-binomial]**.
+- **Alcance de las conclusiones:** son asociaciones. La ubicación de las escuelas no es aleatoria (se construyen donde hay niños), así que no se afirma que la distancia cause inasistencia.
+
+### Los cinco análisis y su visualización
+
+| # | Pregunta de fondo | Técnica estadística | Visualización del dashboard | Responde |
+|---|---|---|---|---|
+| 1 | ¿Qué tan concentrado está el problema? | Curva de concentración (qué porcentaje de las manzanas reúne qué porcentaje de los niños que no asisten) e índice de Gini, por nivel. | Curva de concentración, una línea por nivel, con la diagonal de igualdad. | 3, 4 |
+| 2 | ¿El promedio municipal esconde diferencias dentro del municipio? | Estadística descriptiva por municipio (mediana, rango intercuartílico ponderado), Kruskal-Wallis con ε² para medir cuánta variación es entre municipios. | Diagrama de cajas por municipio (los 15 más poblados) con la mediana estatal. | 3 |
+| 3 | ¿Estar lejos de una escuela se asocia con más inasistencia? | Bandas de distancia (0 a 500 m, 500 m a 1 km, 1 a 2 km, más de 2 km), tasa agrupada con intervalo de Wilson, Spearman entre distancia y tasa, Kruskal-Wallis con ε² entre bandas. | Barras o líneas de la tasa por banda con su intervalo, un panel por nivel. | 1 |
+| 4 | ¿Qué factores se asocian con la inasistencia una vez considerados los demás? | Cribado con Spearman (corrección de Benjamini-Hochberg) y luego modelo lineal generalizado binomial con logit: casos sobre exposición en función de distancia, desocupación, escolaridad de adultos y bienes de la vivienda. Se revisa sobredispersión y se usan errores robustos agrupados por municipio. | Gráfico de bosque con razones de momios e intervalos. | 4 |
+| 5 | ¿Dónde actuar primero y qué perfiles de zona hay? | Índice de riesgo (versión y pesos explícitos), KMeans sobre variables estandarizadas con silueta para elegir k, estabilidad entre semillas. | Mapa de manzanas prioritarias y resumen por municipio y perfil. | 1, 4 |
+
+Las preguntas 2 (oferta alrededor de un punto) y 5 (búsqueda por texto) son consultas de aplicación, no análisis estadísticos: se demuestran en `consultas/`, no en el dashboard.
+
+### Carpeta `dashboard/`
+
+Reúne las cinco visualizaciones en una sola página reproducible. Cada panel dice la fuente de sus datos, el `n`, las exclusiones y una lectura en lenguaje claro. Los datos salen de consultas y agregaciones sobre MongoDB (las mismas de `consultas/`), no de archivos locales aparte.
+
+- **Formato:** una página HTML autónoma, más cada gráfico exportado como imagen. **[PENDIENTE: herramienta; propuesta Plotly para los cuatro gráficos y Folium para el mapa, ya usado en los casos]**.
+- **Dependencias nuevas a confirmar:** `statsmodels` (modelo), `plotly` (gráficos) y `scikit-learn` (KMeans y silueta del análisis 5); `scipy` y `folium` ya están en el repo.
+- **Clúster sin Spark:** a diferencia de los casos, el proyecto lee las manzanas de Guanajuato desde MongoDB a un DataFrame de pandas y agrupa con scikit-learn. El volumen cabe en memoria y se evita montar Spark y Sedona. La silueta se calcula sobre una muestra, porque su costo crece con el cuadrado del número de manzanas.
+
+## 7. Estructura de la carpeta `PROYECTO/`
+
+```
+PROYECTO/
+  README.md                    resumen y cómo reproducir
+  01_problema_y_modelo.md      este documento
+  datos/                       muestra sintética y notas de origen
+  esquema/                     validadores $jsonSchema
+  indices/                     definiciones y comparación antes/después
+  consultas/                   las consultas de cada pregunta, reproducibles
+  analisis/                    scripts y resultados de los cinco análisis estadísticos
+  dashboard/                   página con las cinco visualizaciones y su generador
+  seguridad/                   usuarios, roles, datos excluidos
+  scripts/                     carga y cálculo de cobertura
+```
+
+Los scripts de `scripts/` del repo se reutilizan, pero la carga y las consultas del proyecto viven dentro de `PROYECTO/`.
