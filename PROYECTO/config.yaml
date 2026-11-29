@@ -1,3 +1,5 @@
 base: ../config/base.yaml
 estado: "11_GTO"
 entidad_clave: "11"
+variables: [POB1, EDU1, EDU4, EDU7, EDU10, EDU13, EDU16, EDU1_R, EDU4_R, EDU7_R, EDU10_R, EDU13_R, EDU16_R, EDU40_R, EDU43_R, EDU46_R, EDU49_R, ECO1_R, ECO4_R, ECO7_R, ECO25_R, ECO28_R, VIV82_R, VIV83_R, VIV84_R]
+codigo_actividad_interes: ["611111", "611112", "611121", "611122", "611131", "611132", "611141", "611142"]

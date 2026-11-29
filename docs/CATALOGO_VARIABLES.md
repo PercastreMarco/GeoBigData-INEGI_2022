@@ -1,6 +1,6 @@
 # Catálogo de variables disponibles (SCINCE 2020 y DENUE)
 
-Generado el 28/11/2026 con `scripts/07_catalogo_variables.py` a partir de los Parquet de INEGI en `data/raw/`. Las descripciones verificadas viven en `config/descripciones_variables.yaml`; se amplían ahí y se vuelve a generar este archivo.
+Generado el 29/11/2026 con `scripts/07_catalogo_variables.py` a partir de los Parquet de INEGI en `data/raw/`. Las descripciones verificadas viven en `config/descripciones_variables.yaml`; se amplían ahí y se vuelve a generar este archivo.
 
 Este catálogo describe lo que **hay** en los archivos (Aguascalientes). Para elegir variables de un análisis, ver `casos/fase1_aguascalientes/config.yaml` (`variables`).
 
@@ -90,86 +90,86 @@ Convención: un código terminado en `_R` es el indicador **relativo** (porcenta
 | `DISC20` | absoluto | pendiente | 56.8% | 43.2% | 0.0 | 3.8 | 45.0 |  |
 | `DISC20_R` | relativo (%) | pendiente | 56.8% | 43.2% | 0.0 | 25.0 | 100.0 |  |
 | `ECO1` | absoluto | pendiente | 84.8% | 15.2% | 0.0 | 45.0 | 688.0 |  |
-| `ECO1_R` | relativo (%) | Población económicamente activa (indicador relativo, %) | 84.8% | 15.2% | 0.0 | 64.0 | 100.0 | sí |
+| `ECO1_R` | relativo (%) | Porcentaje de población de 12 años y más económicamente activa (relativo, % de la población de 12 años y más) | 84.8% | 15.2% | 0.0 | 64.0 | 100.0 | sí |
 | `ECO2` | absoluto | pendiente | 81.2% | 18.8% | 0.0 | 20.0 | 284.0 |  |
-| `ECO2_R` | relativo (%) | pendiente | 81.2% | 18.8% | 0.0 | 53.3 | 100.0 |  |
+| `ECO2_R` | relativo (%) | Porcentaje de población femenina de 12 años y más económicamente activa (relativo, % de la población femenina de 12 años y más) | 81.2% | 18.8% | 0.0 | 53.3 | 100.0 |  |
 | `ECO3` | absoluto | pendiente | 83.9% | 16.1% | 0.0 | 26.1 | 404.0 |  |
-| `ECO3_R` | relativo (%) | pendiente | 83.9% | 16.1% | 0.0 | 76.7 | 100.0 |  |
+| `ECO3_R` | relativo (%) | Porcentaje de población masculina de 12 años y más económicamente activa (relativo, % de la población masculina de 12 años y más) | 83.9% | 16.1% | 0.0 | 76.7 | 100.0 |  |
 | `ECO4` | absoluto | pendiente | 84.7% | 15.3% | 0.0 | 44.1 | 675.0 |  |
-| `ECO4_R` | relativo (%) | pendiente | 84.7% | 15.3% | 0.0 | 98.0 | 100.0 |  |
+| `ECO4_R` | relativo (%) | Porcentaje de población de 12 años y más ocupada (relativo, % de la población económicamente activa) | 84.7% | 15.3% | 0.0 | 98.0 | 100.0 |  |
 | `ECO5` | absoluto | pendiente | 81.0% | 19.0% | 0.0 | 19.8 | 281.0 |  |
-| `ECO5_R` | relativo (%) | pendiente | 81.0% | 19.0% | 0.0 | 97.9 | 100.0 |  |
+| `ECO5_R` | relativo (%) | Porcentaje de población femenina de 12 años y más ocupada (relativo, % de la población femenina económicamente activa) | 81.0% | 19.0% | 0.0 | 97.9 | 100.0 |  |
 | `ECO6` | absoluto | pendiente | 83.7% | 16.3% | 0.0 | 25.5 | 394.0 |  |
-| `ECO6_R` | relativo (%) | pendiente | 83.7% | 16.3% | 0.0 | 97.6 | 100.0 |  |
+| `ECO6_R` | relativo (%) | Porcentaje de población masculina de 12 años y más ocupada (relativo, % de la población masculina económicamente activa) | 83.7% | 16.3% | 0.0 | 97.6 | 100.0 |  |
 | `ECO7` | absoluto | pendiente | 65.0% | 35.0% | 0.0 | 0.3 | 18.0 |  |
-| `ECO7_R` | relativo (%) | pendiente | 65.0% | 35.0% | 0.0 | 0.5 | 75.0 |  |
+| `ECO7_R` | relativo (%) | Porcentaje de población de 12 años y más ocupada sin escolaridad (relativo, % de la población de 12 años y más ocupada) | 65.0% | 35.0% | 0.0 | 0.5 | 75.0 |  |
 | `ECO10` | absoluto | pendiente | 65.7% | 34.3% | 0.0 | 7.3 | 107.0 |  |
-| `ECO10_R` | relativo (%) | pendiente | 65.7% | 34.3% | 0.0 | 14.8 | 100.0 |  |
+| `ECO10_R` | relativo (%) | Porcentaje de población de 12 años y más ocupada con al menos un grado aprobado en educación primaria (relativo, % de la población de 12 años y más ocupada) | 65.7% | 34.3% | 0.0 | 14.8 | 100.0 |  |
 | `ECO13` | absoluto | pendiente | 55.7% | 44.3% | 0.0 | 1.2 | 44.0 |  |
-| `ECO13_R` | relativo (%) | pendiente | 55.7% | 44.3% | 0.0 | 2.0 | 75.0 |  |
+| `ECO13_R` | relativo (%) | Porcentaje de población de 12 años y más ocupada con secundaria o equivalente incompleta (relativo, % de la población de 12 años y más ocupada) | 55.7% | 44.3% | 0.0 | 2.0 | 75.0 |  |
 | `ECO16` | absoluto | pendiente | 72.3% | 27.7% | 0.0 | 13.7 | 241.0 |  |
-| `ECO16_R` | relativo (%) | pendiente | 72.3% | 27.7% | 0.0 | 28.2 | 100.0 |  |
+| `ECO16_R` | relativo (%) | Porcentaje de población de 12 años y más ocupada con secundaria o equivalente completa (relativo, % de la población de 12 años y más ocupada) | 72.3% | 27.7% | 0.0 | 28.2 | 100.0 |  |
 | `ECO19` | absoluto | pendiente | 73.6% | 26.4% | 0.0 | 11.8 | 221.0 |  |
-| `ECO19_R` | relativo (%) | pendiente | 73.6% | 26.4% | 0.0 | 24.1 | 100.0 |  |
+| `ECO19_R` | relativo (%) | Porcentaje de población de 12 años y más ocupada con al menos un grado aprobado en educación media superior (relativo, % de la población de 12 años y más ocupada) | 73.6% | 26.4% | 0.0 | 24.1 | 100.0 |  |
 | `ECO22` | absoluto | pendiente | 74.2% | 25.8% | 0.0 | 15.6 | 327.0 |  |
-| `ECO22_R` | relativo (%) | pendiente | 74.2% | 25.8% | 0.0 | 37.2 | 100.0 |  |
+| `ECO22_R` | relativo (%) | Porcentaje de población de 12 años y más ocupada con al menos un grado aprobado en educación superior o posgrado (relativo, % de la población de 12 años y más ocupada) | 74.2% | 25.8% | 0.0 | 37.2 | 100.0 |  |
 | `ECO25` | absoluto | pendiente | 55.9% | 44.1% | 0.0 | 0.7 | 18.0 |  |
-| `ECO25_R` | relativo (%) | pendiente | 55.9% | 44.1% | 0.0 | 1.1 | 100.0 |  |
+| `ECO25_R` | relativo (%) | Porcentaje de población de 12 años y más desocupada (relativo, % de la población económicamente activa) | 55.9% | 44.1% | 0.0 | 1.1 | 100.0 |  |
 | `ECO26` | absoluto | pendiente | 67.9% | 32.1% | 0.0 | 0.1 | 7.0 |  |
-| `ECO26_R` | relativo (%) | pendiente | 67.9% | 32.1% | 0.0 | 0.2 | 77.8 |  |
+| `ECO26_R` | relativo (%) | Porcentaje de población femenina de 12 años y más desocupada (relativo, % de la población femenina económicamente activa) | 67.9% | 32.1% | 0.0 | 0.2 | 77.8 |  |
 | `ECO27` | absoluto | pendiente | 59.1% | 40.9% | 0.0 | 0.4 | 16.0 |  |
-| `ECO27_R` | relativo (%) | pendiente | 59.1% | 40.9% | 0.0 | 0.9 | 91.7 |  |
+| `ECO27_R` | relativo (%) | Porcentaje de población masculina de 12 años y más desocupada (relativo, % de la población masculina económicamente activa) | 59.1% | 40.9% | 0.0 | 0.9 | 91.7 |  |
 | `ECO28` | absoluto | pendiente | 82.9% | 17.1% | 0.0 | 25.8 | 329.0 |  |
-| `ECO28_R` | relativo (%) | pendiente | 82.9% | 17.1% | 0.0 | 36.4 | 100.0 |  |
+| `ECO28_R` | relativo (%) | Porcentaje de población de 12 años y más no económicamente activa (relativo, % de la población de 12 años y más) | 82.9% | 17.1% | 0.0 | 36.4 | 100.0 |  |
 | `ECO29` | absoluto | pendiente | 80.9% | 19.1% | 0.0 | 18.0 | 292.0 |  |
-| `ECO29_R` | relativo (%) | pendiente | 80.9% | 19.1% | 0.0 | 48.4 | 100.0 |  |
+| `ECO29_R` | relativo (%) | Porcentaje de población femenina de 12 años y más no económicamente activa (relativo, % de la población femenina de 12 años y más) | 80.9% | 19.1% | 0.0 | 48.4 | 100.0 |  |
 | `ECO30` | absoluto | pendiente | 71.4% | 28.6% | 0.0 | 9.2 | 110.0 |  |
-| `ECO30_R` | relativo (%) | pendiente | 71.4% | 28.6% | 0.0 | 24.6 | 100.0 |  |
+| `ECO30_R` | relativo (%) | Porcentaje de población masculina de 12 años y más no económicamente activa (relativo, % de la población masculina de 12 años y más) | 71.4% | 28.6% | 0.0 | 24.6 | 100.0 |  |
 | `ECO31` | absoluto | pendiente | 58.4% | 41.6% | 0.0 | 3.8 | 64.0 |  |
-| `ECO31_R` | relativo (%) | pendiente | 58.4% | 41.6% | 0.0 | 11.7 | 100.0 |  |
+| `ECO31_R` | relativo (%) | Porcentaje de población de 12 años y más no económicamente activa que es pensionada o jubilada (relativo, % de la población de 12 años y más no económicamente activa) | 58.4% | 41.6% | 0.0 | 11.7 | 100.0 |  |
 | `ECO34` | absoluto | pendiente | 73.9% | 26.1% | 0.0 | 10.8 | 292.0 |  |
-| `ECO34_R` | relativo (%) | pendiente | 73.9% | 26.1% | 0.0 | 39.1 | 100.0 |  |
+| `ECO34_R` | relativo (%) | Porcentaje de población de 12 años y más no económicamente activa que se dedica a estudiar (relativo, % de la población de 12 años y más no económicamente activa) | 73.9% | 26.1% | 0.0 | 39.1 | 100.0 |  |
 | `ECO37` | absoluto | pendiente | 75.0% | 25.0% | 0.0 | 11.2 | 131.0 |  |
-| `ECO37_R` | relativo (%) | pendiente | 75.0% | 25.0% | 0.0 | 41.6 | 100.0 |  |
+| `ECO37_R` | relativo (%) | Porcentaje de población de 12 años y más no económicamente activa que se dedica a los quehaceres del hogar (relativo, % de la población de 12 años y más no económicamente activa) | 75.0% | 25.0% | 0.0 | 41.6 | 100.0 |  |
 | `ECO40` | absoluto | pendiente | 61.8% | 38.2% | 0.0 | 0.5 | 19.0 |  |
-| `ECO40_R` | relativo (%) | pendiente | 61.8% | 38.2% | 0.0 | 1.3 | 62.5 |  |
+| `ECO40_R` | relativo (%) | Porcentaje de población de 12 años y más no económicamente activa que tiene alguna discapacidad, limitación, problema o situación mental permanente que le impide trabajar (relativo, % de la población de 12 años y más no económicamente activa) | 61.8% | 38.2% | 0.0 | 1.3 | 62.5 |  |
 | `ECO43` | absoluto | pendiente | 55.3% | 44.7% | 0.0 | 2.1 | 104.0 |  |
-| `ECO43_R` | relativo (%) | pendiente | 55.3% | 44.7% | 0.0 | 6.1 | 100.0 |  |
+| `ECO43_R` | relativo (%) | Porcentaje de población de 12 años y más no económicamente activa que tiene otra razón que le impide trabajar (relativo, % de la población de 12 años y más no económicamente activa) | 55.3% | 44.7% | 0.0 | 6.1 | 100.0 |  |
 | `EDU1` | absoluto | pendiente | 53.6% | 46.4% | 0.0 | 3.8 | 45.0 |  |
-| `EDU1_R` | relativo (%) | pendiente | 53.6% | 46.4% | 0.0 | 48.8 | 100.0 |  |
+| `EDU1_R` | relativo (%) | Porcentaje de población de 3 a 5 años que asiste a la escuela (relativo, % de la población de 3 a 5 años) | 53.6% | 46.4% | 0.0 | 48.8 | 100.0 |  |
 | `EDU4` | absoluto | pendiente | 53.4% | 46.6% | 0.0 | 2.2 | 29.0 |  |
-| `EDU4_R` | relativo (%) | pendiente | 53.4% | 46.6% | 0.0 | 23.5 | 100.0 |  |
+| `EDU4_R` | relativo (%) | Porcentaje de población de 3 a 5 años que no asiste a la escuela (relativo, % de la población de 3 a 5 años) | 53.4% | 46.6% | 0.0 | 23.5 | 100.0 |  |
 | `EDU7` | absoluto | pendiente | 72.9% | 27.1% | 0.0 | 10.5 | 126.0 |  |
-| `EDU7_R` | relativo (%) | pendiente | 72.9% | 27.1% | 0.0 | 91.9 | 100.0 |  |
+| `EDU7_R` | relativo (%) | Porcentaje de población de 6 a 11 años que asiste a la escuela (relativo, % de la población de 6 a 11 años) | 72.9% | 27.1% | 0.0 | 91.9 | 100.0 |  |
 | `EDU10` | absoluto | pendiente | 70.5% | 29.5% | 0.0 | 0.1 | 16.0 |  |
-| `EDU10_R` | relativo (%) | pendiente | 70.5% | 29.5% | 0.0 | 0.7 | 100.0 |  |
+| `EDU10_R` | relativo (%) | Porcentaje de población de 6 a 11 años que no asiste a la escuela (relativo, % de la población de 6 a 11 años) | 70.5% | 29.5% | 0.0 | 0.7 | 100.0 |  |
 | `EDU13` | absoluto | pendiente | 60.7% | 39.3% | 0.0 | 5.5 | 83.0 |  |
-| `EDU13_R` | relativo (%) | pendiente | 60.7% | 39.3% | 0.0 | 77.4 | 100.0 |  |
+| `EDU13_R` | relativo (%) | Porcentaje de población de 12 a 14 años que asiste a la escuela (relativo, % de la población de 12 a 14 años) | 60.7% | 39.3% | 0.0 | 77.4 | 100.0 |  |
 | `EDU16` | absoluto | pendiente | 66.5% | 33.5% | 0.0 | 0.2 | 12.0 |  |
-| `EDU16_R` | relativo (%) | pendiente | 66.5% | 33.5% | 0.0 | 1.6 | 100.0 |  |
+| `EDU16_R` | relativo (%) | Porcentaje de población de 12 a 14 años que no asiste a la escuela (relativo, % de la población de 12 a 14 años) | 66.5% | 33.5% | 0.0 | 1.6 | 100.0 |  |
 | `EDU19` | absoluto | pendiente | 75.2% | 24.8% | 0.0 | 12.1 | 169.0 |  |
-| `EDU19_R` | relativo (%) | pendiente | 75.2% | 24.8% | 0.0 | 94.0 | 100.0 |  |
+| `EDU19_R` | relativo (%) | Porcentaje de población de 8 a 14 años que sabe leer y escribir (relativo, % de la población de 8 a 14 años) | 75.2% | 24.8% | 0.0 | 94.0 | 100.0 |  |
 | `EDU22` | absoluto | pendiente | 73.2% | 26.8% | 0.0 | 0.0 | 7.0 |  |
-| `EDU22_R` | relativo (%) | pendiente | 73.2% | 26.8% | 0.0 | 0.1 | 33.3 |  |
+| `EDU22_R` | relativo (%) | Porcentaje de población de 8 a 14 años que no sabe leer y escribir (relativo, % de la población de 8 a 14 años) | 73.2% | 26.8% | 0.0 | 0.1 | 33.3 |  |
 | `EDU25` | absoluto | pendiente | 85.0% | 15.0% | 0.0 | 64.2 | 920.0 |  |
-| `EDU25_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 98.1 | 100.0 |  |
+| `EDU25_R` | relativo (%) | Porcentaje de población de 15 años y más alfabeta (relativo, % de la población de 15 años y más) | 85.0% | 15.0% | 0.0 | 98.1 | 100.0 |  |
 | `EDU28` | absoluto | pendiente | 59.1% | 40.9% | 0.0 | 1.0 | 25.0 |  |
-| `EDU28_R` | relativo (%) | pendiente | 59.1% | 40.9% | 0.0 | 1.2 | 45.5 |  |
+| `EDU28_R` | relativo (%) | Porcentaje de población de 15 años y más analfabeta (relativo, % de la población de 15 años y más) | 59.1% | 40.9% | 0.0 | 1.2 | 45.5 |  |
 | `EDU31` | absoluto | pendiente | 58.4% | 41.6% | 0.0 | 1.4 | 36.0 |  |
-| `EDU31_R` | relativo (%) | pendiente | 58.4% | 41.6% | 0.0 | 1.7 | 63.6 |  |
+| `EDU31_R` | relativo (%) | Porcentaje de población de 15 años y más sin escolaridad (no aprobó ningún grado escolar o solo tiene nivel preescolar) (relativo, % de la población de 15 años y más) | 58.4% | 41.6% | 0.0 | 1.7 | 63.6 |  |
 | `EDU34` | absoluto | pendiente | 73.0% | 27.0% | 0.0 | 14.5 | 178.0 |  |
-| `EDU34_R` | relativo (%) | pendiente | 73.0% | 27.0% | 0.0 | 20.8 | 93.8 |  |
+| `EDU34_R` | relativo (%) | Porcentaje de población de 15 años y más con educación básica incompleta (máxima escolaridad: algún grado en primaria, técnico o comercial con antecedente de primaria, o uno o dos grados en secundaria) (relativo, % de la población de 15 años y más) | 73.0% | 27.0% | 0.0 | 20.8 | 93.8 |  |
 | `EDU37` | absoluto | pendiente | 76.3% | 23.7% | 0.0 | 19.1 | 324.0 |  |
-| `EDU37_R` | relativo (%) | pendiente | 76.3% | 23.7% | 0.0 | 27.5 | 100.0 |  |
+| `EDU37_R` | relativo (%) | Porcentaje de población de 15 años y más con educación básica completa (máxima escolaridad: tres grados en secundaria) (relativo, % de la población de 15 años y más) | 76.3% | 23.7% | 0.0 | 27.5 | 100.0 |  |
 | `EDU40` | absoluto | pendiente | 83.0% | 17.0% | 0.0 | 34.8 | 597.0 |  |
-| `EDU40_R` | relativo (%) | pendiente | 83.0% | 17.0% | 0.0 | 54.3 | 100.0 |  |
+| `EDU40_R` | relativo (%) | Porcentaje de población de 15 años y más con educación posbásica (algún grado en bachillerato o más; incluye a quienes no especificaron los grados) (relativo, % de la población de 15 años y más) | 83.0% | 17.0% | 0.0 | 54.3 | 100.0 |  |
 | `EDU43` | absoluto | pendiente | 77.4% | 22.6% | 0.0 | 15.2 | 273.0 |  |
-| `EDU43_R` | relativo (%) | pendiente | 77.4% | 22.6% | 0.0 | 23.5 | 80.0 |  |
+| `EDU43_R` | relativo (%) | Porcentaje de población de 18 años y más con al menos un grado aprobado en educación media superior (relativo, % de la población de 18 años y más) | 77.4% | 22.6% | 0.0 | 23.5 | 80.0 |  |
 | `EDU46` | absoluto | pendiente | 73.4% | 26.6% | 0.0 | 16.3 | 364.0 |  |
-| `EDU46_R` | relativo (%) | Población con educación superior (indicador relativo, %) | 73.4% | 26.6% | 0.0 | 33.8 | 100.0 | sí |
-| `EDU49_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 10.9 | 17.8 |  |
-| `EDU50_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 10.8 | 17.7 |  |
-| `EDU51_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 11.0 | 19.0 |  |
+| `EDU46_R` | relativo (%) | Porcentaje de población de 25 años y más con al menos un grado aprobado en educación superior (relativo, % de la población de 25 años y más) | 73.4% | 26.6% | 0.0 | 33.8 | 100.0 | sí |
+| `EDU49_R` | promedio (años; NO es %) | Grado promedio de escolaridad (años de escolaridad aprobados; excluye a quienes no especificaron los grados) (promedio; NO es porcentaje) | 85.0% | 15.0% | 0.0 | 10.9 | 17.8 |  |
+| `EDU50_R` | promedio (años; NO es %) | Grado promedio de escolaridad de la población femenina (años de escolaridad aprobados) (promedio; NO es porcentaje) | 85.0% | 15.0% | 0.0 | 10.8 | 17.7 |  |
+| `EDU51_R` | promedio (años; NO es %) | Grado promedio de escolaridad de la población masculina (años de escolaridad aprobados) (promedio; NO es porcentaje) | 85.0% | 15.0% | 0.0 | 11.0 | 19.0 |  |
 | `FEC1_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 2.0 | 9.0 |  |
 | `FEC2_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 1.5 | 6.0 |  |
 | `FEC3_R` | relativo (%) | pendiente | 85.0% | 15.0% | 0.0 | 8.2 | 100.0 |  |
@@ -667,7 +667,7 @@ Valores negativos distintos encontrados en todas las variables y cuántas veces 
 
 Las variables `_R` con máximo > 100 no son porcentajes. El tema Población de SCINCE incluye 'medidas' (relación hombres-mujeres, razón de dependencia, edad mediana e índice de envejecimiento), que pueden pasar de 100; confirmar cuál es cuál con la fuente oficial.
 
-Verificación: relativas con máximo > 100: 8 (POB84_R, POB125_R, POB126_R, POB127_R, POB128_R, POB132_R, POB133_R, POB134_R). Variables con descripción pendiente: 592 de 617.
+Verificación: relativas con máximo > 100: 8 (POB84_R, POB125_R, POB126_R, POB127_R, POB128_R, POB132_R, POB133_R, POB134_R). Variables con descripción pendiente: 552 de 617.
 
 ## 2. DENUE (01, edición 05/2022)
 

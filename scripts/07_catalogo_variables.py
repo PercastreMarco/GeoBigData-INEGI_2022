@@ -17,6 +17,18 @@ from pathlib import Path
 from comun import cargar_con_base
 import yaml
 
+
+def _promedios():
+    """Variables `_R` que son promedios (no porcentajes): marcadas con "(promedio" en el YAML."""
+    ruta = Path("config/descripciones_variables.yaml")
+    if not ruta.exists():
+        return set()
+    d = (yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}).get("scince", {})
+    return {k for k, v in d.items() if "(promedio" in str(v.get("descripcion", ""))}
+
+
+_PROMEDIOS = _promedios()
+
 # Prefijo de columna -> tema del SCINCE 2020. INFERIDO por el nombre del prefijo y los 13 temas
 # publicados por INEGI (Población, Vivienda, Fecundidad, Mortalidad, Migración, Etnicidad,
 # Discapacidad, Educación, Características económicas, Servicios de salud, Situación conyugal,
@@ -139,6 +151,8 @@ def catalogo_scince(cfg, desc, usadas):
         tipo = "absoluto"
         if c.endswith("_R"):
             tipo = "relativo (%)" if (len(val) == 0 or val.max() <= 100.0001) else "relativo, NO es % (máx > 100)"
+            if c in _PROMEDIOS:
+                tipo = "promedio (años; NO es %)"
         info = desc.get(c)
         texto = md(info["descripcion"]) if info else "pendiente"
         pendientes += 0 if info else 1
