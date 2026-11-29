@@ -3,11 +3,11 @@
 # Campo "fuente": de dónde sale la descripción.
 scince:
   ECO1_R:
-    descripcion: "Población económicamente activa (indicador relativo, %)"
-    fuente: "alias del notebook original (config.yaml); rango observado 0-100 confirma que es porcentaje"
+    descripcion: "Porcentaje de población de 12 años y más económicamente activa (relativo, % de la población de 12 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 650; población de referencia: población de 12 años y más"
   EDU46_R:
-    descripcion: "Población con educación superior (indicador relativo, %)"
-    fuente: "alias del notebook original (config.yaml); rango observado 0-100"
+    descripcion: "Porcentaje de población de 25 años y más con al menos un grado aprobado en educación superior (relativo, % de la población de 25 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 644; población de referencia: población de 25 años y más"
   VIV82_R:
     descripcion: "Viviendas particulares habitadas con servicio de televisión de paga (relativo, %)"
     fuente: "alias del notebook; concepto confirmado en la síntesis metodológica del INV 2020 de INEGI"
@@ -77,3 +77,123 @@ scince:
   SALUD8_R:
     descripcion: "Población afiliada a servicios de salud en otra institución (relativo, % de la población afiliada a servicios de salud (SALUD1))"
     fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 294; denominador verificado con los datos de Aguascalientes (270 manzanas): SALUD8_R = 100*SALUD8/SALUD1, error mediano 0.025 (redondeo)"
+  EDU1_R:
+    descripcion: "Porcentaje de población de 3 a 5 años que asiste a la escuela (relativo, % de la población de 3 a 5 años)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 599; población de referencia: población de 3 a 5 años"
+  EDU4_R:
+    descripcion: "Porcentaje de población de 3 a 5 años que no asiste a la escuela (relativo, % de la población de 3 a 5 años)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 602; población de referencia: población de 3 a 5 años"
+  EDU7_R:
+    descripcion: "Porcentaje de población de 6 a 11 años que asiste a la escuela (relativo, % de la población de 6 a 11 años)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 605; población de referencia: población de 6 a 11 años"
+  EDU10_R:
+    descripcion: "Porcentaje de población de 6 a 11 años que no asiste a la escuela (relativo, % de la población de 6 a 11 años)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 608; población de referencia: población de 6 a 11 años"
+  EDU13_R:
+    descripcion: "Porcentaje de población de 12 a 14 años que asiste a la escuela (relativo, % de la población de 12 a 14 años)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 611; población de referencia: población de 12 a 14 años"
+  EDU16_R:
+    descripcion: "Porcentaje de población de 12 a 14 años que no asiste a la escuela (relativo, % de la población de 12 a 14 años)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 614; población de referencia: población de 12 a 14 años"
+  EDU19_R:
+    descripcion: "Porcentaje de población de 8 a 14 años que sabe leer y escribir (relativo, % de la población de 8 a 14 años)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 617; población de referencia: población de 8 a 14 años"
+  EDU22_R:
+    descripcion: "Porcentaje de población de 8 a 14 años que no sabe leer y escribir (relativo, % de la población de 8 a 14 años)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 620; población de referencia: población de 8 a 14 años"
+  EDU25_R:
+    descripcion: "Porcentaje de población de 15 años y más alfabeta (relativo, % de la población de 15 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 623; población de referencia: población de 15 años y más"
+  EDU28_R:
+    descripcion: "Porcentaje de población de 15 años y más analfabeta (relativo, % de la población de 15 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 626; población de referencia: población de 15 años y más"
+  EDU31_R:
+    descripcion: "Porcentaje de población de 15 años y más sin escolaridad (no aprobó ningún grado escolar o solo tiene nivel preescolar) (relativo, % de la población de 15 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 629; población de referencia: población de 15 años y más"
+  EDU34_R:
+    descripcion: "Porcentaje de población de 15 años y más con educación básica incompleta (máxima escolaridad: algún grado en primaria, técnico o comercial con antecedente de primaria, o uno o dos grados en secundaria) (relativo, % de la población de 15 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 632; población de referencia: población de 15 años y más"
+  EDU37_R:
+    descripcion: "Porcentaje de población de 15 años y más con educación básica completa (máxima escolaridad: tres grados en secundaria) (relativo, % de la población de 15 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 635; población de referencia: población de 15 años y más"
+  EDU40_R:
+    descripcion: "Porcentaje de población de 15 años y más con educación posbásica (algún grado en bachillerato o más; incluye a quienes no especificaron los grados) (relativo, % de la población de 15 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 638; población de referencia: población de 15 años y más"
+  EDU43_R:
+    descripcion: "Porcentaje de población de 18 años y más con al menos un grado aprobado en educación media superior (relativo, % de la población de 18 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 641; población de referencia: población de 18 años y más"
+  EDU49_R:
+    descripcion: "Grado promedio de escolaridad (años de escolaridad aprobados; excluye a quienes no especificaron los grados) (promedio; NO es porcentaje)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 647; población de referencia: población de 15 años y más"
+  EDU50_R:
+    descripcion: "Grado promedio de escolaridad de la población femenina (años de escolaridad aprobados) (promedio; NO es porcentaje)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 648; población de referencia: población femenina de 15 años y más"
+  EDU51_R:
+    descripcion: "Grado promedio de escolaridad de la población masculina (años de escolaridad aprobados) (promedio; NO es porcentaje)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 649; población de referencia: población masculina de 15 años y más"
+  ECO2_R:
+    descripcion: "Porcentaje de población femenina de 12 años y más económicamente activa (relativo, % de la población femenina de 12 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 651; población de referencia: población femenina de 12 años y más"
+  ECO3_R:
+    descripcion: "Porcentaje de población masculina de 12 años y más económicamente activa (relativo, % de la población masculina de 12 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 652; población de referencia: población masculina de 12 años y más"
+  ECO4_R:
+    descripcion: "Porcentaje de población de 12 años y más ocupada (relativo, % de la población económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 653; población de referencia: población económicamente activa"
+  ECO5_R:
+    descripcion: "Porcentaje de población femenina de 12 años y más ocupada (relativo, % de la población femenina económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 654; población de referencia: población femenina económicamente activa"
+  ECO6_R:
+    descripcion: "Porcentaje de población masculina de 12 años y más ocupada (relativo, % de la población masculina económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 655; población de referencia: población masculina económicamente activa"
+  ECO7_R:
+    descripcion: "Porcentaje de población de 12 años y más ocupada sin escolaridad (relativo, % de la población de 12 años y más ocupada)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 656; población de referencia: población de 12 años y más ocupada"
+  ECO10_R:
+    descripcion: "Porcentaje de población de 12 años y más ocupada con al menos un grado aprobado en educación primaria (relativo, % de la población de 12 años y más ocupada)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 659; población de referencia: población de 12 años y más ocupada"
+  ECO13_R:
+    descripcion: "Porcentaje de población de 12 años y más ocupada con secundaria o equivalente incompleta (relativo, % de la población de 12 años y más ocupada)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 662; población de referencia: población de 12 años y más ocupada"
+  ECO16_R:
+    descripcion: "Porcentaje de población de 12 años y más ocupada con secundaria o equivalente completa (relativo, % de la población de 12 años y más ocupada)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 665; población de referencia: población de 12 años y más ocupada"
+  ECO19_R:
+    descripcion: "Porcentaje de población de 12 años y más ocupada con al menos un grado aprobado en educación media superior (relativo, % de la población de 12 años y más ocupada)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 668; población de referencia: población de 12 años y más ocupada"
+  ECO22_R:
+    descripcion: "Porcentaje de población de 12 años y más ocupada con al menos un grado aprobado en educación superior o posgrado (relativo, % de la población de 12 años y más ocupada)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 671; población de referencia: población de 12 años y más ocupada"
+  ECO25_R:
+    descripcion: "Porcentaje de población de 12 años y más desocupada (relativo, % de la población económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 674; población de referencia: población económicamente activa"
+  ECO26_R:
+    descripcion: "Porcentaje de población femenina de 12 años y más desocupada (relativo, % de la población femenina económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 675; población de referencia: población femenina económicamente activa"
+  ECO27_R:
+    descripcion: "Porcentaje de población masculina de 12 años y más desocupada (relativo, % de la población masculina económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 676; población de referencia: población masculina económicamente activa"
+  ECO28_R:
+    descripcion: "Porcentaje de población de 12 años y más no económicamente activa (relativo, % de la población de 12 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 677; población de referencia: población de 12 años y más"
+  ECO29_R:
+    descripcion: "Porcentaje de población femenina de 12 años y más no económicamente activa (relativo, % de la población femenina de 12 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 678; población de referencia: población femenina de 12 años y más"
+  ECO30_R:
+    descripcion: "Porcentaje de población masculina de 12 años y más no económicamente activa (relativo, % de la población masculina de 12 años y más)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 679; población de referencia: población masculina de 12 años y más"
+  ECO31_R:
+    descripcion: "Porcentaje de población de 12 años y más no económicamente activa que es pensionada o jubilada (relativo, % de la población de 12 años y más no económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 680; población de referencia: población de 12 años y más no económicamente activa"
+  ECO34_R:
+    descripcion: "Porcentaje de población de 12 años y más no económicamente activa que se dedica a estudiar (relativo, % de la población de 12 años y más no económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 683; población de referencia: población de 12 años y más no económicamente activa"
+  ECO37_R:
+    descripcion: "Porcentaje de población de 12 años y más no económicamente activa que se dedica a los quehaceres del hogar (relativo, % de la población de 12 años y más no económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 686; población de referencia: población de 12 años y más no económicamente activa"
+  ECO40_R:
+    descripcion: "Porcentaje de población de 12 años y más no económicamente activa que tiene alguna discapacidad, limitación, problema o situación mental permanente que le impide trabajar (relativo, % de la población de 12 años y más no económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 689; población de referencia: población de 12 años y más no económicamente activa"
+  ECO43_R:
+    descripcion: "Porcentaje de población de 12 años y más no económicamente activa que tiene otra razón que le impide trabajar (relativo, % de la población de 12 años y más no económicamente activa)"
+    fuente: "Diccionario de datos SCINCE 2020 (INEGI), indicador 692; población de referencia: población de 12 años y más no económicamente activa"

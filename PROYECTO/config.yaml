@@ -1,0 +1,3 @@
+base: ../config/base.yaml
+estado: "11_GTO"
+entidad_clave: "11"
