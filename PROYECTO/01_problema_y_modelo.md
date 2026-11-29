@@ -1,6 +1,6 @@
 # Proyecto final: rezago educativo y cobertura escolar en Guanajuato, con enfoque actuarial y base documental
 
-**Estado:** borrador v0.3 (29-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos y dashboard. Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
+**Estado:** borrador v0.4 (29-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos, dashboard y las mediciones de Guanajuato (`datos/volumen_guanajuato.md`). Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
 **Motor:** MongoDB (Atlas M0). **Alcance geográfico:** estado de Guanajuato (clave `11`, 46 municipios).
 **Fuentes:** SCINCE 2020 (INEGI, nivel manzana urbana) y DENUE 05/2022 (INEGI, establecimientos del sector 61, servicios educativos).
 
@@ -28,8 +28,9 @@ Con ellos se construye un índice de riesgo por manzana, con versión y parámet
 
 - No hay matrícula ni capacidad de cada escuela. El DENUE solo da el estrato de personal ocupado, que sería una aproximación al tamaño, no al cupo **[PENDIENTE: decidir si se usa y cómo se rotula]**.
 - El censo es de 2020 y el DENUE de 2022, con la pandemia de por medio.
+- **Solo zona urbana.** El SCINCE publica manzanas únicamente en localidades urbanas: 65,945 manzanas, 58,549 con población, 4,454,382 habitantes. Las localidades rurales quedan fuera y el proyecto no dice nada de ellas.
 - El SCINCE tiene indicadores de asistencia escolar solo para 3 a 14 años. Media superior (15 a 17) se conoce únicamente por escolaridad alcanzada (`EDU43_R`), así que no tiene frecuencia de inasistencia y entra solo como contexto.
-- El SCINCE no muestra indicadores con valor 1 o 2 (confidencialidad), y en manzanas con una o dos viviendas habitadas solo publica VIV0, VIV1 y POB1. Los conteos de inasistencia por manzana son pequeños, así que justo ahí cae la supresión: en nuestro Parquet `EDU4` tiene dato en 53.4% de las manzanas. El dato faltante no es cero. Si la regla de 1 o 2 fuera la única causa de supresión, una suma por AGEB o municipio quedaría acotada entre la suma publicada y esa suma más 2 por cada manzana suprimida **[PENDIENTE: comprobarlo, hay que confirmar el significado de −6, −8 y −9 y si hay supresión complementaria]**.
+- El SCINCE no muestra indicadores con valor 1 o 2 (confidencialidad), y en manzanas con una o dos viviendas habitadas solo publica VIV0, VIV1 y POB1. Los conteos de inasistencia por manzana son pequeños, así que justo ahí cae la supresión: en las 58,549 manzanas de Guanajuato con población, `EDU4` tiene dato en 55.4%, `EDU10` en 72.3% y `EDU16` en 69.4%. El dato faltante no es cero. Si la regla de 1 o 2 fuera la única causa de supresión, una suma por AGEB o municipio quedaría acotada entre la suma publicada y esa suma más 2 por cada manzana suprimida (para `EDU10`: 8,261 publicados y un techo de 40,683) **[PENDIENTE: comprobarlo, hay que confirmar el significado de −6, −8 y −9 y si hay supresión complementaria]**.
 - Una escuela cercana no implica que la manzana tenga lugar en ella.
 
 ## 2. Preguntas que se responderán con los datos
@@ -134,9 +135,9 @@ Nombre y datos de ejemplo ficticios.
 
 | Variable | Qué mide | Población de referencia | En nuestro Parquet |
 |---|---|---|---|
-| `EDU1_R` / `EDU4_R` | % que asiste / % que no asiste a la escuela | 3 a 5 años | `EDU4` sí; `EDU1` por verificar |
-| `EDU7_R` / `EDU10_R` | ídem | 6 a 11 años | por verificar |
-| `EDU13_R` / `EDU16_R` | ídem | 12 a 14 años | por verificar |
+| `EDU1_R` / `EDU4_R` | % que asiste / % que no asiste a la escuela | 3 a 5 años | sí |
+| `EDU7_R` / `EDU10_R` | ídem | 6 a 11 años | sí |
+| `EDU13_R` / `EDU16_R` | ídem | 12 a 14 años | sí |
 | `EDU40_R` | % con educación posbásica | 15 años y más | sí |
 | `EDU43_R` | % con al menos un grado en media superior | 18 años y más | sí |
 | `EDU46_R` | % con al menos un grado en educación superior | 25 años y más | sí |
@@ -157,20 +158,22 @@ Las columnas de edad y de ocupación tienen denominadores distintos entre sí, i
 | Escuelas | DENUE 05/2022, solo sector 61. Se descartan campos de contacto (teléfono, correo, web). | Consultas por cercanía, filtro y texto. |
 | Documentos sintéticos (unos 30 a 50, generados a mano) | Propios. Incluyen válidos e inválidos. | Probar las reglas de validación: aceptar los correctos y rechazar inconsistencias (coordenadas fuera de rango, porcentajes mayores a 100, municipio inexistente, `_id` malformado). |
 
+Volumen medido en Guanajuato (detalle en `datos/volumen_guanajuato.md`): 65,945 manzanas y 272,543 establecimientos en el DENUE, de los cuales 6,122 son del sector 61. Por nivel (clases 6111xx; el último dígito indica sostenimiento: 1 privado, 2 público): preescolar 1,479, primaria 1,531, secundaria 506 y media superior 453. El resto del sector 61 incluye escuelas de varios niveles (427), educación especial (149), superior (402) y clases que no son escuelas de nivel básico (deporte, arte, idiomas, oficios, profesores particulares).
+
 La carga real se hace con el mismo esquema de upsert del repo. La base será `proyecto_gto`, con usuarios propios, separada de las bases de los casos.
 
 ## 5. Decisiones pendientes
 
 | # | Tema | Estado |
 |---|---|---|
-| 1 | Variables de asistencia escolar. El diccionario ya las identifica (`EDU1/4` para 3 a 5 años, `EDU7/10` para 6 a 11, `EDU13/16` para 12 a 14). Falta confirmar cuáles de ellas existen a nivel manzana en nuestro Parquet (solo 35 de 99 indicadores de educación lo hacen). | **PARCIAL (verificar columnas)** |
+| 1 | Variables de asistencia escolar. El diccionario ya las identifica (`EDU1/4` para 3 a 5 años, `EDU7/10` para 6 a 11, `EDU13/16` para 12 a 14). Las seis existen a nivel manzana, en absoluto y relativo (verificado en el Parquet de Guanajuato). | **CERRADA** |
 | 2 | Población por grupo de edad para la exposición. Opciones: variable `POB*` del grupo, o derivarla de asiste + no asiste (`EDU1 + EDU4`), que solo vale si ambos tienen dato. | **PENDIENTE** |
 | 3 | Variables de vulnerabilidad. Candidatas ya descritas en el diccionario: `ECO25_R` (desocupación), `ECO7_R` (ocupados sin escolaridad), `ECO28_R` (población no activa), `EDU40_R` y `EDU49_R` (escolaridad de adultos) y `VIV82_R` a `VIV84_R` (bienes de la vivienda). Cuáles entran al índice se decide con los datos, no de antemano. | **PENDIENTE (selección)** |
 | 4 | Unidad de análisis: manzana (disponible en el Parquet) frente a AGEB. | Propuesta: manzana |
-| 5 | Clases SCIAN de escuelas por nivel y sostenimiento (6111xx): verificar en el catálogo del DENUE. | **PENDIENTE** |
-| 6 | Si el DENUE de nuestro Parquet trae fecha de alta de los establecimientos (solo así habría análisis temporal). | **PENDIENTE (verificar columnas)** |
-| 7 | Que Guanajuato (`11_GTO`) esté en los zips del Drive. | **PENDIENTE (verificar)** |
-| 8 | Capacidad del M0: manzanas y escuelas de Guanajuato, tamaño con polígono frente a solo centroide. | **PENDIENTE (medir)** |
+| 5 | Clases SCIAN de escuelas por nivel y sostenimiento (6111xx): verificadas con el DENUE de Guanajuato. | **CERRADA** (queda la decisión 17) |
+| 6 | `fecha_alta` existe (2010-07 a 2022-05) pero parece la fecha de registro en el directorio, no la de apertura de la escuela. No se usa para un análisis temporal. | **CERRADA** |
+| 7 | Que Guanajuato (`11_GTO`) esté en los zips del Drive. | **CERRADA** (extraído en `data/raw`) |
+| 8 | Capacidad del M0. Estimación sin índices: 82 MB de 512 MB (16%), con 1,200 B por manzana y 450 B por escuela; falta validarla con una carga de prueba y decidir polígono frente a solo centroide. | **PENDIENTE (carga de prueba)** |
 | 9 | Umbrales de distancia por nivel y pesos del índice de riesgo. | **PENDIENTE (se justificarán con datos)** |
 | 10 | Técnica especializada principal: geoespacial (propuesta). El texto queda como técnica secundaria. | Propuesta |
 | 11 | Tratamiento de la supresión en agregados (intervalo entre mínimo y máximo, o solo suma publicada con aviso). | **PENDIENTE** |
@@ -178,13 +181,16 @@ La carga real se hace con el mismo esquema de upsert del repo. La base será `pr
 | 13 | Suavizado de tasas por credibilidad (parámetro) y exposición mínima para incluir una manzana. | **PENDIENTE** |
 | 14 | Herramienta del dashboard (Plotly y Folium) y dependencias nuevas. | Propuesta |
 | 15 | Librería de clúster: scikit-learn (propuesta) frente a Spark MLlib, usado en los casos. | Propuesta |
+| 16 | Complementar con el SCINCE a nivel AGEB, que tiene menos supresión que la manzana. No está en nuestros zips; habría que obtenerlo de INEGI. | **PENDIENTE** |
+| 17 | Qué hacer con las escuelas que combinan niveles (611171 y 611172, 427) y con las clases que no son de nivel básico (deporte, arte, idiomas, etc.). | **PENDIENTE** |
+| 18 | Significado de los códigos −6 (dominante) y −7 (11 manzanas, igual en todas las variables). Los −8 y −9 no aparecen en Guanajuato. | **PENDIENTE** |
 
 ## 6. Análisis estadístico y dashboard
 
 ### Reglas comunes a todos los análisis
 
 - **Datos de entrada:** se leen de MongoDB con un usuario de solo lectura. Cada resultado cita su `n` y cuántas manzanas se excluyeron y por qué (sin dato, exposición menor al mínimo **[PENDIENTE: umbral]**).
-- **Dato suprimido:** nunca se trata como cero. Cada análisis que dependa de conteos se repite como sensibilidad con los suprimidos imputados con 1 y con 2, y se reporta si la conclusión cambia.
+- **Dato suprimido:** nunca se trata como cero. Cada análisis que dependa de conteos se repite como sensibilidad con los suprimidos imputados con 1 y con 2, y se reporta si la conclusión cambia. Con la supresión medida en Guanajuato, el conteo publicado puede ser solo alrededor de una quinta parte del techo (`EDU10`), por lo que el análisis 1 se presenta como rango y no como cifra única.
 - **Tasas con poca exposición:** una manzana con 3 niños de 3 a 5 años da tasas inestables. Las frecuencias se suavizan con un estimador de **credibilidad** (tipo Bühlmann: el peso de la manzana crece con su exposición y el resto se toma de la tasa municipal) **[PENDIENTE: parámetro de credibilidad, o Bayes empírico beta-binomial]**.
 - **Alcance de las conclusiones:** son asociaciones. La ubicación de las escuelas no es aleatoria (se construyen donde hay niños), así que no se afirma que la distancia cause inasistencia.
 
