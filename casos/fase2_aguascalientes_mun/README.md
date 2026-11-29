@@ -30,6 +30,7 @@ python scripts/08_elegir_k.py --config casos/fase2_aguascalientes_mun/config_est
 python scripts/04_analisis.py --config casos/fase2_aguascalientes_mun/config_estandarizado.yaml
 python scripts/06_mapas.py --config casos/fase2_aguascalientes_mun/config_estandarizado.yaml
 python scripts/09_grafico_radar.py --config casos/fase2_aguascalientes_mun/config_estandarizado.yaml
+python scripts/10_estadisticas_caso.py --config casos/fase2_aguascalientes_mun/config_estandarizado.yaml
 ```
 
 ## Elección de k y estandarización
@@ -91,18 +92,58 @@ de la población afiliada. Gráfico generado con `scripts/09_grafico_radar.py`.*
   solapamiento entre grupos). El índice de Rand ajustado contra la corrida sin estandarizar es 0.257, de modo
   que la partición es sensible a la escala de las variables. Son estables el cluster ISSSTE (98 % de coincidencia)
   y el de menor peso del IMSS (87 %); no lo es el reparto de la masa de manzanas con IMSS dominante o mixto.
-- **Acceso.** El conteo de unidades de salud cae de forma continua del centro a la periferia (de cientos de
-  unidades a 1,500 m en el centro hasta valores cercanos a cero en las orillas). Las medianas por cluster
-  (38 a 80) son cercanas entre sí frente a ese rango. No se hicieron pruebas de significancia: las diferencias
-  entre clusters son descriptivas.
-- **Relación entre afiliación y oferta.** No hay base para afirmar que las zonas con más población sin
-  afiliación tengan menos oferta cercana: el cluster con 31.4 % sin afiliación tiene la mediana más alta
-  (80) y la menor proporción de manzanas sin ninguna unidad (3.5 %).
+- **Acceso y distancia al centro.** El conteo de unidades de salud a 1,500 m disminuye con la distancia al centro:
+  correlación de Spearman de -0.77 con la distancia al centroide de las manzanas y de -0.82 con la distancia a la
+  manzana de mayor conteo (n = 11,030). La mediana pasa de 219 unidades a menos de 1 km del centroide a 9 a más de
+  5 km, y las 538 manzanas sin ninguna unidad están todas a más de 5 km (12.4 % de las manzanas de esa banda).
+  El patrón no es perfectamente radial (los rangos intercuartílicos son amplios, p. ej. de 84 a 510 unidades
+  entre 2 y 3 km); el mapa muestra un segundo foco al noroeste.
+- **Diferencias entre clusters.** Son detectables pero pequeñas: Kruskal-Wallis con H = 204 (p < 1e-40) y tamaño
+  de efecto epsilon^2 = 0.028, frente a epsilon^2 = 0.50 para las bandas de distancia sobre las mismas manzanas.
+  La distancia al centro se asocia con unas 18 veces más variación del conteo (en rangos) que el cluster. Las
+  medianas por cluster van de 38 a 80, con rangos intercuartílicos amplios que se traslapan (p. ej. 26 a 354 en
+  el cluster 1).
+- **Relación entre afiliación y oferta.** Entre las 7,205 manzanas del KMeans, la correlación de Spearman entre el
+  porcentaje sin afiliación y el conteo es +0.17 (p < 1e-45): positiva y débil (explica cerca del 3 % de la
+  variación de los rangos). No hay evidencia de que las manzanas con más población sin afiliación tengan menos
+  oferta cercana; si algo, tienden a tener algo más. El cluster con 31.4 % sin afiliación tiene la mediana más
+  alta (80) y la menor proporción de manzanas sin ninguna unidad (3.5 %, IC 95 % de 2.7 a 4.6). La asociación es
+  descriptiva y puede reflejar que esas manzanas están más cerca del centro; no se controló por distancia.
 - **Alcance.** Es un análisis descriptivo y transversal (Censo 2020 y DENUE 05/2022), sin inferencia causal. El
   indicador cuenta establecimientos, no capacidad, calidad ni disponibilidad real, y mide línea recta, no el
   recorrido por calles. Se excluyó el 34.7 % de las manzanas (3,825) por valores suprimidos; son las menos
   pobladas y reúnen 230 de las 538 manzanas sin ninguna unidad, así que la cobertura en zonas poco pobladas
   queda subrepresentada.
+
+### Estadísticas de respaldo (`scripts/10_estadisticas_caso.py`)
+
+Conteo de unidades de salud (SCIAN 621 y 622) a 1,500 m, corrida estandarizada, 11,030 manzanas. El centroide
+de las manzanas está en lat 21.8817, lon -102.2769 y la manzana de mayor conteo (854) en lat 21.8741,
+lon -102.2956.
+
+| Distancia al centroide | Manzanas | Mediana | Rango intercuartílico | Sin ninguna unidad |
+|---|---|---|---|---|
+| 0 a 1 km | 266 | 219 | 163 a 346 | 0.0 % |
+| 1 a 2 km | 792 | 177 | 116 a 404 | 0.0 % |
+| 2 a 3 km | 1,453 | 114 | 84 a 510 | 0.0 % |
+| 3 a 5 km | 4,182 | 63 | 37 a 261 | 0.0 % |
+| más de 5 km | 4,337 | 9 | 3 a 27 | 12.4 % |
+
+| Cluster | Manzanas | Mediana | Rango intercuartílico | Sin ninguna unidad (IC 95 %) |
+|---|---|---|---|---|
+| 0 | 3,456 | 43 | 17 a 108 | 4.1 % (3.5 a 4.8) |
+| 2 | 1,400 | 67 | 16 a 208 | 4.5 % (3.5 a 5.7) |
+| 3 | 870 | 38 | 7 a 116 | 6.0 % (4.6 a 7.8) |
+| 1 | 1,479 | 80 | 26 a 354 | 3.5 % (2.7 a 4.6) |
+| -1 (fuera del KMeans) | 3,825 | 49 | 12 a 143 | 6.0 % (5.3 a 6.8) |
+
+- Spearman entre distancia y conteo: -0.77 (centro: centroide) y -0.82 (centro: manzana de mayor conteo).
+- Kruskal-Wallis del conteo: por cluster H = 204.2, epsilon^2 = 0.028; por banda de distancia H = 3,632.1,
+  epsilon^2 = 0.504 (7,205 manzanas del KMeans). Con tantas manzanas casi todo es estadísticamente
+  significativo, por eso se reporta el tamaño del efecto.
+- Spearman entre porcentaje sin afiliación y conteo: +0.17 (p < 1e-45).
+- El 6.0 % de manzanas sin ninguna unidad del cluster 3 supera al 3.5 a 4.5 % de los otros tres clusters,
+  pero los intervalos de confianza casi se tocan: es una diferencia pequeña (unos 2 puntos porcentuales).
 
 ### En palabras sencillas
 
@@ -113,17 +154,20 @@ consultorios y hospitales hay a menos de 1.5 km de cada una. Salen cuatro tipos 
    hay pocas personas sin servicio de salud (14 de cada 100). Tienen pocos consultorios y hospitales cerca.
 2. **Zonas del ISSSTE (cluster 2).** Cerca de 3 de cada 10 afiliados son trabajadores del Estado (ISSSTE).
 3. **Zonas con otras instituciones (cluster 3), sobre todo en las orillas de la ciudad.** Aquí el IMSS pesa menos
-   (la mitad de los afiliados) y es donde menos consultorios y hospitales hay cerca: 6 de cada 100 manzanas
-   no tienen ninguno.
+   (la mitad de los afiliados). Es donde hay menos consultorios y hospitales cerca, aunque casi igual que en las
+   zonas del IMSS, y 6 de cada 100 manzanas no tienen ninguno (frente a 3 o 4 de cada 100 en los otros grupos).
+   La diferencia es pequeña.
 4. **Zonas con más gente sin servicio de salud (cluster 1).** Unas 31 de cada 100 personas no están afiliadas a
    ninguna institución, pero estas zonas tienen más consultorios y hospitales cerca que las demás.
 
 Lo más claro del estudio es el patrón del mapa: los consultorios y hospitales se concentran en el centro y
-disminuyen hacia las orillas, sea cual sea el tipo de zona.
+disminuyen hacia las orillas, sea cual sea el tipo de zona. Medido: a menos de 1 km del centro la mediana es de
+219 unidades cercanas, y a más de 5 km, de solo 9. La distancia al centro se asocia con la mitad de las
+diferencias entre manzanas; el tipo de zona, con menos del 3 %.
 
 Lo que **no** se puede concluir:
-- Que las zonas con más personas sin afiliación estén peor atendidas: en estos datos están mejor servidas en
-  cuanto a cercanía.
+- Que las zonas con más personas sin afiliación estén peor atendidas: en estos datos la relación es débil y de
+  signo contrario (algo más de oferta cercana donde hay más personas sin afiliación).
 - Que tener un consultorio cerca signifique poder usarlo: faltan datos de costo, capacidad y afiliación efectiva.
   "Sin afiliación" significa no tener derecho a servicios médicos por ninguna institución, no que no se
   atiendan en consultorios privados.
