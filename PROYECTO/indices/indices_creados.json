@@ -1,0 +1,61 @@
+{
+  "fecha": "2026-11-30T00:51:07",
+  "db": "proyecto_gto",
+  "colecciones": {
+    "manzanas": {
+      "indices": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "tamano_mb": 4.06
+        },
+        {
+          "name": "manz_mun_edu4R_desc_id_pob1",
+          "key": {
+            "municipio": 1,
+            "variables.EDU4_R": -1,
+            "_id": 1,
+            "variables.POB1": 1
+          },
+          "tamano_mb": 1.15
+        },
+        {
+          "name": "manz_mun_suprimidas_id",
+          "key": {
+            "municipio": 1,
+            "variables_suprimidas": 1,
+            "_id": 1
+          },
+          "tamano_mb": 6.16
+        }
+      ],
+      "documentos": 58549,
+      "datos_mb": 37.2,
+      "indices_total_mb": 11.38
+    },
+    "escuelas": {
+      "indices": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "tamano_mb": 0.21
+        },
+        {
+          "name": "esc_nivel_ubic_2dsphere",
+          "key": {
+            "nivel": 1,
+            "ubicacion": "2dsphere"
+          },
+          "tamano_mb": 0.12
+        }
+      ],
+      "documentos": 6119,
+      "datos_mb": 2.1,
+      "indices_total_mb": 0.33
+    }
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "etapa": "despues",
+  "fecha": "2026-11-30T00:51:09",
+  "mongodb": "8.0.39-patch-a3d00565977",
+  "db": "proyecto_gto",
+  "documentos": {
+    "manzanas": 58549,
+    "escuelas": 6119
+  },
+  "indices": {
+    "manzanas": [
+      {
+        "name": "_id_",
+        "key": {
+          "_id": 1
+        }
+      },
+      {
+        "name": "manz_mun_edu4R_desc_id_pob1",
+        "key": {
+          "municipio": 1,
+          "variables.EDU4_R": -1,
+          "_id": 1,
+          "variables.POB1": 1
+        }
+      },
+      {
+        "name": "manz_mun_suprimidas_id",
+        "key": {
+          "municipio": 1,
+          "variables_suprimidas": 1,
+          "_id": 1
+        }
+      }
+    ],
+    "escuelas": [
+      {
+        "name": "_id_",
+        "key": {
+          "_id": 1
+        }
+      },
+      {
+        "name": "esc_nivel_ubic_2dsphere",
+        "key": {
+          "nivel": 1,
+          "ubicacion": "2dsphere"
+        }
+      }
+    ]
+  },
+  "consultas": [
+    {
+      "id": "A",
+      "nombre": "Ranking de manzanas con mayor inasistencia preescolar (León)",
+      "coleccion": "manzanas",
+      "metricas": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_edu4R_desc_id_pob1",
+        "sort_independiente": false,
+        "etapas": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 50,
+        "totalKeysExamined": 63,
+        "totalDocsExamined": 50,
+        "executionTimeMillis": 1,
+        "resultados": 50,
+        "hash_resultados": "dfe9294795bdda82",
+        "primeros_ids": [
+          "1102000010124021",
+          "1102000010181010",
+          "1102000010181024"
+        ],
+        "tiempo_mediano_ms": 64.2
+      }
+    },
+    {
+      "id": "B1",
+      "nombre": "Escuelas primarias a 1 km de un punto (León)",
+      "coleccion": "escuelas",
+      "metricas": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "esc_nivel_ubic_2dsphere",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 13,
+        "totalKeysExamined": 36,
+        "totalDocsExamined": 15,
+        "executionTimeMillis": 0,
+        "resultados": 13,
+        "hash_resultados": "78cf8ec2ad8ba141",
+        "primeros_ids": [
+          "1268918",
+          "1268935",
+          "1269517"
+        ],
+        "tiempo_mediano_ms": 63.2
+      }
+    },
+    {
+      "id": "B2",
+      "nombre": "Escuelas primarias a 1 km de un punto (Celaya)",
+      "coleccion": "escuelas",
+      "metricas": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "esc_nivel_ubic_2dsphere",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 23,
+        "totalKeysExamined": 43,
+        "totalDocsExamined": 24,
+        "executionTimeMillis": 0,
+        "resultados": 23,
+        "hash_resultados": "ff0116497f804f92",
+        "primeros_ids": [
+          "1243538",
+          "1243674",
+          "1244249"
+        ],
+        "tiempo_mediano_ms": 63.0
+      }
+    },
+    {
+      "id": "B3",
+      "nombre": "Escuelas primarias a 1 km de un punto (Irapuato)",
+      "coleccion": "escuelas",
+      "metricas": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "esc_nivel_ubic_2dsphere",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 23,
+        "totalKeysExamined": 46,
+        "totalDocsExamined": 28,
+        "executionTimeMillis": 0,
+        "resultados": 23,
+        "hash_resultados": "ce250416ac7ac8c8",
+        "primeros_ids": [
+          "1210346",
+          "1210547",
+          "1210585"
+        ],
+        "tiempo_mediano_ms": 63.5
+      }
+    },
+    {
+      "id": "C",
+      "nombre": "Manzanas de León con EDU10 suprimida",
+      "coleccion": "manzanas",
+      "metricas": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_suprimidas_id",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 4944,
+        "totalKeysExamined": 4944,
+        "totalDocsExamined": 4944,
+        "executionTimeMillis": 9,
+        "resultados": 4944,
+        "hash_resultados": "b5771b8b129e24c8",
+        "primeros_ids": [
+          "1102000010092003",
+          "1102000010092004",
+          "1102000010092018"
+        ],
+        "tiempo_mediano_ms": 188.3
+      }
+    }
+  ]
+}

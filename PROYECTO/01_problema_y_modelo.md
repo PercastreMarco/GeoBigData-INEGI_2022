@@ -1,6 +1,6 @@
 # Proyecto final: rezago educativo y cobertura escolar en Guanajuato, con enfoque actuarial y base documental
 
-**Estado:** borrador v0.5 (30-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos, dashboard las mediciones de Guanajuato (`datos/volumen_guanajuato.md`) y el esquema validado (`esquema/resultados_validacion.md`). Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
+**Estado:** borrador v0.6 (30-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos, dashboard las mediciones de Guanajuato (`datos/volumen_guanajuato.md`) el esquema validado (`esquema/resultados_validacion.md`), la carga completa de Guanajuato (`datos/reporte_carga.md`) y la comparación de índices (`indices/comparacion_antes_despues.md`). Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
 **Motor:** MongoDB (Atlas M0). **Alcance geográfico:** estado de Guanajuato (clave `11`, 46 municipios).
 **Fuentes:** SCINCE 2020 (INEGI, nivel manzana urbana) y DENUE 05/2022 (INEGI, establecimientos del sector 61, servicios educativos).
 
@@ -163,7 +163,7 @@ Las columnas de edad y de ocupación tienen denominadores distintos entre sí, i
 | Escuelas | DENUE 05/2022, solo sector 61. Se descartan campos de contacto (teléfono, correo, web). | Consultas por cercanía, filtro y texto. |
 | Documentos sintéticos (unos 30 a 50, generados a mano) | Propios. Incluyen válidos e inválidos. | Probar las reglas de validación: aceptar los correctos y rechazar inconsistencias (coordenadas fuera de rango, porcentajes mayores a 100, municipio inexistente, `_id` malformado). |
 
-Volumen medido en Guanajuato (detalle en `datos/volumen_guanajuato.md`): 65,945 manzanas y 272,543 establecimientos en el DENUE, de los cuales 6,122 son del sector 61. Por nivel (clases 6111xx; el último dígito indica sostenimiento: 1 privado, 2 público): preescolar 1,479, primaria 1,531, secundaria 506 y media superior 453. El resto del sector 61 incluye escuelas de varios niveles (427), educación especial (149), superior (402) y clases que no son escuelas de nivel básico (deporte, arte, idiomas, oficios, profesores particulares).
+Volumen medido en Guanajuato (detalle en `datos/volumen_guanajuato.md`): 65,945 manzanas y 272,543 establecimientos en el DENUE, de los cuales 6,122 son del sector 61. Por nivel (clases 6111xx; el último dígito de la clase indica sostenimiento: 1 y 8 privado, 2 y 9 público; la clase 611710 no lo tiene y se excluye): preescolar 1,479, primaria 1,531, secundaria 506 y media superior 453. El resto del sector 61 incluye escuelas de varios niveles (427), educación especial (149), superior (402) y clases que no son escuelas de nivel básico (deporte, arte, idiomas, oficios, profesores particulares).
 
 La carga real se hace con el mismo esquema de upsert del repo. La base será `proyecto_gto`, con usuarios propios, separada de las bases de los casos.
 
@@ -178,7 +178,7 @@ La carga real se hace con el mismo esquema de upsert del repo. La base será `pr
 | 5 | Clases SCIAN de escuelas por nivel y sostenimiento (6111xx): verificadas con el DENUE de Guanajuato. | **CERRADA** (queda la decisión 17) |
 | 6 | `fecha_alta` existe (2010-07 a 2022-05) pero parece la fecha de registro en el directorio, no la de apertura de la escuela. No se usa para un análisis temporal. | **CERRADA** |
 | 7 | Que Guanajuato (`11_GTO`) esté en los zips del Drive. | **CERRADA** (extraído en `data/raw`) |
-| 8 | Capacidad del M0. Estimación sin índices: 82 MB de 512 MB (16%), con 1,200 B por manzana y 450 B por escuela; falta validarla con una carga de prueba y decidir polígono frente a solo centroide. | **PENDIENTE (carga de prueba)** |
+| 8 | Capacidad del M0. Carga real: manzanas 37.2 MB de datos (635 B por documento) y escuelas 2.1 MB (347 B); índices secundarios unos 7.4 MB. El clúster ocupaba 195 MB antes de la carga. Se guarda solo el centroide; falta decidir si se guarda también `geometria`. | **CERRADA** (queda lo del polígono) |
 | 9 | Umbrales de distancia por nivel y pesos del índice de riesgo. | **PENDIENTE (se justificarán con datos)** |
 | 10 | Técnica especializada principal: geoespacial (propuesta). El texto queda como técnica secundaria. | Propuesta |
 | 11 | Tratamiento de la supresión en agregados (intervalo entre mínimo y máximo, o solo suma publicada con aviso). | **PENDIENTE** |
@@ -187,10 +187,12 @@ La carga real se hace con el mismo esquema de upsert del repo. La base será `pr
 | 14 | Herramienta del dashboard (Plotly y Folium) y dependencias nuevas. | Propuesta |
 | 15 | Librería de clúster: scikit-learn (propuesta) frente a Spark MLlib, usado en los casos. | Propuesta |
 | 16 | Complementar con el SCINCE a nivel AGEB, que tiene menos supresión que la manzana. No está en nuestros zips; habría que obtenerlo de INEGI. | **PENDIENTE** |
-| 17 | Qué hacer con las escuelas que combinan niveles (611171 y 611172, 427) y con las clases que no son de nivel básico (deporte, arte, idiomas, etc.). | **PENDIENTE** |
+| 17 | Qué hacer con las escuelas que combinan niveles (611171 y 611172, 427) y con las clases que no son de nivel básico (deporte, arte, idiomas, etc.). Hoy se cargan con `nivel` = `mixta` (427) y `otro` (1,151); falta decidir cómo entran a la cobertura. | **PENDIENTE** |
 | 18 | Significado de los códigos −6 (dominante) y −7 (11 manzanas, igual en todas las variables). Los −8 y −9 no aparecen en Guanajuato. | **PENDIENTE** |
 | 19 | Validadores `$jsonSchema` de las tres colecciones: 33 de 33 documentos correctos aceptados y 23 de 23 inconsistencias rechazadas, en MongoDB (Atlas). | **CERRADA** (primera versión) |
-| 20 | Rectángulo de coordenadas del validador (lon −102.5 a −99.0, lat 19.5 a 22.2): es una aproximación; ajustarlo con los mínimos y máximos reales al cargar. | **PENDIENTE** |
+| 20 | Rectángulo de coordenadas del validador (lon −102.5 a −99.0, lat 19.5 a 22.2): cubre todos los datos cargados (extremos reales: lon −102.02 a −99.72, lat 19.95 a 21.81); se puede apretar con margen (`esquema/decisiones_validacion.md`, D3). | **PENDIENTE (opcional)** |
+| 21 | Estrategia de indexación: tres índices, medición antes y después, resultados idénticos en las cinco consultas (`indices/`). | **CERRADA** (primera versión) |
+| 22 | Pruebas adicionales de índices: variante sin `POB1` en el índice 1, costo de escritura en la recarga y un municipio pequeño. | **PENDIENTE** |
 
 ## 6. Análisis estadístico y dashboard
 
@@ -238,3 +240,22 @@ PROYECTO/
 ```
 
 Los scripts de `scripts/` del repo se reutilizan, pero la carga y las consultas del proyecto viven dentro de `PROYECTO/`.
+
+## 8. Estado frente a la guía de la semana 2
+
+| Punto de la lista de verificación | Estado | Dónde está la evidencia |
+|---|---|---|
+| Problema, preguntas y modelo coherentes entre sí | Cumplido (v0.6) | este documento |
+| Datos de prueba sin información personal real | Cumplido: datos agregados de INEGI; los campos de contacto del DENUE no se cargan y el validador los rechaza | `esquema/diccionario_campos.md`, `datos/sinteticos.py` |
+| Consultas que representan patrones relevantes | Cumplido: tres patrones con su justificación | `consultas/patrones_de_consulta.md` |
+| Medición reproducible antes y después de indexar | Cumplido | `consultas/ejecutar_consultas.py`, `indices/medicion_antes.json`, `indices/medicion_despues.json` |
+| Orden de los campos de cada índice justificado | Cumplido | `indices/estrategia_de_indices.md` |
+| Las consultas conservan los resultados esperados | Cumplido: hash idéntico en las cinco consultas | `indices/comparacion_antes_despues.md` |
+| Interpretación con beneficios, costos y límites | Cumplido | `indices/interpretacion.md` |
+| Validador con obligatorios y opcionales, tipos y estructuras | Cumplido | `esquema/validadores.py`, `esquema/diccionario_campos.md` |
+| Válidos e inválidos, cada resultado explicado por una regla | Cumplido: 33 válidos y 30 inválidos | `esquema/resultados_validacion.md`, `esquema/decisiones_validacion.md` |
+| Todas las personas del equipo pueden ejecutar y explicar el avance | Los pasos están en `README.md` | `PROYECTO/README.md` |
+
+Entorno: las pruebas se hicieron en MongoDB de Atlas (M0, versión 8.0). La guía menciona MongoDB Community en
+Academy Learner Lab; se decidió continuar en Atlas. Los planes y las reglas observados aquí no se atribuyen a
+otro motor.

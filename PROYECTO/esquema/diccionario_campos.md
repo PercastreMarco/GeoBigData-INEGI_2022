@@ -69,7 +69,7 @@ en la carga, no en la base:
 |---|---|
 | Una variable no puede estar a la vez en `variables` y en `variables_suprimidas`. | Script de carga |
 | `municipio` coincide con los dígitos 3 a 5 de `_id`. | Script de carga |
-| `nivel` y `sostenimiento` coinciden con la clase SCIAN (el último dígito indica sostenimiento). | Script de carga |
+| `nivel` y `sostenimiento` coinciden con la clase SCIAN (último dígito: 1 y 8 privado, 2 y 9 público). | Script de carga |
 | `mas_cercana.escuela_id` existe en `escuelas`. | Script de cálculo de cobertura |
 
 ## Documentos que no cumplen una regla nueva
