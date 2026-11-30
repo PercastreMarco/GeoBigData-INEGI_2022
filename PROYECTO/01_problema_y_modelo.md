@@ -1,6 +1,6 @@
 # Proyecto final: rezago educativo y cobertura escolar en Guanajuato, con enfoque actuarial y base documental
 
-**Estado:** borrador v0.4 (29-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos, dashboard y las mediciones de Guanajuato (`datos/volumen_guanajuato.md`). Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
+**Estado:** borrador v0.5 (30-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos, dashboard las mediciones de Guanajuato (`datos/volumen_guanajuato.md`) y el esquema validado (`esquema/resultados_validacion.md`). Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
 **Motor:** MongoDB (Atlas M0). **Alcance geográfico:** estado de Guanajuato (clave `11`, 46 municipios).
 **Fuentes:** SCINCE 2020 (INEGI, nivel manzana urbana) y DENUE 05/2022 (INEGI, establecimientos del sector 61, servicios educativos).
 
@@ -89,11 +89,13 @@ Los valores son **ilustrativos**. La estructura es la propuesta, no los datos re
   "variables_suprimidas": ["EDU10", "EDU10_R"],
   "cobertura_escolar": {
     "primaria": {
-      "n_1km": 2,
+      "radio_m": 1000,
+      "n_en_radio": 2,
       "mas_cercana": { "escuela_id": "9999001", "dist_m": 410 }
     },
     "secundaria": {
-      "n_3km": 1,
+      "radio_m": 3000,
+      "n_en_radio": 1,
       "mas_cercana": { "escuela_id": "9999002", "dist_m": 1850 }
     }
   },
@@ -116,9 +118,12 @@ Nombre y datos de ejemplo ficticios.
   "per_ocu": "31 a 50 personas",
   "ubicacion": { "type": "Point", "coordinates": [-101.681, 21.118] },
   "municipio": "020",
-  "manzana_id": "1102000010123045"
+  "manzana_id": "1102000010123045",
+  "meta": { "fuente": "DENUE 05/2022", "corte": "2022-05-01" }
 }
 ```
+
+Los campos `meta.carga` y `meta.corte` son fechas (tipo `date` en BSON; aquí se escriben como texto). En `scian`, `rama` tiene 4 dígitos, como en el SCIAN; el repo llama "rama" a los 3 dígitos del subsector, así que no hay que mezclar ambos nombres. Las reglas de validación de estas dos estructuras están en `esquema/validadores.py` y su prueba en `esquema/resultados_validacion.md`.
 
 ### Decisiones de anidamiento y referencia
 
@@ -184,6 +189,8 @@ La carga real se hace con el mismo esquema de upsert del repo. La base será `pr
 | 16 | Complementar con el SCINCE a nivel AGEB, que tiene menos supresión que la manzana. No está en nuestros zips; habría que obtenerlo de INEGI. | **PENDIENTE** |
 | 17 | Qué hacer con las escuelas que combinan niveles (611171 y 611172, 427) y con las clases que no son de nivel básico (deporte, arte, idiomas, etc.). | **PENDIENTE** |
 | 18 | Significado de los códigos −6 (dominante) y −7 (11 manzanas, igual en todas las variables). Los −8 y −9 no aparecen en Guanajuato. | **PENDIENTE** |
+| 19 | Validadores `$jsonSchema` de las tres colecciones: 33 de 33 documentos correctos aceptados y 23 de 23 inconsistencias rechazadas, en MongoDB (Atlas). | **CERRADA** (primera versión) |
+| 20 | Rectángulo de coordenadas del validador (lon −102.5 a −99.0, lat 19.5 a 22.2): es una aproximación; ajustarlo con los mínimos y máximos reales al cargar. | **PENDIENTE** |
 
 ## 6. Análisis estadístico y dashboard
 

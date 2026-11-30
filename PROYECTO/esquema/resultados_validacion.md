@@ -1,0 +1,42 @@
+# Resultados de la prueba de validación
+
+Ejecutada el 2026-11-30 00:12 en la base `proyecto_gto` (colecciones `*_prueba`).
+
+## Documentos correctos (deben aceptarse)
+
+| Colección | Enviados | Aceptados | Resultado |
+|---|---|---|---|
+| manzanas | 20 | 20 | ok |
+| escuelas | 10 | 10 | ok |
+| municipios | 3 | 3 | ok |
+
+## Inconsistencias (deben rechazarse)
+
+| Colección | Caso | Resultado | Regla que lo rechazó | Esperado |
+|---|---|---|---|---|
+| manzanas | _id con 15 dígitos | rechazado | properties (_id) | ok |
+| manzanas | _id de otra entidad (01) | rechazado | properties (_id) | ok |
+| manzanas | municipio fuera de catálogo (099) | rechazado | properties (municipio) | ok |
+| manzanas | sin centroide | rechazado | required | ok |
+| manzanas | centroide fuera de Guanajuato (lon -110) | rechazado | properties (centroide) | ok |
+| manzanas | coordenadas en orden [lat, lon] | rechazado | properties (centroide) | ok |
+| manzanas | relativa mayor a 100 (EDU4_R = 140) | rechazado | properties (variables) | ok |
+| manzanas | código de supresión en variables (ECO1_R = -6) | rechazado | properties (variables) | ok |
+| manzanas | nombre de variable en minúsculas | rechazado | properties (variables) | ok |
+| manzanas | promedio de escolaridad imposible (EDU49_R = 75) | rechazado | properties (variables) | ok |
+| manzanas | valor de variable como texto | rechazado | properties (variables) | ok |
+| manzanas | nivel de cobertura inexistente (posgrado) | rechazado | properties (cobertura_escolar) | ok |
+| manzanas | distancia negativa | rechazado | properties (cobertura_escolar) | ok |
+| manzanas | índice de riesgo fuera de [0, 1] | rechazado | properties (riesgo) | ok |
+| manzanas | campo no declarado | rechazado | additionalProperties | ok |
+| escuelas | clase de otro sector (722511) | rechazado | properties (scian) | ok |
+| escuelas | nivel inexistente (kinder) | rechazado | properties (nivel) | ok |
+| escuelas | sostenimiento inexistente (federal) | rechazado | properties (sostenimiento) | ok |
+| escuelas | campo de contacto del DENUE (telefono) | rechazado | additionalProperties | ok |
+| escuelas | ubicación que no es un punto | rechazado | properties (ubicacion) | ok |
+| escuelas | estrato de personal fuera de catálogo | rechazado | properties (per_ocu) | ok |
+| municipios | clave de municipio de 2 dígitos | rechazado | properties (_id) | ok |
+| municipios | sin nombre | rechazado | required | ok |
+
+**Resumen:** 33 de 33 documentos correctos aceptados; 23 de 23 inconsistencias rechazadas.
+
