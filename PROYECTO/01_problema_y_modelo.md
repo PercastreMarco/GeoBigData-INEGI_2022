@@ -1,6 +1,6 @@
 # Proyecto final: rezago educativo y cobertura escolar en Guanajuato, con enfoque actuarial y base documental
 
-**Estado:** borrador v0.6 (30-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos, dashboard las mediciones de Guanajuato (`datos/volumen_guanajuato.md`) el esquema validado (`esquema/resultados_validacion.md`), la carga completa de Guanajuato (`datos/reporte_carga.md`) y la comparación de índices (`indices/comparacion_antes_despues.md`). Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
+**Estado:** borrador v0.7 (30-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos, dashboard las mediciones de Guanajuato (`datos/volumen_guanajuato.md`) el esquema validado (`esquema/resultados_validacion.md`), la carga completa de Guanajuato (`datos/reporte_carga.md`) y la comparación de índices (`indices/comparacion_antes_despues.md`). Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
 **Motor:** MongoDB (Atlas M0). **Alcance geográfico:** estado de Guanajuato (clave `11`, 46 municipios).
 **Fuentes:** SCINCE 2020 (INEGI, nivel manzana urbana) y DENUE 05/2022 (INEGI, establecimientos del sector 61, servicios educativos).
 
@@ -192,7 +192,7 @@ La carga real se hace con el mismo esquema de upsert del repo. La base será `pr
 | 19 | Validadores `$jsonSchema` de las tres colecciones: 33 de 33 documentos correctos aceptados y 23 de 23 inconsistencias rechazadas, en MongoDB (Atlas). | **CERRADA** (primera versión) |
 | 20 | Rectángulo de coordenadas del validador (lon −102.5 a −99.0, lat 19.5 a 22.2): cubre todos los datos cargados (extremos reales: lon −102.02 a −99.72, lat 19.95 a 21.81); se puede apretar con margen (`esquema/decisiones_validacion.md`, D3). | **PENDIENTE (opcional)** |
 | 21 | Estrategia de indexación: tres índices, medición antes y después, resultados idénticos en las cinco consultas (`indices/`). | **CERRADA** (primera versión) |
-| 22 | Pruebas adicionales de índices: variante sin `POB1` en el índice 1, costo de escritura en la recarga y un municipio pequeño. | **PENDIENTE** |
+| 22 | Pruebas adicionales de índices (`indices/pruebas_adicionales.md`): sin `POB1` el índice 1 examina 8–13 documentos más (9 contra 1 en Atarjea) y pesa 0.14 MB menos; se conserva `POB1`. En un municipio pequeño C examina 9 documentos en lugar de 58,549. La escritura no cambia de forma detectable con índices (109.9 s contra 107.8 s en manzanas) y crearlos después toma 1.2 s. | **CERRADA** |
 
 ## 6. Análisis estadístico y dashboard
 
@@ -245,7 +245,7 @@ Los scripts de `scripts/` del repo se reutilizan, pero la carga y las consultas 
 
 | Punto de la lista de verificación | Estado | Dónde está la evidencia |
 |---|---|---|
-| Problema, preguntas y modelo coherentes entre sí | Cumplido (v0.6) | este documento |
+| Problema, preguntas y modelo coherentes entre sí | Cumplido (v0.7) | este documento |
 | Datos de prueba sin información personal real | Cumplido: datos agregados de INEGI; los campos de contacto del DENUE no se cargan y el validador los rechaza | `esquema/diccionario_campos.md`, `datos/sinteticos.py` |
 | Consultas que representan patrones relevantes | Cumplido: tres patrones con su justificación | `consultas/patrones_de_consulta.md` |
 | Medición reproducible antes y después de indexar | Cumplido | `consultas/ejecutar_consultas.py`, `indices/medicion_antes.json`, `indices/medicion_despues.json` |

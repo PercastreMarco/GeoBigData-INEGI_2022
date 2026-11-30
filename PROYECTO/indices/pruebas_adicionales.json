@@ -1,0 +1,370 @@
+{
+  "fecha": "2026-11-30T01:05:06",
+  "control": {
+    "ok": true
+  },
+  "municipios": [
+    {
+      "municipio": "006",
+      "n": 21,
+      "q": "A",
+      "base": {
+        "etapa_principal": "COLLSCAN",
+        "indice_usado": null,
+        "sort_independiente": true,
+        "etapas": [
+          "SORT",
+          "COLLSCAN"
+        ],
+        "nReturned": 1,
+        "totalKeysExamined": 0,
+        "totalDocsExamined": 58549,
+        "executionTimeMillis": 35,
+        "resultados": 1,
+        "hash": "38a647f6f6bb"
+      },
+      "indice": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_edu4R_desc_id_pob1",
+        "sort_independiente": false,
+        "etapas": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 1,
+        "totalKeysExamined": 10,
+        "totalDocsExamined": 1,
+        "executionTimeMillis": 4,
+        "resultados": 1,
+        "hash": "38a647f6f6bb"
+      }
+    },
+    {
+      "municipio": "006",
+      "n": 21,
+      "q": "C",
+      "base": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "_id_",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 9,
+        "totalKeysExamined": 58549,
+        "totalDocsExamined": 58549,
+        "executionTimeMillis": 108,
+        "resultados": 9,
+        "hash": "e25a6a829c34"
+      },
+      "indice": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_suprimidas_id",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 9,
+        "totalKeysExamined": 9,
+        "totalDocsExamined": 9,
+        "executionTimeMillis": 0,
+        "resultados": 9,
+        "hash": "e25a6a829c34"
+      }
+    },
+    {
+      "municipio": "004",
+      "n": 688,
+      "q": "A",
+      "base": {
+        "etapa_principal": "COLLSCAN",
+        "indice_usado": null,
+        "sort_independiente": true,
+        "etapas": [
+          "SORT",
+          "COLLSCAN"
+        ],
+        "nReturned": 50,
+        "totalKeysExamined": 0,
+        "totalDocsExamined": 58549,
+        "executionTimeMillis": 37,
+        "resultados": 50,
+        "hash": "7fbae40e3269"
+      },
+      "indice": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_edu4R_desc_id_pob1",
+        "sort_independiente": false,
+        "etapas": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 50,
+        "totalKeysExamined": 58,
+        "totalDocsExamined": 50,
+        "executionTimeMillis": 0,
+        "resultados": 50,
+        "hash": "7fbae40e3269"
+      }
+    },
+    {
+      "municipio": "004",
+      "n": 688,
+      "q": "C",
+      "base": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "_id_",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 200,
+        "totalKeysExamined": 58549,
+        "totalDocsExamined": 58549,
+        "executionTimeMillis": 112,
+        "resultados": 200,
+        "hash": "38552fa1cee9"
+      },
+      "indice": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_suprimidas_id",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 200,
+        "totalKeysExamined": 200,
+        "totalDocsExamined": 200,
+        "executionTimeMillis": 1,
+        "resultados": 200,
+        "hash": "38552fa1cee9"
+      }
+    },
+    {
+      "municipio": "020",
+      "n": 16826,
+      "q": "A",
+      "base": {
+        "etapa_principal": "COLLSCAN",
+        "indice_usado": null,
+        "sort_independiente": true,
+        "etapas": [
+          "SORT",
+          "COLLSCAN"
+        ],
+        "nReturned": 50,
+        "totalKeysExamined": 0,
+        "totalDocsExamined": 58549,
+        "executionTimeMillis": 50,
+        "resultados": 50,
+        "hash": "dfe9294795bd"
+      },
+      "indice": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_edu4R_desc_id_pob1",
+        "sort_independiente": false,
+        "etapas": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 50,
+        "totalKeysExamined": 63,
+        "totalDocsExamined": 50,
+        "executionTimeMillis": 1,
+        "resultados": 50,
+        "hash": "dfe9294795bd"
+      }
+    },
+    {
+      "municipio": "020",
+      "n": 16826,
+      "q": "C",
+      "base": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "_id_",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 4944,
+        "totalKeysExamined": 58549,
+        "totalDocsExamined": 58549,
+        "executionTimeMillis": 117,
+        "resultados": 4944,
+        "hash": "b5771b8b129e"
+      },
+      "indice": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_suprimidas_id",
+        "sort_independiente": false,
+        "etapas": [
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 4944,
+        "totalKeysExamined": 4944,
+        "totalDocsExamined": 4944,
+        "executionTimeMillis": 9,
+        "resultados": 4944,
+        "hash": "b5771b8b129e"
+      }
+    }
+  ],
+  "indice1": {
+    "filas": [
+      {
+        "municipio": "006",
+        "completo": {
+          "etapa_principal": "IXSCAN",
+          "indice_usado": "manz_mun_edu4R_desc_id_pob1",
+          "sort_independiente": false,
+          "etapas": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "nReturned": 1,
+          "totalKeysExamined": 10,
+          "totalDocsExamined": 1,
+          "executionTimeMillis": 0,
+          "resultados": 1,
+          "hash": "38a647f6f6bb"
+        },
+        "sin_pob1": {
+          "etapa_principal": "IXSCAN",
+          "indice_usado": "manz_mun_edu4R_desc_id_VARIANTE_sin_pob1",
+          "sort_independiente": false,
+          "etapas": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "nReturned": 1,
+          "totalKeysExamined": 9,
+          "totalDocsExamined": 9,
+          "executionTimeMillis": 1,
+          "resultados": 1,
+          "hash": "38a647f6f6bb"
+        }
+      },
+      {
+        "municipio": "004",
+        "completo": {
+          "etapa_principal": "IXSCAN",
+          "indice_usado": "manz_mun_edu4R_desc_id_pob1",
+          "sort_independiente": false,
+          "etapas": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "nReturned": 50,
+          "totalKeysExamined": 58,
+          "totalDocsExamined": 50,
+          "executionTimeMillis": 0,
+          "resultados": 50,
+          "hash": "7fbae40e3269"
+        },
+        "sin_pob1": {
+          "etapa_principal": "IXSCAN",
+          "indice_usado": "manz_mun_edu4R_desc_id_VARIANTE_sin_pob1",
+          "sort_independiente": false,
+          "etapas": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "nReturned": 50,
+          "totalKeysExamined": 58,
+          "totalDocsExamined": 58,
+          "executionTimeMillis": 0,
+          "resultados": 50,
+          "hash": "7fbae40e3269"
+        }
+      },
+      {
+        "municipio": "020",
+        "completo": {
+          "etapa_principal": "IXSCAN",
+          "indice_usado": "manz_mun_edu4R_desc_id_pob1",
+          "sort_independiente": false,
+          "etapas": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "nReturned": 50,
+          "totalKeysExamined": 63,
+          "totalDocsExamined": 50,
+          "executionTimeMillis": 0,
+          "resultados": 50,
+          "hash": "dfe9294795bd"
+        },
+        "sin_pob1": {
+          "etapa_principal": "IXSCAN",
+          "indice_usado": "manz_mun_edu4R_desc_id_VARIANTE_sin_pob1",
+          "sort_independiente": false,
+          "etapas": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "nReturned": 50,
+          "totalKeysExamined": 63,
+          "totalDocsExamined": 63,
+          "executionTimeMillis": 0,
+          "resultados": 50,
+          "hash": "dfe9294795bd"
+        }
+      }
+    ],
+    "tamano_mb": {
+      "con_pob1": 1.150976,
+      "sin_pob1": 1.011712
+    }
+  },
+  "escritura": {
+    "manzanas": {
+      "sin_indices": [
+        109.93121782299932,
+        114.82020304300022,
+        107.77055445400038
+      ],
+      "con_indices": [
+        114.79518837599971,
+        107.77433876800023,
+        105.92176282499986
+      ],
+      "crear_despues": [
+        1.1573258340004031,
+        1.1424955369993768,
+        1.200122896000721
+      ]
+    },
+    "escuelas": {
+      "sin_indices": [
+        12.866070615999888,
+        12.738642010000149,
+        8.719314775000385
+      ],
+      "con_indices": [
+        9.51494273499975,
+        10.524794422999548,
+        10.5782056070002
+      ],
+      "crear_despues": [
+        0.17399832800037984,
+        0.17333244800011016,
+        2.1108765620001577
+      ]
+    }
+  }
+}

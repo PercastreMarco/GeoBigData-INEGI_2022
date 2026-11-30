@@ -48,10 +48,9 @@ resultados, así que el criterio de decisión son las claves y documentos examin
 
 - Un solo conjunto de datos (Guanajuato urbano, unas 58 mil manzanas) y un solo motor (MongoDB 8.0 en Atlas M0,
   infraestructura compartida). No se atribuye a otro motor.
-- Las consultas A y C se midieron para un solo municipio (León); no se midió un municipio pequeño, donde la ganancia absoluta sería menor.
-- No se probó el índice 1 sin `POB1` al final. Las 13 claves de diferencia sugieren que el filtro dentro del
-  índice evita lecturas, pero no está comprobado que sea necesario ni que compense su tamaño.
-- No se midió la escritura ni carga concurrente.
+- La medición principal es de León; las pruebas adicionales (abajo) añaden tres municipios más.
+- El costo de escritura se midió solo como inserción por lotes desde mi equipo hacia Atlas (incluye red), con tres
+  repeticiones; no se midieron actualizaciones ni carga concurrente.
 - La colección de escuelas es pequeña: la reducción en documentos es clara, pero no se puede extrapolar a
   volúmenes mayores.
 
@@ -62,7 +61,31 @@ y con estos datos: para las cinco consultas bajaron los documentos examinados, e
 independiente, y los resultados fueron idénticos. La medición sustenta la decisión aquí; no demuestra que los mismos
 índices mejoren cualquier carga de trabajo.
 
-## Pruebas adicionales pendientes
+## Pruebas adicionales (decisión 22)
 
-Variante del índice 1 sin `POB1`, un municipio pequeño y el tiempo de una recarga con y sin índices (decisión 22
-del documento de trabajo).
+Detalle en `pruebas_adicionales.md`. Control: la línea base forzada con `hint` reproduce la medición inicial en León
+(58,549 documentos en A y C), y los resultados fueron idénticos con y sin índice en los tres municipios.
+
+**Municipios de distinto tamaño.** Sin índices, A y C leen las 58,549 manzanas sea cual sea el municipio. Con índices,
+C examina exactamente lo que devuelve (9 en Atarjea, 200 en Apaseo el Alto, 4,944 en León: de 100% a 0.015%, 0.3% y
+8.4% de la colección), así que la ganancia crece cuanto más pequeño es el municipio. A está acotada por el `limit`
+de 50: examina 1, 50 y 50 documentos. Atarjea tiene solo 1 manzana que cumple el filtro (por eso devuelve 1).
+En León, donde el resultado de C es grande, el índice ayuda menos en términos relativos, pero sigue evitando
+leer 53,605 documentos.
+
+**Índice 1 sin `POB1`.** Los documentos examinados bajan con `POB1` en el índice: 9 → 1 (Atarjea), 58 → 50 (Apaseo el
+Alto) y 63 → 50 (León). La diferencia absoluta es pequeña (8 a 13 documentos) salvo cuando casi nada cumple el filtro
+de `POB1`. El costo es de 0.14 MB (1.15 contra 1.01 MB, 14% más). Con estos datos la ganancia es modesta; se
+conserva `POB1` porque el costo en espacio es mínimo (Atlas M0 tiene 512 MB y se usa una fracción), pero no es
+un índice imprescindible: sin él, A seguiría examinando decenas de documentos, no miles.
+
+**Costo de escritura.** Cargar manzanas (58,549 documentos) tardó una mediana de 109.9 s sin índices y 107.8 s con
+los índices ya creados; los rangos se traslapan (107.8–114.8 y 105.9–114.8), así que no se detecta diferencia. En
+escuelas (6,119 documentos) fue 12.7 s y 10.5 s, con más variación (8.7–12.9 s). Crear los índices después tomó 1.2 s
+(manzanas) y 0.2 s (escuelas), de modo que no hay ventaja en cargar sin índices y crearlos al final. El tiempo está
+dominado por la red hacia Atlas y la validación, no por mantener índices.
+
+**Límites de estas pruebas.** Tres repeticiones en infraestructura compartida: sirven para decir que el costo de los
+índices actuales es pequeño frente al ruido, no para estimar un porcentaje. Solo se midieron inserciones; las
+actualizaciones que se harán después (`cobertura_escolar`, `riesgo`) tocan campos que no están en estos índices, por lo
+que se espera que no los modifiquen, pero eso no se midió. Si se añadieran índices sobre esos campos habría que repetir la prueba.
