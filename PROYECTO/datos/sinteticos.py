@@ -25,7 +25,7 @@ CLASES = {"611112": ("preescolar", "publico"), "611111": ("preescolar", "privado
 def _manzana(rng, i):
     mun = MUNICIPIOS[i % len(MUNICIPIOS)][0]
     loc = f"{1 + i % 3:04d}"
-    ageb = f"{100 + i:03d}{i % 10}"          # tres dígitos y un dígito
+    ageb = f"{100 + i:03d}" + ("A" if i % 4 == 0 else str(i % 10))   # tres dígitos y un dígito o A
     _id = f"11{mun}{loc}{ageb}{i + 1:03d}"   # 2 + 3 + 4 + 4 + 3 = 16 dígitos
     suprimidas = sorted(rng.sample(["EDU10", "EDU10_R", "ECO25_R", "EDU16_R"], k=rng.randint(0, 2)))
     variables = {
@@ -97,6 +97,10 @@ def invalidos():
 
     # --- manzanas ---
     caso("manzanas", m, "_id con 15 dígitos", lambda d: d.update(_id=d["_id"][:-1]))
+    caso("manzanas", m, "_id con letra fuera de la posición del AGEB",
+         lambda d: d.update(_id=d["_id"][:5] + "A" + d["_id"][6:]))
+    caso("manzanas", m, "_id con 'a' minúscula en el AGEB",
+         lambda d: d.update(_id=d["_id"][:12] + "a" + d["_id"][13:]))
     caso("manzanas", m, "_id de otra entidad (01)", lambda d: d.update(_id="01" + d["_id"][2:]))
     caso("manzanas", m, "municipio fuera de catálogo (099)", lambda d: d.update(municipio="099"))
     caso("manzanas", m, "sin centroide", lambda d: d.pop("centroide"))
@@ -121,6 +125,16 @@ def invalidos():
     caso("manzanas", m, "índice de riesgo fuera de [0, 1]",
          lambda d: d["riesgo"].update(indice=1.7))
     caso("manzanas", m, "campo no declarado", lambda d: d.update(observaciones="x"))
+    caso("manzanas", m, "variable suprimida con nombre inválido (elemento del arreglo)",
+         lambda d: d.update(variables_suprimidas=["edu10"]))
+    caso("manzanas", m, "variable suprimida repetida (elementos no únicos)",
+         lambda d: d.update(variables_suprimidas=["EDU10", "EDU10"]))
+    caso("manzanas", m, "fecha de carga como texto",
+         lambda d: d["meta"].update(carga="2026-12-01"))
+    caso("manzanas", m, "riesgo sin versión (campo obligatorio anidado)",
+         lambda d: d["riesgo"].pop("version"))
+    caso("manzanas", m, "escuela más cercana sin distancia",
+         lambda d: d["cobertura_escolar"]["primaria"]["mas_cercana"].pop("dist_m"))
     # --- escuelas ---
     caso("escuelas", e, "clase de otro sector (722511)",
          lambda d: d["scian"].update(sector="61", rama="7225", clase="722511"))

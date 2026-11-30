@@ -5,7 +5,9 @@ con collMod. Los índices NO se crean aquí: viven en PROYECTO/indices/ para pod
 consultas antes y después.
 
 Decisiones que el validador hace cumplir (cada una tiene un caso inválido en la prueba):
-- `_id` de manzana: 16 dígitos que empiezan con 11 (Guanajuato).
+- `_id` de manzana: 16 caracteres que empiezan con 11 (Guanajuato). El carácter 13 es el último de la
+  clave de AGEB y puede ser un dígito o la letra A (corregido tras la primera carga: 5,660 manzanas con A
+  fueron rechazadas por una regla mía que exigía solo dígitos).
 - `municipio`: clave de 001 a 046.
 - coordenadas dentro de un rectángulo que rodea a Guanajuato, en orden [lon, lat].
   [PENDIENTE: ajustar el rectángulo con los mínimos y máximos reales de los datos.]
@@ -71,7 +73,7 @@ VALIDADORES = {
         "required": ["_id", "entidad", "municipio", "centroide", "variables", "meta"],
         "additionalProperties": False,
         "properties": {
-            "_id": {"bsonType": "string", "pattern": r"^11[0-9]{14}$"},
+            "_id": {"bsonType": "string", "pattern": r"^11[0-9]{10}[0-9A][0-9]{3}$"},
             "entidad": {"bsonType": "string", "pattern": r"^11$"},
             "municipio": {"bsonType": "string", "pattern": MUNICIPIO},
             "localidad": {"bsonType": "string", "pattern": r"^[0-9]{4}$"},
@@ -114,7 +116,7 @@ VALIDADORES = {
             "per_ocu": {"enum": ESTRATOS_PERSONAL},
             "ubicacion": _punto(),
             "municipio": {"bsonType": "string", "pattern": MUNICIPIO},
-            "manzana_id": {"bsonType": "string", "pattern": r"^11[0-9]{14}$"},
+            "manzana_id": {"bsonType": "string", "pattern": r"^11[0-9]{10}[0-9A][0-9]{3}$"},
             "meta": {"bsonType": "object", "required": ["fuente", "corte"],
                      "additionalProperties": False,
                      "properties": {"fuente": {"bsonType": "string"},

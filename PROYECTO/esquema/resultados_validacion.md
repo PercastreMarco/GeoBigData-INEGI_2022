@@ -1,6 +1,6 @@
 # Resultados de la prueba de validación
 
-Ejecutada el 2026-11-30 00:12 en la base `proyecto_gto` (colecciones `*_prueba`).
+Ejecutada el 2026-11-30 00:42 en la base `proyecto_gto` (colecciones `*_prueba`).
 
 ## Documentos correctos (deben aceptarse)
 
@@ -15,6 +15,8 @@ Ejecutada el 2026-11-30 00:12 en la base `proyecto_gto` (colecciones `*_prueba`)
 | Colección | Caso | Resultado | Regla que lo rechazó | Esperado |
 |---|---|---|---|---|
 | manzanas | _id con 15 dígitos | rechazado | properties (_id) | ok |
+| manzanas | _id con letra fuera de la posición del AGEB | rechazado | properties (_id) | ok |
+| manzanas | _id con 'a' minúscula en el AGEB | rechazado | properties (_id) | ok |
 | manzanas | _id de otra entidad (01) | rechazado | properties (_id) | ok |
 | manzanas | municipio fuera de catálogo (099) | rechazado | properties (municipio) | ok |
 | manzanas | sin centroide | rechazado | required | ok |
@@ -29,6 +31,11 @@ Ejecutada el 2026-11-30 00:12 en la base `proyecto_gto` (colecciones `*_prueba`)
 | manzanas | distancia negativa | rechazado | properties (cobertura_escolar) | ok |
 | manzanas | índice de riesgo fuera de [0, 1] | rechazado | properties (riesgo) | ok |
 | manzanas | campo no declarado | rechazado | additionalProperties | ok |
+| manzanas | variable suprimida con nombre inválido (elemento del arreglo) | rechazado | properties (variables_suprimidas) | ok |
+| manzanas | variable suprimida repetida (elementos no únicos) | rechazado | properties (variables_suprimidas) | ok |
+| manzanas | fecha de carga como texto | rechazado | properties (meta) | ok |
+| manzanas | riesgo sin versión (campo obligatorio anidado) | rechazado | properties (riesgo) | ok |
+| manzanas | escuela más cercana sin distancia | rechazado | properties (cobertura_escolar) | ok |
 | escuelas | clase de otro sector (722511) | rechazado | properties (scian) | ok |
 | escuelas | nivel inexistente (kinder) | rechazado | properties (nivel) | ok |
 | escuelas | sostenimiento inexistente (federal) | rechazado | properties (sostenimiento) | ok |
@@ -38,5 +45,5 @@ Ejecutada el 2026-11-30 00:12 en la base `proyecto_gto` (colecciones `*_prueba`)
 | municipios | clave de municipio de 2 dígitos | rechazado | properties (_id) | ok |
 | municipios | sin nombre | rechazado | required | ok |
 
-**Resumen:** 33 de 33 documentos correctos aceptados; 23 de 23 inconsistencias rechazadas.
+**Resumen:** 33 de 33 documentos correctos aceptados; 30 de 30 inconsistencias rechazadas.
 
