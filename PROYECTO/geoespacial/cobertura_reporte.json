@@ -1,0 +1,49 @@
+{
+  "preescolar": {
+    "bandas": [
+      40353,
+      14149,
+      2920,
+      458,
+      669
+    ],
+    "sin_cobertura": 4047,
+    "sin_cobertura_ni_mixta": 3456,
+    "mediana_m": 362.3856247801224,
+    "p90_m": 852.8682250609472
+  },
+  "primaria": {
+    "bandas": [
+      35131,
+      17532,
+      4494,
+      680,
+      712
+    ],
+    "sin_cobertura": 5886,
+    "sin_cobertura_ni_mixta": 4677,
+    "mediana_m": 421.41183123947485,
+    "p90_m": 1001.7185984363075
+  },
+  "secundaria": {
+    "bandas": [
+      18779,
+      23842,
+      13048,
+      1616,
+      1264
+    ],
+    "sin_cobertura": 1264,
+    "sin_cobertura_ni_mixta": 953,
+    "mediana_m": 691.0315856600942,
+    "p90_m": 1511.620145415632
+  },
+  "escuelas_por_nivel": {
+    "preescolar": 1479,
+    "primaria": 1531,
+    "secundaria": 506,
+    "mixta": 427
+  },
+  "fecha": "2026-12-02T01:04:24",
+  "manzanas_con_cobertura": 58549
+}

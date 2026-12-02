@@ -1,6 +1,6 @@
 # Semana 3: decisión sobre el componente geoespacial
 
-Estado: borrador v0.1 (30-nov-2026). Lo marcado **[PENDIENTE]** es una decisión abierta.
+Estado: borrador v0.2 (2-dic-2026). Lo marcado **[PENDIENTE]** es una decisión abierta.
 
 ## 1. ¿Es pertinente el análisis geoespacial?
 
@@ -28,7 +28,7 @@ Límite desde ahora: la distancia es en línea recta entre dos puntos, no tiempo
 
 | Aspecto | Registro |
 |---|---|
-| Qué se localiza y con qué geometría | **Escuelas:** punto (latitud y longitud del DENUE para el establecimiento). **Manzanas:** punto (centroide del polígono de la manzana). Se guarda un punto y no el polígono porque ninguna pregunta usa la forma, y 58,549 polígonos urbanos ocuparían una parte grande de los 512 MB de Atlas M0. **[PENDIENTE: confirmar; ver decisión 24]** |
+| Qué se localiza y con qué geometría | **Escuelas:** punto (latitud y longitud del DENUE para el establecimiento). **Manzanas:** punto (centroide del polígono de la manzana). Se guarda un punto y no el polígono porque ninguna pregunta usa la forma, y 58,549 polígonos urbanos ocuparían una parte grande de los 512 MB de Atlas M0. (decisión 24, cerrada) |
 | Fuente y fecha | SCINCE 2020 (INEGI), geometría de manzanas urbanas; DENUE 05/2022 (INEGI). **[PENDIENTE: fecha exacta de consulta o descarga; está en `datos/`/logs de la descarga]** |
 | Sistema de referencia, orden y unidades | Los polígonos del SCINCE están en EPSG:6372 (proyectado, metros); el centroide se calcula en ese sistema y luego se transforma a EPSG:4326 con pyproj. GeoJSON en MongoDB: `[longitud, latitud]`, grados. Distancias de MongoDB sobre la esfera, en metros. Validador: lon −102.5 a −99.0, lat 19.5 a 22.2. |
 | Granularidad y exactitud | La del centroide de una manzana (decenas a cientos de metros según su tamaño) y la del DENUE (puede estar geocodificado a la calle o a la manzana). Una distancia de pocos cientos de metros está dentro del error de ubicación. Por eso las bandas de distancia no se interpretan más finas que 250 m. |
@@ -51,22 +51,22 @@ Interpretación esperada: un **conteo** de manzanas y de población en edad esco
 
 ## 5. Pruebas de geometría (guía 3.4)
 
-Casos que se prueban por separado, sobre el validador (Point) y sobre el constructor de regiones de consulta (polígono):
+Casos que se prueban por separado, sobre el validador (Point) y sobre el constructor de regiones de consulta (polígono). Los casos están en `datos/sinteticos.py` y se ejecutan con `esquema/probar_validacion.py`.
 
 | Caso | Dónde se prueba | Estado |
 |---|---|---|
-| Geometría válida | validador | Hecho en la semana 2 (33 de 33). |
-| `type` que no corresponde (`LineString` en `ubicacion`) | validador | Hecho (caso inválido existente). |
-| Coordenadas con tipo o estructura incorrectos (texto, un solo número, tres componentes) | validador | **Por ampliar:** hoy hay casos de orden `[lat, lon]` y fuera de Guanajuato; faltan tipos y tamaño. |
-| Longitud o latitud fuera de intervalo (±180 / ±90) | validador | **Por ampliar:** hoy se prueba fuera del rectángulo de Guanajuato, no fuera de intervalo global. |
-| Polígono sin cierre o con anidamiento incorrecto | constructor de la región de consulta | **Por hacer.** El modelo no guarda polígonos; esta comprobación va en la función que construye la región de `$geoWithin` y en una prueba aparte. |
+| Geometría válida | validador | Hecho (33 documentos válidos aceptados). |
+| `type` que no corresponde (`LineString` en `ubicacion`) | validador | Hecho. |
+| Coordenadas con tipo o estructura incorrectos (texto, un solo número, tres componentes) | validador | Casos añadidos en esta versión: texto, tres componentes y un solo número. |
+| Longitud o latitud fuera de intervalo (±180 / ±90) | validador | Casos añadidos: longitud 190 y latitud 95 (además del caso previo fuera de Guanajuato y el orden `[lat, lon]`). |
+| Polígono sin cierre o con anidamiento incorrecto | constructor de la región de consulta | **Por hacer** (junto con G3 en el paso siguiente). El modelo no guarda polígonos. |
 
-## 6. Decisiones nuevas o actualizadas
+## 6. Decisiones
 
 | # | Decisión | Estado |
 |---|---|---|
-| 17 | Cómo entran las escuelas de varios niveles o de nivel `mixto` en la cobertura. Propuesta: la cobertura de cada nivel cuenta solo escuelas con ese `nivel`; las mixtas se reportan aparte como sensibilidad. | **PENDIENTE (propuesta lista)** |
-| 23 | Índice `manz_centroide_2dsphere` sobre `manzanas.centroide`, justificado por G3. No se indexan las demás geometrías. | **PENDIENTE: se cierra al crear el índice y medir G3** |
-| 24 | Guardar solo puntos; no guardar polígonos de manzanas ni de municipios. | **PENDIENTE: confirmar** |
-| 25 | `cobertura_escolar` se calcula localmente (árbol de búsqueda por distancia esférica) y se verifica contra `$geoNear` de MongoDB en una muestra, porque 58,549 manzanas × 3 niveles serían unas 176 mil consultas por red. | **PENDIENTE: se cierra con G4** |
-| 26 | Umbrales de cobertura: 1 km para preescolar y primaria, 3 km para secundaria (de la pregunta 1). | **PENDIENTE: confirmar** |
+| 17 | La cobertura de cada nivel cuenta solo escuelas con ese `nivel`. Las de nivel `mixta` se guardan aparte (`cobertura_escolar.<nivel>.mixta`: conteo en el radio y distancia a la más cercana) como sensibilidad. Costo: puede exagerar brechas donde solo hay una escuela mixta (427 en el estado). | **CERRADA** |
+| 23 | Índice `manz_centroide_2dsphere` sobre `manzanas.centroide`, justificado por G3 (0.86 MB, versión 3). No se indexan otras geometrías. | **CERRADA la creación; falta medir G3 con `explain`** |
+| 24 | Se guardan solo puntos; no se guardan polígonos de manzanas ni de municipios. Costo: sin mapa con la forma de la manzana desde la base (el dashboard la tomará del archivo local o usará puntos). | **CERRADA** |
+| 25 | `cobertura_escolar` se calcula localmente (BallTree, distancia haversine con R = 6,378,100 m) y se verifica contra `$geoNear` en una muestra (G4). Es un valor derivado: si cambian las escuelas hay que recalcularlo. | **CERRADA la decisión; falta el resultado de G4** |
+| 26 | Umbrales de cobertura: 1 km en preescolar y primaria, 3 km en secundaria. Son un supuesto del proyecto, no una norma oficial. Se reportan además las bandas 0–500, 500–1,000, 1,000–2,000, 2,000–3,000 y más de 3,000 m. | **CERRADA** |
