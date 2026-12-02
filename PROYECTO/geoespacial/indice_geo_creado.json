@@ -1,0 +1,46 @@
+{
+  "fecha": "2026-12-02T00:42:05",
+  "indice": "manz_centroide_2dsphere",
+  "coleccion": "manzanas",
+  "campo": "centroide",
+  "consulta": [
+    "G3"
+  ],
+  "documentos_con_centroide": 58549,
+  "tamano_mb": 0.86,
+  "getIndexes": [
+    {
+      "name": "_id_",
+      "key": {
+        "_id": 1
+      },
+      "version_2dsphere": null
+    },
+    {
+      "name": "manz_mun_edu4R_desc_id_pob1",
+      "key": {
+        "municipio": 1,
+        "variables.EDU4_R": -1,
+        "_id": 1,
+        "variables.POB1": 1
+      },
+      "version_2dsphere": null
+    },
+    {
+      "name": "manz_mun_suprimidas_id",
+      "key": {
+        "municipio": 1,
+        "variables_suprimidas": 1,
+        "_id": 1
+      },
+      "version_2dsphere": null
+    },
+    {
+      "name": "manz_centroide_2dsphere",
+      "key": {
+        "centroide": "2dsphere"
+      },
+      "version_2dsphere": 3
+    }
+  ]
+}
