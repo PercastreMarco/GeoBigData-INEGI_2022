@@ -1,6 +1,6 @@
 # Resultados de la prueba de validación
 
-Ejecutada el 2026-11-30 00:42 en la base `proyecto_gto` (colecciones `*_prueba`).
+Ejecutada el 2026-12-03 00:43 en la base `proyecto_gto` (colecciones `*_prueba`).
 
 ## Documentos correctos (deben aceptarse)
 
@@ -29,6 +29,13 @@ Ejecutada el 2026-11-30 00:42 en la base `proyecto_gto` (colecciones `*_prueba`)
 | manzanas | valor de variable como texto | rechazado | properties (variables) | ok |
 | manzanas | nivel de cobertura inexistente (posgrado) | rechazado | properties (cobertura_escolar) | ok |
 | manzanas | distancia negativa | rechazado | properties (cobertura_escolar) | ok |
+| manzanas | mixta con conteo negativo | rechazado | properties (cobertura_escolar) | ok |
+| manzanas | mixta sin distancia | rechazado | properties (cobertura_escolar) | ok |
+| manzanas | coordenadas como texto | rechazado | properties (centroide) | ok |
+| manzanas | coordenadas con tres componentes | rechazado | properties (centroide) | ok |
+| manzanas | coordenadas con un solo número | rechazado | properties (centroide) | ok |
+| manzanas | longitud fuera de intervalo global (190) | rechazado | properties (centroide) | ok |
+| manzanas | latitud fuera de intervalo global (95) | rechazado | properties (centroide) | ok |
 | manzanas | índice de riesgo fuera de [0, 1] | rechazado | properties (riesgo) | ok |
 | manzanas | campo no declarado | rechazado | additionalProperties | ok |
 | manzanas | variable suprimida con nombre inválido (elemento del arreglo) | rechazado | properties (variables_suprimidas) | ok |
@@ -45,5 +52,5 @@ Ejecutada el 2026-11-30 00:42 en la base `proyecto_gto` (colecciones `*_prueba`)
 | municipios | clave de municipio de 2 dígitos | rechazado | properties (_id) | ok |
 | municipios | sin nombre | rechazado | required | ok |
 
-**Resumen:** 33 de 33 documentos correctos aceptados; 30 de 30 inconsistencias rechazadas.
+**Resumen:** 33 de 33 documentos correctos aceptados; 37 de 37 inconsistencias rechazadas.
 

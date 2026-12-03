@@ -50,7 +50,9 @@ def _manzana(rng, i):
             "primaria": {"radio_m": 1000, "n_en_radio": rng.randint(0, 4),
                          "mas_cercana": {"escuela_id": f"SINT{1 + i % 10:04d}",
                                          "dist_m": round(rng.uniform(50, 2500), 1)}},
-            "secundaria": {"radio_m": 3000, "n_en_radio": rng.randint(0, 3)}},
+            "secundaria": {"radio_m": 3000, "n_en_radio": rng.randint(0, 3),
+                           "mixta": {"n_en_radio": rng.randint(0, 2),
+                                     "dist_m": round(rng.uniform(100, 4000), 1)}}},
         "riesgo": {"indice": round(rng.random(), 3), "version": "v0",
                    "corrida_id": "sintetico_r1"},
         "meta": {"fuente": "SINTETICO", "carga": CARGA},
@@ -122,6 +124,20 @@ def invalidos():
          lambda d: d["cobertura_escolar"].update(posgrado={"radio_m": 1000, "n_en_radio": 1}))
     caso("manzanas", m, "distancia negativa",
          lambda d: d["cobertura_escolar"]["primaria"]["mas_cercana"].update(dist_m=-5.0))
+    caso("manzanas", m, "mixta con conteo negativo",
+         lambda d: d["cobertura_escolar"]["secundaria"].update(mixta={"n_en_radio": -1, "dist_m": 10.0}))
+    caso("manzanas", m, "mixta sin distancia",
+         lambda d: d["cobertura_escolar"]["secundaria"].update(mixta={"n_en_radio": 1}))
+    caso("manzanas", m, "coordenadas como texto",
+         lambda d: d["centroide"].update(coordinates=["-101.68", "21.12"]))
+    caso("manzanas", m, "coordenadas con tres componentes",
+         lambda d: d["centroide"].update(coordinates=[-101.68, 21.12, 1800.0]))
+    caso("manzanas", m, "coordenadas con un solo número",
+         lambda d: d["centroide"].update(coordinates=[-101.68]))
+    caso("manzanas", m, "longitud fuera de intervalo global (190)",
+         lambda d: d["centroide"].update(coordinates=[190.0, 21.12]))
+    caso("manzanas", m, "latitud fuera de intervalo global (95)",
+         lambda d: d["centroide"].update(coordinates=[-101.68, 95.0]))
     caso("manzanas", m, "índice de riesgo fuera de [0, 1]",
          lambda d: d["riesgo"].update(indice=1.7))
     caso("manzanas", m, "campo no declarado", lambda d: d.update(observaciones="x"))

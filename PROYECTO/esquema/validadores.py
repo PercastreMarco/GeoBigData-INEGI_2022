@@ -65,6 +65,11 @@ NIVEL_COBERTURA = {
         "mas_cercana": {
             "bsonType": "object", "required": ["escuela_id", "dist_m"], "additionalProperties": False,
             "properties": {"escuela_id": {"bsonType": "string"},
+                           "dist_m": {"bsonType": NUM, "minimum": 0}}},
+        # sensibilidad de la decisión 17: escuelas de varios niveles (nivel "mixta") cercanas
+        "mixta": {
+            "bsonType": "object", "required": ["n_en_radio", "dist_m"], "additionalProperties": False,
+            "properties": {"n_en_radio": {"bsonType": ENTERO, "minimum": 0},
                            "dist_m": {"bsonType": NUM, "minimum": 0}}}}}
 
 VALIDADORES = {

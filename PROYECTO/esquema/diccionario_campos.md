@@ -29,6 +29,7 @@ Raíz: documento (`object`), sin campos no declarados. Obligatorios: `_id`, `ent
 | `cobertura_escolar.<nivel>.n_en_radio` | int o long | obligatorio si existe el nivel | ≥ 0. | S | — |
 | `cobertura_escolar.<nivel>.mas_cercana.escuela_id` | string | obligatorio si existe `mas_cercana` | Referencia a `escuelas._id`. | E | — |
 | `cobertura_escolar.<nivel>.mas_cercana.dist_m` | número | obligatorio si existe `mas_cercana` | ≥ 0. | S | distancia negativa; sin distancia |
+| `cobertura_escolar.<nivel>.mixta.n_en_radio` y `.dist_m` | int o long; número | opcional; ambos obligatorios si existe `mixta` | ≥ 0. Escuelas de nivel `mixta` dentro del radio y distancia a la más cercana; sensibilidad de la decisión 17. | S | conteo negativo; sin distancia |
 | `riesgo` | object | opcional | Se llena en el análisis 5. | E | — |
 | `riesgo.indice` | número | obligatorio si existe `riesgo` | De 0 a 1. | S | índice fuera de [0, 1] |
 | `riesgo.version` | string | obligatorio si existe `riesgo` | No vacío: el índice no es interpretable sin su versión. | S | riesgo sin versión |

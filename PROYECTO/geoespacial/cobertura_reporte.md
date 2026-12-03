@@ -1,6 +1,6 @@
 # Cobertura escolar por manzana
 
-Calculada el 2026-12-02 01:04 para 58,549 manzanas. Distancia en línea recta sobre esfera (R = 6,378,100 m). Radios: preescolar y primaria 1,000 m; secundaria 3,000 m (decisión 26).
+Calculada el 2026-12-03 00:43 para 58,549 manzanas. Distancia en línea recta sobre esfera (R = 6,378,100 m). Radios: preescolar y primaria 1,000 m; secundaria 3,000 m (decisión 26).
 
 ## Manzanas por banda de distancia a la escuela más cercana del nivel
 
