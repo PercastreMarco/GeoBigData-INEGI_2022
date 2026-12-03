@@ -53,8 +53,9 @@ def _manzana(rng, i):
             "secundaria": {"radio_m": 3000, "n_en_radio": rng.randint(0, 3),
                            "mixta": {"n_en_radio": rng.randint(0, 2),
                                      "dist_m": round(rng.uniform(100, 4000), 1)}}},
-        "riesgo": {"indice": round(rng.random(), 3), "version": "v0",
-                   "corrida_id": "sintetico_r1"},
+        "riesgo": {"indice": round(rng.random(), 3), "indice_min": 0.2, "indice_max": 0.6, "version": "v1",
+                   "corrida_id": "sintetico_r1",
+                   "componentes": {"exposicion": 0.5, "frecuencia": 0.4, "lejania": 0.7, "vulnerabilidad": 0.3}},
         "meta": {"fuente": "SINTETICO", "carga": CARGA},
     }
 
@@ -64,7 +65,8 @@ def _escuela(rng, i):
     nivel, sost = CLASES[clase]
     mun = MUNICIPIOS[i % len(MUNICIPIOS)][0]
     return {
-        "_id": f"SINT{i + 1:04d}", "nombre": f"ESCUELA SINTETICA {i + 1:02d}",
+        "_id": f"SINT{i + 1:04d}", "nombre": f"ESCUELA SINTÉTICA {i + 1:02d}",
+        "nombre_busqueda": f"escuela sintetica {i + 1:02d}",
         "scian": {"sector": "61", "rama": clase[:4], "clase": clase},
         "nivel": nivel, "sostenimiento": sost,
         "per_ocu": rng.choice(["0 a 5 personas", "6 a 10 personas", "11 a 30 personas"]),
@@ -138,6 +140,12 @@ def invalidos():
          lambda d: d["centroide"].update(coordinates=[190.0, 21.12]))
     caso("manzanas", m, "latitud fuera de intervalo global (95)",
          lambda d: d["centroide"].update(coordinates=[-101.68, 95.0]))
+    caso("manzanas", m, "componente de riesgo fuera de [0, 1]",
+         lambda d: d["riesgo"]["componentes"].update(lejania=1.4))
+    caso("manzanas", m, "componente de riesgo no declarado",
+         lambda d: d["riesgo"]["componentes"].update(poblacion=0.5))
+    caso("manzanas", m, "índice mínimo del riesgo negativo",
+         lambda d: d["riesgo"].update(indice_min=-0.1))
     caso("manzanas", m, "índice de riesgo fuera de [0, 1]",
          lambda d: d["riesgo"].update(indice=1.7))
     caso("manzanas", m, "campo no declarado", lambda d: d.update(observaciones="x"))
@@ -154,6 +162,10 @@ def invalidos():
     # --- escuelas ---
     caso("escuelas", e, "clase de otro sector (722511)",
          lambda d: d["scian"].update(sector="61", rama="7225", clase="722511"))
+    caso("escuelas", e, "nombre de búsqueda con acento y mayúsculas",
+         lambda d: d.update(nombre_busqueda="ESCUELA SINTÉTICA 01"))
+    caso("escuelas", e, "nombre de búsqueda con signos",
+         lambda d: d.update(nombre_busqueda="escuela sintetica no. 01"))
     caso("escuelas", e, "nivel inexistente (kinder)", lambda d: d.update(nivel="kinder"))
     caso("escuelas", e, "sostenimiento inexistente (federal)",
          lambda d: d.update(sostenimiento="federal"))

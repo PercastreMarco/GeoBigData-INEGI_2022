@@ -30,9 +30,11 @@ Raíz: documento (`object`), sin campos no declarados. Obligatorios: `_id`, `ent
 | `cobertura_escolar.<nivel>.mas_cercana.escuela_id` | string | obligatorio si existe `mas_cercana` | Referencia a `escuelas._id`. | E | — |
 | `cobertura_escolar.<nivel>.mas_cercana.dist_m` | número | obligatorio si existe `mas_cercana` | ≥ 0. | S | distancia negativa; sin distancia |
 | `cobertura_escolar.<nivel>.mixta.n_en_radio` y `.dist_m` | int o long; número | opcional; ambos obligatorios si existe `mixta` | ≥ 0. Escuelas de nivel `mixta` dentro del radio y distancia a la más cercana; sensibilidad de la decisión 17. | S | conteo negativo; sin distancia |
-| `riesgo` | object | opcional | Se llena en el análisis 5. | E | — |
+| `riesgo` | object | opcional | Índice de riesgo educativo de la manzana (`analisis/01_indice_riesgo.py`). | E | — |
 | `riesgo.indice` | número | obligatorio si existe `riesgo` | De 0 a 1. | S | índice fuera de [0, 1] |
 | `riesgo.version` | string | obligatorio si existe `riesgo` | No vacío: el índice no es interpretable sin su versión. | S | riesgo sin versión |
+| `riesgo.indice_min`, `riesgo.indice_max` | número | opcional | De 0 a 1. Índice con cada dato suprimido valiendo 1 y valiendo 2 (rango por supresión). | S | índice mínimo negativo |
+| `riesgo.componentes.<exposicion, frecuencia, lejania, vulnerabilidad>` | número | opcional | De 0 a 1 (percentil entre manzanas). No admite otros nombres. | S | componente fuera de [0, 1]; componente no declarado |
 | `riesgo.corrida_id` | string | opcional | Identifica la corrida que lo calculó. | E | — |
 | `meta.fuente` | string | obligatorio | Origen del dato. | E | — |
 | `meta.carga` | date | obligatorio | Fecha de carga, como fecha y no como texto. | E | fecha de carga como texto |

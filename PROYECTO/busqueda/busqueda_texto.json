@@ -1,0 +1,131 @@
+{
+  "indice": "esc_nombre_busq_texto",
+  "tamano_mb": 0.34816,
+  "casos": [
+    {
+      "id": "T1",
+      "busqueda": "telesecundaria",
+      "n": 238,
+      "n_antes": 234,
+      "n_local": 237
+    },
+    {
+      "id": "T2a",
+      "busqueda": "técnica",
+      "n": 80,
+      "n_antes": 80,
+      "n_local": null
+    },
+    {
+      "id": "T2b",
+      "busqueda": "tecnica",
+      "n": 80,
+      "n_antes": 80,
+      "n_local": null
+    },
+    {
+      "id": "T2c",
+      "busqueda": "TÉCNICA",
+      "n": 80,
+      "n_antes": 80,
+      "n_local": null
+    },
+    {
+      "id": "T3",
+      "busqueda": "conalep",
+      "n": 14,
+      "n_antes": 14,
+      "n_local": 14
+    },
+    {
+      "id": "T4a",
+      "busqueda": "escuela primaria",
+      "n": 2120,
+      "n_antes": 2120,
+      "n_local": 2120
+    },
+    {
+      "id": "T4b",
+      "busqueda": "\"escuela primaria\"",
+      "n": 1144,
+      "n_antes": 1142,
+      "n_local": 1144
+    },
+    {
+      "id": "T4c",
+      "busqueda": "\"escuela\" \"primaria\"",
+      "n": 1162,
+      "n_antes": 1162,
+      "n_local": 1162
+    },
+    {
+      "id": "T5a",
+      "busqueda": "primaria",
+      "n": 1308,
+      "n_antes": 1283,
+      "n_local": 1308
+    },
+    {
+      "id": "T5b",
+      "busqueda": "primaria -vespertino",
+      "n": 1237,
+      "n_antes": 1214,
+      "n_local": 1258
+    },
+    {
+      "id": "T6a",
+      "busqueda": "zzzxyz",
+      "n": 0,
+      "n_antes": 0,
+      "n_local": 0
+    },
+    {
+      "id": "T6b",
+      "busqueda": "de la",
+      "n": 0,
+      "n_antes": 0,
+      "n_local": 0
+    }
+  ],
+  "T2_mismo_conjunto": true,
+  "control_primera_es_la_escuela": true,
+  "regex": [
+    {
+      "consulta": "`$text: telesecundaria`",
+      "n": 238,
+      "plan": "TEXT_MATCH › FETCH › IXSCAN (esc_nombre_busq_texto) | 238 / 238"
+    },
+    {
+      "consulta": "`$regex: /telesecundaria/i`",
+      "n": 233,
+      "plan": "COLLSCAN (sin índice) | 0 / 6,119"
+    },
+    {
+      "consulta": "`$regex: ^ESCUELA PRIMARIA` (anclada)",
+      "n": 1114,
+      "plan": "COLLSCAN (sin índice) | 0 / 6,119"
+    },
+    {
+      "consulta": "`$regex: /t[eé]cnica/i` (acento explícito)",
+      "n": 69,
+      "plan": "COLLSCAN (sin índice) | 0 / 6,119"
+    }
+  ],
+  "zonas": [
+    {
+      "escuela": "1147864",
+      "manzanas": 1754,
+      "poblacion": 188240
+    },
+    {
+      "escuela": "1328477",
+      "manzanas": 487,
+      "poblacion": 32685
+    },
+    {
+      "escuela": "7993502",
+      "manzanas": 91,
+      "poblacion": 6055
+    }
+  ]
+}

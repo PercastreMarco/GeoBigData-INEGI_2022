@@ -37,6 +37,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 from comun import cargar_con_base  # noqa: E402
 from validadores import VALIDADORES, aplicar, LON, LAT  # noqa: E402
+from normalizar import normalizar_nombre  # noqa: E402
 
 # clase SCIAN -> nivel. El último dígito de la clase da el sostenimiento (1 privado, 2 público).
 NIVELES = {
@@ -245,7 +246,8 @@ def construir_escuelas_y_municipios(cfg, a, resumen):
     for f in df.itertuples(index=False):
         c = f.clase
         _id = int(f.id) if isinstance(f.id, float) and float(f.id).is_integer() else f.id
-        d = {"_id": str(_id), "nombre": str(f.nom_estab).strip(),
+        nombre = str(f.nom_estab).strip()
+        d = {"_id": str(_id), "nombre": nombre, "nombre_busqueda": normalizar_nombre(nombre),
              "scian": {"sector": c[:2], "rama": c[:4], "clase": c},
              "nivel": NIVELES.get(c, "otro"),
              "sostenimiento": SOSTENIMIENTO[c[-1]],

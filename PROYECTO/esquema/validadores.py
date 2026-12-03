@@ -96,8 +96,15 @@ VALIDADORES = {
             "riesgo": {"bsonType": "object", "required": ["indice", "version"],
                        "additionalProperties": False,
                        "properties": {"indice": {"bsonType": NUM, "minimum": 0, "maximum": 1},
+                                      "indice_min": {"bsonType": NUM, "minimum": 0, "maximum": 1},
+                                      "indice_max": {"bsonType": NUM, "minimum": 0, "maximum": 1},
                                       "version": {"bsonType": "string", "minLength": 1},
-                                      "corrida_id": {"bsonType": "string"}}},
+                                      "corrida_id": {"bsonType": "string"},
+                                      "componentes": {
+                                          "bsonType": "object", "additionalProperties": False,
+                                          "properties": {k: {"bsonType": NUM, "minimum": 0, "maximum": 1}
+                                                         for k in ("exposicion", "frecuencia", "lejania",
+                                                                   "vulnerabilidad")}}}},
             "meta": {"bsonType": "object", "required": ["fuente", "carga"],
                      "additionalProperties": False,
                      "properties": {"fuente": {"bsonType": "string"},
@@ -111,6 +118,7 @@ VALIDADORES = {
         "properties": {
             "_id": {"bsonType": "string", "minLength": 1},
             "nombre": {"bsonType": "string", "minLength": 1},
+            "nombre_busqueda": {"bsonType": "string", "pattern": r"^[a-z0-9]+( [a-z0-9]+)*$"},
             "scian": {"bsonType": "object", "required": ["sector", "rama", "clase"],
                       "additionalProperties": False,
                       "properties": {"sector": {"bsonType": "string", "pattern": r"^61$"},

@@ -1,0 +1,105 @@
+{
+  "indice": "manz_mun_riesgo_desc_id",
+  "tamano_mb": 1.794048,
+  "municipios": [
+    {
+      "municipio": "006",
+      "n": 21,
+      "base": {
+        "etapa_principal": "COLLSCAN",
+        "indice_usado": null,
+        "sort_independiente": true,
+        "etapas": [
+          "SORT",
+          "COLLSCAN"
+        ],
+        "nReturned": 21,
+        "totalKeysExamined": 0,
+        "totalDocsExamined": 58549,
+        "executionTimeMillis": 46,
+        "hash": "fda65f44a03f"
+      },
+      "indice": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_riesgo_desc_id",
+        "sort_independiente": false,
+        "etapas": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 21,
+        "totalKeysExamined": 21,
+        "totalDocsExamined": 21,
+        "executionTimeMillis": 0,
+        "hash": "fda65f44a03f"
+      }
+    },
+    {
+      "municipio": "004",
+      "n": 688,
+      "base": {
+        "etapa_principal": "COLLSCAN",
+        "indice_usado": null,
+        "sort_independiente": true,
+        "etapas": [
+          "SORT",
+          "COLLSCAN"
+        ],
+        "nReturned": 50,
+        "totalKeysExamined": 0,
+        "totalDocsExamined": 58549,
+        "executionTimeMillis": 47,
+        "hash": "84a9c19f297a"
+      },
+      "indice": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_riesgo_desc_id",
+        "sort_independiente": false,
+        "etapas": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 50,
+        "totalKeysExamined": 50,
+        "totalDocsExamined": 50,
+        "executionTimeMillis": 0,
+        "hash": "84a9c19f297a"
+      }
+    },
+    {
+      "municipio": "020",
+      "n": 16826,
+      "base": {
+        "etapa_principal": "COLLSCAN",
+        "indice_usado": null,
+        "sort_independiente": true,
+        "etapas": [
+          "SORT",
+          "COLLSCAN"
+        ],
+        "nReturned": 50,
+        "totalKeysExamined": 0,
+        "totalDocsExamined": 58549,
+        "executionTimeMillis": 60,
+        "hash": "6bf137028d6a"
+      },
+      "indice": {
+        "etapa_principal": "IXSCAN",
+        "indice_usado": "manz_mun_riesgo_desc_id",
+        "sort_independiente": false,
+        "etapas": [
+          "LIMIT",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "nReturned": 50,
+        "totalKeysExamined": 50,
+        "totalDocsExamined": 50,
+        "executionTimeMillis": 0,
+        "hash": "6bf137028d6a"
+      }
+    }
+  ]
+}
