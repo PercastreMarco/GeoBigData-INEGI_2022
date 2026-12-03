@@ -1,6 +1,6 @@
 # Proyecto final: rezago educativo y cobertura escolar en Guanajuato, con enfoque actuarial y base documental
 
-**Estado:** borrador v0.7 (30-nov-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos, dashboard las mediciones de Guanajuato (`datos/volumen_guanajuato.md`) el esquema validado (`esquema/resultados_validacion.md`), la carga completa de Guanajuato (`datos/reporte_carga.md`) y la comparación de índices (`indices/comparacion_antes_despues.md`). Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
+**Estado:** borrador v0.8 (3-dic-2026), con el diccionario del SCINCE para EDU y ECO, análisis estadísticos, dashboard las mediciones de Guanajuato (`datos/volumen_guanajuato.md`) el esquema validado (`esquema/resultados_validacion.md`), la carga completa de Guanajuato (`datos/reporte_carga.md`) y la comparación de índices (`indices/comparacion_antes_despues.md`). Todo lo marcado **[PENDIENTE]** es una decisión abierta, no un error.
 **Motor:** MongoDB (Atlas M0). **Alcance geográfico:** estado de Guanajuato (clave `11`, 46 municipios).
 **Fuentes:** SCINCE 2020 (INEGI, nivel manzana urbana) y DENUE 05/2022 (INEGI, establecimientos del sector 61, servicios educativos).
 
@@ -96,7 +96,8 @@ Los valores son **ilustrativos**. La estructura es la propuesta, no los datos re
     "secundaria": {
       "radio_m": 3000,
       "n_en_radio": 1,
-      "mas_cercana": { "escuela_id": "9999002", "dist_m": 1850 }
+      "mas_cercana": { "escuela_id": "9999002", "dist_m": 1850 },
+      "mixta": { "n_en_radio": 0, "dist_m": 2400 }
     }
   },
   "riesgo": { "indice": 0.37, "version": "v0", "corrida_id": "11_gto_v0_r1" },
@@ -181,18 +182,23 @@ La carga real se hace con el mismo esquema de upsert del repo. La base será `pr
 | 8 | Capacidad del M0. Carga real: manzanas 37.2 MB de datos (635 B por documento) y escuelas 2.1 MB (347 B); índices secundarios unos 7.4 MB. El clúster ocupaba 195 MB antes de la carga. Se guarda solo el centroide; falta decidir si se guarda también `geometria`. | **CERRADA** (queda lo del polígono) |
 | 9 | Umbrales de distancia por nivel y pesos del índice de riesgo. | **PENDIENTE (se justificarán con datos)** |
 | 10 | Técnica especializada principal: geoespacial (propuesta). El texto queda como técnica secundaria. | Propuesta |
-| 11 | Tratamiento de la supresión en agregados (intervalo entre mínimo y máximo, o solo suma publicada con aviso). | **PENDIENTE** |
+| 11 | Tratamiento de la supresión en agregados: se propone reportar el **rango** con cada dato suprimido valiendo 1 y 2, porque la tasa con solo datos publicados subestima (en la zona de G3: 3.1 % publicada contra 5.1 % a 8.1 %). Depende de la decisión 18. | **PROPUESTA** |
 | 12 | Media superior: sin indicador de asistencia, se deja como contexto o se excluye de las preguntas de cobertura. | Propuesta: contexto |
 | 13 | Suavizado de tasas por credibilidad (parámetro) y exposición mínima para incluir una manzana. | **PENDIENTE** |
 | 14 | Herramienta del dashboard (Plotly y Folium) y dependencias nuevas. | Propuesta |
 | 15 | Librería de clúster: scikit-learn (propuesta) frente a Spark MLlib, usado en los casos. | Propuesta |
 | 16 | Complementar con el SCINCE a nivel AGEB, que tiene menos supresión que la manzana. No está en nuestros zips; habría que obtenerlo de INEGI. | **PENDIENTE** |
-| 17 | Qué hacer con las escuelas que combinan niveles (611171 y 611172, 427) y con las clases que no son de nivel básico (deporte, arte, idiomas, etc.). Hoy se cargan con `nivel` = `mixta` (427) y `otro` (1,151); falta decidir cómo entran a la cobertura. | **PENDIENTE** |
+| 17 | Las escuelas de nivel `mixta` no cuentan como cobertura de un nivel; se guardan aparte (`cobertura_escolar.<nivel>.mixta`) como sensibilidad: contarlas reduce las manzanas sin cobertura de 5,886 a 4,677 en primaria. Las de nivel `otro` (1,151) no entran. | **CERRADA** |
 | 18 | Significado de los códigos −6 (dominante) y −7 (11 manzanas, igual en todas las variables). Los −8 y −9 no aparecen en Guanajuato. | **PENDIENTE** |
-| 19 | Validadores `$jsonSchema` de las tres colecciones: 33 de 33 documentos correctos aceptados y 23 de 23 inconsistencias rechazadas, en MongoDB (Atlas). | **CERRADA** (primera versión) |
+| 19 | Validadores `$jsonSchema` de las tres colecciones: 33 de 33 documentos correctos aceptados y 37 de 37 inconsistencias rechazadas (incluye geometría y `mixta`), en MongoDB (Atlas). | **CERRADA** (primera versión) |
 | 20 | Rectángulo de coordenadas del validador (lon −102.5 a −99.0, lat 19.5 a 22.2): cubre todos los datos cargados (extremos reales: lon −102.02 a −99.72, lat 19.95 a 21.81); se puede apretar con margen (`esquema/decisiones_validacion.md`, D3). | **PENDIENTE (opcional)** |
 | 21 | Estrategia de indexación: tres índices, medición antes y después, resultados idénticos en las cinco consultas (`indices/`). | **CERRADA** (primera versión) |
 | 22 | Pruebas adicionales de índices (`indices/pruebas_adicionales.md`): sin `POB1` el índice 1 examina 8–13 documentos más (9 contra 1 en Atarjea) y pesa 0.14 MB menos; se conserva `POB1`. En un municipio pequeño C examina 9 documentos en lugar de 58,549. La escritura no cambia de forma detectable con índices (109.9 s contra 107.8 s en manzanas) y crearlos después toma 1.2 s. | **CERRADA** |
+| 23 | Índice `manz_centroide_2dsphere` sobre `manzanas.centroide`, para `$geoWithin`: examina 481 documentos para 390 devueltos, contra 58,549 sin índice (`geoespacial/interpretacion_s3.md`). | **CERRADA** |
+| 24 | Se guardan solo puntos; no se guardan polígonos de manzanas ni de municipios. | **CERRADA** |
+| 25 | `cobertura_escolar` se calcula localmente (haversine, R = 6,378,100 m) y se verificó contra `$geoNear`: 205 manzanas, 615 comparaciones, 0 discrepancias. | **CERRADA** |
+| 26 | Umbrales de cobertura: 1 km en preescolar y primaria, 3 km en secundaria (supuesto del proyecto, no norma) y bandas de 500 m, 1, 2 y 3 km. Reemplaza la parte de umbrales de la decisión 9. | **CERRADA** |
+| 27 | Un solo índice 2dsphere en `escuelas` (con `nivel` como prefijo): `$near` y `$geoNear` sin `nivel` fallan en este índice y la pregunta 2 se consulta por nivel. | **CERRADA** |
 
 ## 6. Análisis estadístico y dashboard
 
@@ -236,7 +242,8 @@ PROYECTO/
   analisis/                    scripts y resultados de los cinco análisis estadísticos
   dashboard/                   página con las cinco visualizaciones y su generador
   seguridad/                   usuarios, roles, datos excluidos
-  scripts/                     carga y cálculo de cobertura
+  geoespacial/                 componente geoespacial de la semana 3 (decisión, cobertura, consultas, interpretación)
+  scripts/                     carga de datos
 ```
 
 Los scripts de `scripts/` del repo se reutilizan, pero la carga y las consultas del proyecto viven dentro de `PROYECTO/`.
@@ -245,7 +252,7 @@ Los scripts de `scripts/` del repo se reutilizan, pero la carga y las consultas 
 
 | Punto de la lista de verificación | Estado | Dónde está la evidencia |
 |---|---|---|
-| Problema, preguntas y modelo coherentes entre sí | Cumplido (v0.7) | este documento |
+| Problema, preguntas y modelo coherentes entre sí | Cumplido (v0.8) | este documento |
 | Datos de prueba sin información personal real | Cumplido: datos agregados de INEGI; los campos de contacto del DENUE no se cargan y el validador los rechaza | `esquema/diccionario_campos.md`, `datos/sinteticos.py` |
 | Consultas que representan patrones relevantes | Cumplido: tres patrones con su justificación | `consultas/patrones_de_consulta.md` |
 | Medición reproducible antes y después de indexar | Cumplido | `consultas/ejecutar_consultas.py`, `indices/medicion_antes.json`, `indices/medicion_despues.json` |
@@ -253,9 +260,13 @@ Los scripts de `scripts/` del repo se reutilizan, pero la carga y las consultas 
 | Las consultas conservan los resultados esperados | Cumplido: hash idéntico en las cinco consultas | `indices/comparacion_antes_despues.md` |
 | Interpretación con beneficios, costos y límites | Cumplido | `indices/interpretacion.md` |
 | Validador con obligatorios y opcionales, tipos y estructuras | Cumplido | `esquema/validadores.py`, `esquema/diccionario_campos.md` |
-| Válidos e inválidos, cada resultado explicado por una regla | Cumplido: 33 válidos y 30 inválidos | `esquema/resultados_validacion.md`, `esquema/decisiones_validacion.md` |
+| Válidos e inválidos, cada resultado explicado por una regla | Cumplido: 33 válidos y 37 inválidos | `esquema/resultados_validacion.md`, `esquema/decisiones_validacion.md` |
 | Todas las personas del equipo pueden ejecutar y explicar el avance | Los pasos están en `README.md` | `PROYECTO/README.md` |
 
 Entorno: las pruebas se hicieron en MongoDB de Atlas (M0, versión 8.0). La guía menciona MongoDB Community en
 Academy Learner Lab; se decidió continuar en Atlas. Los planes y las reglas observados aquí no se atribuyen a
 otro motor.
+
+## 9. Estado frente a la guía de la semana 3
+
+El componente geoespacial es pertinente (preguntas 1 y 2) y está integrado: cobertura por manzana verificada con `$geoNear`, índice 2dsphere en manzanas, consultas `$near`, `$geoNear` y `$geoWithin` con casos de control y comprobación de regiones. La decisión, la tabla de resultados, los límites y la lista de verificación están en `geoespacial/decision_geoespacial.md` e `geoespacial/interpretacion_s3.md`. Queda pendiente repetir la reconstrucción completa desde cero antes de la entrega.

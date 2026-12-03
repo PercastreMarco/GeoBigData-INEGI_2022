@@ -133,26 +133,44 @@ def main():
 
     L += [f"## G1. `$near` sobre `escuelas` (pregunta 2), radio {RADIO_G1:,} m, referencia P\n",
           "Se construye por capas: primero solo la relación espacial, luego el filtro temático.\n",
-          "| Capa | Filtro | Plan (índice) | Claves / documentos examinados | Devueltos | Orden = cálculo local |",
+          "| Capa | Filtro | Plan (índice) | Claves / documentos examinados | Devueltos | Contraste con el cálculo local |",
           "|---|---|---|---|---|---|"]
     capas = [("1. solo espacial", {}), ("2. + nivel", {"nivel": "primaria"}),
              ("3. + sostenimiento", {"nivel": "primaria", "sostenimiento": "publico"})]
     g1 = {}
     for nombre, extra in capas:
         f = near(P, extra)
-        ids = [d["_id"] for d in db.escuelas.find(f, {"_id": 1})]
+        try:
+            ids = [d["_id"] for d in db.escuelas.find(f, {"_id": 1})]
+            st = explain_find(db, "escuelas", f)
+        except OperationFailure as e:
+            msg = str(e.details.get("errmsg", e)).split("::")[-1].strip()[:80]
+            g1[nombre] = {"error": msg}
+            L.append(f"| {nombre} | `{{}}` | **error del servidor: {msg}** | - | - | - |")
+            continue
         local, _ = cerca_local(P, extra.get("nivel"), RADIO_G1, extra.get("sostenimiento"))
-        st = explain_find(db, "escuelas", f)
-        g1[nombre] = {"n": len(ids), "plan": st, "igual_local": ids == local}
+        pos = {e["_id"]: i for i, e in enumerate(esc)}
+        sel = [pos[i] for i in ids]
+        d_srv = haversine_m(P[0], P[1], esc_xy[sel, 0], esc_xy[sel, 1])
+        orden_ok = bool(np.all(np.diff(d_srv) >= -1e-6))
+        empates = int(np.sum(np.abs(np.diff(d_srv)) <= 1e-6))
+        mismo = set(ids) == set(local)
+        g1[nombre] = {"n": len(ids), "plan": st, "mismo_conjunto": mismo, "orden_no_decreciente": orden_ok,
+                      "pares_empatados": empates, "mismo_orden_exacto": ids == local}
         L.append(f"| {nombre} | `{json.dumps(extra, ensure_ascii=False) if extra else '{}'}` | {fila_plan(st)} | "
-                 f"{'sí' if ids == local else '**NO**'} |")
+                 f"{'sí' if mismo else '**NO**'}; orden {'no decreciente' if orden_ok else '**NO ordenado**'} "
+                 f"({empates} pares con la misma distancia; mismo orden exacto que el local: {'sí' if ids == local else 'no'}) |")
     out["G1"] = g1
     sobre = [d["_id"] for d in db.escuelas.find(near(Sxy, {"nivel": S["nivel"]}, 100), {"_id": 1})]
-    lej = db.escuelas.count_documents(near(F, {"nivel": "primaria"}))
-    sin_t = {d["_id"] for d in db.escuelas.find(near(P, {}), {"_id": 1})}
+    lej = len(list(db.escuelas.find(near(F, {"nivel": "primaria"}), {"_id": 1})))  # count_documents no admite $near
+    # sin filtro temático no se puede usar $near (el índice exige nivel); se usa $geoWithin, que no requiere índice
+    sin_t = {d["_id"] for d in db.escuelas.find(
+        {"ubicacion": {"$geoWithin": {"$centerSphere": [P, RADIO_G1 / R_TIERRA_M]}}}, {"_id": 1})}
     con_n = {d["_id"] for d in db.escuelas.find(near(P, {"nivel": "primaria"}), {"_id": 1})}
     con_s = {d["_id"] for d in db.escuelas.find(near(P, {"nivel": "primaria", "sostenimiento": "publico"}), {"_id": 1})}
-    L += ["\n**Casos de control G1:**\n",
+    L += ["\nLa capa 1 falla porque el índice `esc_nivel_ubic_2dsphere` tiene `nivel` como prefijo: `$near` y `$geoNear` "
+          "necesitan que la consulta filtre por `nivel`. Es coherente con la pregunta 2 (\"de cada nivel\"): se consulta por nivel. "
+          "No se crea un segundo índice solo sobre `ubicacion` (decisión 27).\n", "**Casos de control G1:**\n",
           f"- Punto sobre la escuela S (100 m): devuelve `{sobre[:3]}`; la primera es S: **{'sí' if sobre and sobre[0] == sid else 'NO'}**.",
           f"- Punto lejano F (1,500 m, primaria): **{lej}** resultados (esperado 0).",
           f"- Exclusión temática: {len(sin_t)} escuelas de cualquier nivel cerca de P; {len(con_n)} con nivel primaria "
@@ -239,12 +257,14 @@ def main():
     orden = np.argsort(np.abs(dloc3 - 600))
     objetivo = man_ids[int(orden[0])]
     d_obj = float(dloc3[int(orden[0])])
-    for etiqueta, rad_m in (("radio exactamente igual a la distancia", d_obj), ("radio 1 mm menor", d_obj - 0.001)):
-        c = {"centroide": {"$geoWithin": {"$centerSphere": [Sxy, rad_m / R_TIERRA_M]}}}
-        inc = db.manzanas.count_documents({"_id": objetivo, **c})
-        L.append(f"- Borde: manzana `{objetivo}` a {d_obj:.3f} m de S, {etiqueta}: **{'incluida' if inc else 'excluida'}** "
-                 "(comportamiento observado en este motor para este caso; el cálculo en coma flotante no se generaliza).")
-        out.setdefault("G3_borde", {})[etiqueta] = bool(inc)
+    L.append(f"- Borde: manzana `{objetivo}` a {d_obj:.3f} m de S (haversine local). `$geoWithin` con radio cada vez menor:")
+    out["G3_borde"] = {}
+    for delta in (0.0, -0.001, -0.01, -0.1, -1.0):
+        c = {"centroide": {"$geoWithin": {"$centerSphere": [Sxy, (d_obj + delta) / R_TIERRA_M]}}}
+        inc = bool(db.manzanas.count_documents({"_id": objetivo, **c}))
+        L.append(f"  - radio {d_obj + delta:.3f} m ({delta:+.3f} m): **{'incluida' if inc else 'excluida'}**")
+        out["G3_borde"][f"{delta:+.3f}"] = inc
+    L.append("  Lo observado describe a este motor, esta manzana y esta precisión de coma flotante; no se generaliza.")
     L.append("")
 
     # ---- polígono ----

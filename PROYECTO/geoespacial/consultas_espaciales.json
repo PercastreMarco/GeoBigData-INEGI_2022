@@ -1,0 +1,193 @@
+{
+  "fecha": "2026-12-03T00:59:52",
+  "referencias": {
+    "P": "1102000011601001",
+    "S": "1134129",
+    "F": "1103100650575016"
+  },
+  "G1": {
+    "1. solo espacial": {
+      "error": "unable to find index for $geoNear query"
+    },
+    "2. + nivel": {
+      "n": 21,
+      "plan": {
+        "etapas": [
+          "GEO_NEAR_2DSPHERE",
+          "FETCH",
+          "IXSCAN"
+        ],
+        "indices": [
+          "esc_nivel_ubic_2dsphere"
+        ],
+        "claves": 50,
+        "docs": 33,
+        "devueltos": 21,
+        "ms": 0
+      },
+      "mismo_conjunto": true,
+      "orden_no_decreciente": true,
+      "pares_empatados": 2,
+      "mismo_orden_exacto": false
+    },
+    "3. + sostenimiento": {
+      "n": 20,
+      "plan": {
+        "etapas": [
+          "FETCH",
+          "GEO_NEAR_2DSPHERE",
+          "IXSCAN"
+        ],
+        "indices": [
+          "esc_nivel_ubic_2dsphere"
+        ],
+        "claves": 50,
+        "docs": 54,
+        "devueltos": 20,
+        "ms": 0
+      },
+      "mismo_conjunto": true,
+      "orden_no_decreciente": true,
+      "pares_empatados": 2,
+      "mismo_orden_exacto": false
+    }
+  },
+  "G1_control": {
+    "sobre_escuela_primera_es_S": true,
+    "lejano": 0,
+    "cualquier_nivel": 65,
+    "primaria": 21,
+    "primaria_publica": 20
+  },
+  "G2": {
+    "grupos": [
+      {
+        "_id": "privado",
+        "n": 1,
+        "dist_media_m": 1102.7069533267852,
+        "dist_min_m": 1102.7069533267852
+      },
+      {
+        "_id": "publico",
+        "n": 20,
+        "dist_media_m": 1012.4030764006175,
+        "dist_min_m": 500.03098298260664
+      }
+    ],
+    "total": 21,
+    "coincide_G1": true,
+    "plan": {
+      "etapas": [
+        "GEO_NEAR_2DSPHERE",
+        "FETCH",
+        "IXSCAN"
+      ],
+      "indices": [
+        "esc_nivel_ubic_2dsphere"
+      ],
+      "claves": 50,
+      "docs": 33,
+      "devueltos": 21,
+      "ms": 0
+    }
+  },
+  "G3_circulo": {
+    "n": 390,
+    "local": 390,
+    "solo_servidor": [],
+    "solo_local": [],
+    "con_indice": {
+      "etapas": [
+        "FETCH",
+        "IXSCAN"
+      ],
+      "indices": [
+        "manz_centroide_2dsphere"
+      ],
+      "claves": 510,
+      "docs": 481,
+      "devueltos": 390,
+      "ms": 2
+    },
+    "sin_indice": {
+      "etapas": [
+        "COLLSCAN"
+      ],
+      "indices": [],
+      "claves": 0,
+      "docs": 58549,
+      "devueltos": 390,
+      "ms": 105
+    }
+  },
+  "G3_tasa": {
+    "agrupado": {
+      "_id": null,
+      "n_manzanas": 390,
+      "pob_total": 43888,
+      "n_completas": 226,
+      "s7_completas": 2249,
+      "s10_completas": 72,
+      "n_edu10_supr": 131,
+      "s7_edu10_supr": 1561,
+      "n_edu7_supr": 33
+    },
+    "tasa_publicada": 0.03102111158983197,
+    "sensibilidad": {
+      "1": 0.05058559681036631,
+      "2": 0.0805984555984556
+    }
+  },
+  "G3_borde": {
+    "+0.000": true,
+    "-0.001": true,
+    "-0.010": false,
+    "-0.100": false,
+    "-1.000": false
+  },
+  "G3_poligono": {
+    "n": 471,
+    "local": 471,
+    "dif": 0,
+    "plan": {
+      "etapas": [
+        "FETCH",
+        "IXSCAN"
+      ],
+      "indices": [
+        "manz_centroide_2dsphere"
+      ],
+      "claves": 604,
+      "docs": 580,
+      "devueltos": 471,
+      "ms": 2
+    },
+    "vertice_incluido": true
+  },
+  "regiones_invalidas": {
+    "type que no corresponde": {
+      "local": "rechazado: type debe ser 'Polygon', no 'LineString'",
+      "servidor": "error: $within not supported with provided geometry: { $geoWithin: { $geometry: { type: \"LineStri"
+    },
+    "anidamiento incorrecto (un nivel de más)": {
+      "local": "rechazado: anidamiento incorrecto: se espera una lista de posiciones [lon, lat] (un anillo)",
+      "servidor": "error: Point must only contain numeric elements, instead got type array"
+    },
+    "coordenadas como texto": {
+      "local": "rechazado: coordenada no numérica: ['-101.7', '21.1']",
+      "servidor": "error: Point must only contain numeric elements, instead got type string"
+    },
+    "longitud fuera de intervalo (190)": {
+      "local": "rechazado: longitud fuera de [-180, 180]: 190",
+      "servidor": "error: Longitude/latitude is out of bounds, lng: 190 lat: 21.1"
+    },
+    "latitud fuera de intervalo (95)": {
+      "local": "rechazado: latitud fuera de [-90, 90]: 95",
+      "servidor": "error: Longitude/latitude is out of bounds, lng: -101.7 lat: 95"
+    },
+    "polígono sin cierre": {
+      "local": "rechazado: el anillo no está cerrado: la primera posición no coincide con la última",
+      "servidor": "error: Loop is not closed, first vertex does not equal last vertex: [ [ -101.7179368000747, 21.12"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Semana 3: decisión sobre el componente geoespacial
 
-Estado: borrador v0.2 (2-dic-2026). Lo marcado **[PENDIENTE]** es una decisión abierta.
+Estado: v0.3 (3-dic-2026). Lo marcado **[PENDIENTE]** es una decisión abierta.
 
 ## 1. ¿Es pertinente el análisis geoespacial?
 
@@ -66,7 +66,8 @@ Casos que se prueban por separado, sobre el validador (Point) y sobre el constru
 | # | Decisión | Estado |
 |---|---|---|
 | 17 | La cobertura de cada nivel cuenta solo escuelas con ese `nivel`. Las de nivel `mixta` se guardan aparte (`cobertura_escolar.<nivel>.mixta`: conteo en el radio y distancia a la más cercana) como sensibilidad. Costo: puede exagerar brechas donde solo hay una escuela mixta (427 en el estado). | **CERRADA** |
-| 23 | Índice `manz_centroide_2dsphere` sobre `manzanas.centroide`, justificado por G3 (0.86 MB, versión 3). No se indexan otras geometrías. | **CERRADA la creación; falta medir G3 con `explain`** |
+| 23 | Índice `manz_centroide_2dsphere` sobre `manzanas.centroide`, justificado por G3 (0.86 MB, versión 3). No se indexan otras geometrías. | **CERRADA** (481 documentos examinados para 390 devueltos, contra 58,549 sin índice) |
 | 24 | Se guardan solo puntos; no se guardan polígonos de manzanas ni de municipios. Costo: sin mapa con la forma de la manzana desde la base (el dashboard la tomará del archivo local o usará puntos). | **CERRADA** |
-| 25 | `cobertura_escolar` se calcula localmente (BallTree, distancia haversine con R = 6,378,100 m) y se verifica contra `$geoNear` en una muestra (G4). Es un valor derivado: si cambian las escuelas hay que recalcularlo. | **CERRADA la decisión; falta el resultado de G4** |
+| 25 | `cobertura_escolar` se calcula localmente (BallTree, distancia haversine con R = 6,378,100 m) y se verifica contra `$geoNear` en una muestra (G4). Es un valor derivado: si cambian las escuelas hay que recalcularlo. | **CERRADA** (G4: 615 comparaciones, 0 discrepancias) |
 | 26 | Umbrales de cobertura: 1 km en preescolar y primaria, 3 km en secundaria. Son un supuesto del proyecto, no una norma oficial. Se reportan además las bandas 0–500, 500–1,000, 1,000–2,000, 2,000–3,000 y más de 3,000 m. | **CERRADA** |
+| 27 | Un solo índice 2dsphere en `escuelas`, con `nivel` como prefijo: sin filtro por `nivel`, `$near` y `$geoNear` fallan, y la pregunta 2 se consulta por nivel. | **CERRADA** |
