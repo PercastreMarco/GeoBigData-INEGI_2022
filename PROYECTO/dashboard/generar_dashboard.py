@@ -213,17 +213,30 @@ def fig_perfiles_pesos(d):
     return estilo(f, 400)
 
 
-def fig_mapa(m, nombres):
-    f = go.Figure(go.Scattermap(
-        lon=m.lon, lat=m.lat, mode="markers", showlegend=False,
-        marker=dict(size=8, color=m.indice, colorscale=RAMPA, cmin=float(m.indice.min()), cmax=float(m.indice.max()),
-                    colorbar=dict(title="Índice", thickness=12), opacity=.85),
-        customdata=np.c_[m.index, [nombres.get(x, x) for x in m.municipio], m.indice_min, m.indice_max, m.grupo.astype(str)],
-        hovertemplate="Manzana <b>%{customdata[0]}</b><br>%{customdata[1]}<br>Índice %{marker.color:.3f} (%{customdata[2]:.3f}–%{customdata[3]:.3f})"
-                      "<br>Perfil: grupo %{customdata[4]}<extra></extra>"))
-    f.update_layout(map=dict(style="carto-positron", center=dict(lon=float(m.lon.mean()), lat=float(m.lat.mean())), zoom=7.2),
-                    height=560, margin=dict(l=0, r=0, t=0, b=0))
-    return f
+def mapa_folium(m, nombres):
+    """Mapa Leaflet (Folium) con las manzanas de mayor índice. Leaflet dibuja con SVG/canvas: no depende de WebGL."""
+    import folium
+    from branca.colormap import LinearColormap
+    cm = LinearColormap(["#6aabf1", "#1b64be", "#0e3d7e"], vmin=float(m.indice.min()), vmax=float(m.indice.max()))
+    mapa = folium.Map(location=[float(m.lat.mean()), float(m.lon.mean())], zoom_start=8, tiles=None, control_scale=True)
+    esri = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/{}/MapServer/tile/{{z}}/{{y}}/{{x}}"
+    atr = "Tiles © Esri — Esri, DeLorme, NAVTEQ"
+    folium.TileLayer(esri.format("World_Light_Gray_Base"), attr=atr, name="Base", max_zoom=16).add_to(mapa)
+    folium.TileLayer(esri.format("World_Light_Gray_Reference"), attr=atr, name="Etiquetas", max_zoom=16).add_to(mapa)
+    for mid, r in m.iterrows():
+        g = "sin grupo" if pd.isna(r.grupo) else f"grupo {int(r.grupo)}"
+        tip = (f"<b>Manzana {html.escape(str(mid))}</b><br>{html.escape(nombres.get(r.municipio, r.municipio))}<br>"
+               f"Índice {r.indice:.3f} (rango {r.indice_min:.3f}–{r.indice_max:.3f})<br>Perfil: {g}")
+        folium.CircleMarker([float(r.lat), float(r.lon)], radius=6, color="#ffffff", weight=1.2, fill=True, fill_color=cm(r.indice),
+                            fill_opacity=.9, tooltip=folium.Tooltip(tip)).add_to(mapa)
+    cm.add_to(mapa)
+    mapa.fit_bounds([[float(m.lat.min()), float(m.lon.min())], [float(m.lat.max()), float(m.lon.max())]], padding=(30, 30))
+    return mapa.get_root().render()
+
+
+def mapa_iframe(m, nombres):
+    doc = html.escape(mapa_folium(m, nombres), quote=True)
+    return f'<iframe title="Mapa de las manzanas con mayor índice" srcdoc="{doc}" style="width:100%;height:560px;border:1px solid #e3e5e8;border-radius:8px"></iframe>'
 
 
 def tabla_top(m, nombres, n=15):
@@ -303,8 +316,8 @@ def construir(analisis, nombres, mapa_df, total_manzanas, salida):
 <details><summary>Ver tabla de perfiles</summary>{tabla_html(P.reset_index()[['grupo', 'manzanas', 'indice_medio', 'exposicion', 'frecuencia', 'lejania', 'vulnerabilidad', 'tasa', 'etiqueta']].round(3))}</details>
 <p class="nota">Grupo 1 = mayor índice medio. Con «suprimido = 1» frente a «= 2» muchas manzanas cambian de grupo (ARI ≈ 0.57); los perfiles son más estables que la asignación de cada manzana.</p></section>""")
     sec.append(f"""<section><h2>Las {len(mapa_df)} manzanas con mayor índice en Guanajuato</h2>
-<p class="lead">Prioridad relativa dentro del estado (zonas urbanas), no probabilidad de inasistencia. Pasa el cursor sobre un punto para ver su municipio, rango del índice y perfil.</p>
-{fr(fig_mapa(mapa_df, nombres))}
+<p class="lead">Prioridad relativa dentro del estado (zonas urbanas), no probabilidad de inasistencia. Más oscuro = mayor índice. Pasa el cursor sobre un punto para ver su municipio, rango del índice y perfil.</p>
+{mapa_iframe(mapa_df, nombres)}
 <h3 style="margin-top:16px">Las 15 primeras</h3>{tabla_top(mapa_df, nombres)}
 <p class="nota">El rango del índice recoge la incertidumbre por supresión (suprimido = 1 o 2); la lista fina es sensible a esa elección y a las variables de vulnerabilidad: sirve para priorizar zonas, no para afirmar que una manzana es peor que la contigua.</p></section>""")
 
