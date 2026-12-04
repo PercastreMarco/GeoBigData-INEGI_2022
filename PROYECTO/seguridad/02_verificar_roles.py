@@ -6,7 +6,7 @@ MONGODB_URI_CARGA. Si falta una, ese rol queda como "diseñado, no comprobado".
 
 Las operaciones de escritura y de administración son inofensivas aun si se permitieran: los documentos de prueba son
 inválidos (el validador los rechazaría con el código 121) y los filtros o colecciones no existen. Un rechazo del
-validador (121) significa que el usuario SÍ tenía permiso de escribir; una denegación de autorización es el código 13.
+validador (121) significa que el usuario SÍ tenía permiso de escribir; una denegación de autorización es el código 13 (MongoDB) o 8000 (Atlas).
 
 Uso (desde la raíz del repo):
     python PROYECTO/seguridad/02_verificar_roles.py
@@ -82,8 +82,10 @@ def ejecutar(db, op):
         code = getattr(e, "code", None)
         if code is None and getattr(e, "details", None):
             code = e.details.get("code")
-        if code == 13:
-            return "D", "no autorizado (13)"
+        texto = str(e)
+        if code in (13, 8000) or "not allowed to do action" in texto or "not authorized" in texto:
+            m = re.search(r"action \[(\w+)\] on \[([^\]]+)\]", texto)
+            return "D", (f"denegado ({code}): acción {m.group(1)} sobre {m.group(2)}" if m else f"denegado ({code})")
         if code == 121:
             return "P", "autorizado; el validador rechazó el documento de prueba (121)"
         return "?", f"código {code}: {limpiar(e)}"
