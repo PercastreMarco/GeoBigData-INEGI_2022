@@ -1,0 +1,40 @@
+{
+  "propuesta": [
+    "EDU40_R",
+    "VIV83_R",
+    "VIV82_R",
+    "EDU43_R",
+    "ECO28_R",
+    "oferta_preescolar",
+    "lejania_preescolar",
+    "lejania_secundaria",
+    "lejania_primaria",
+    "log_POB1"
+  ],
+  "controles": [
+    "log_POB1"
+  ],
+  "vif": {
+    "EDU40_R": 3.8562442538236548,
+    "VIV83_R": 3.0016806993945653,
+    "VIV82_R": 1.5646454134005618,
+    "EDU43_R": 1.528491403063369,
+    "ECO28_R": 1.0360458895322997,
+    "oferta_preescolar": 1.3142431921529498,
+    "lejania_preescolar": 3.117070535185893,
+    "lejania_secundaria": 1.7042370544745236,
+    "lejania_primaria": 3.1381777175115584,
+    "log_POB1": 1.0568611584401602
+  },
+  "universo": {
+    "1": 30355,
+    "2": 34915
+  },
+  "min_expo": 10,
+  "regla": {
+    "cobertura": 0.7,
+    "colineal": 0.8,
+    "q": 0.05,
+    "max": 10
+  }
+}
