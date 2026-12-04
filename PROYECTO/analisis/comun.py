@@ -29,5 +29,5 @@ def escenarios(df, r=None):
     out = {}
     for k in (1, 2):
         indice, comp, E, info = r.calcular(df, k)
-        out[k] = {"indice": indice, "n": E["n"], "casos": E["casos"], "f_suav": E["f_suav"], "info": info}
+        out[k] = {"comp": comp, "indice": indice, "n": E["n"], "casos": E["casos"], "f_suav": E["f_suav"], "info": info}
     return out

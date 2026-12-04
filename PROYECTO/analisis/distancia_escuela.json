@@ -1,0 +1,887 @@
+{
+  "resultados": {
+    "1": {
+      "preescolar": {
+        "sin_distancia": 0,
+        "manzanas_usadas": 46388,
+        "manzanas_spearman": 16865,
+        "spearman_rho": 0.03002367207520471,
+        "spearman_p": 9.63423200170136e-05,
+        "kw_H": 57.424844750292706,
+        "kw_p": 2.085536941912386e-12,
+        "kw_epsilon2": 0.0032278539084450927,
+        "bandas": [
+          {
+            "banda": "≤ 0.5 radio",
+            "manzanas": 33101,
+            "exposicion": 155917.0,
+            "casos": 57999.0,
+            "tasa": 0.3719863773674455,
+            "wilson": [
+              0.3695904089526289,
+              0.37438865381815595
+            ],
+            "bootstrap": [
+              0.3691345785748067,
+              0.3751156349777971
+            ]
+          },
+          {
+            "banda": "0.5–1",
+            "manzanas": 10320,
+            "exposicion": 46052.0,
+            "casos": 17598.0,
+            "tasa": 0.38213324068444365,
+            "wilson": [
+              0.3777052530102792,
+              0.386580891312399
+            ],
+            "bootstrap": [
+              0.3769258103848286,
+              0.3870682328057347
+            ]
+          },
+          {
+            "banda": "1–2",
+            "manzanas": 2057,
+            "exposicion": 9301.0,
+            "casos": 3291.0,
+            "tasa": 0.35383292119126974,
+            "wilson": [
+              0.34417740238790684,
+              0.3636091331722472
+            ],
+            "bootstrap": [
+              0.3411751741906701,
+              0.36757920347721657
+            ]
+          },
+          {
+            "banda": "> 2",
+            "manzanas": 910,
+            "exposicion": 4702.0,
+            "casos": 2049.0,
+            "tasa": 0.4357720119098256,
+            "wilson": [
+              0.42165680881655687,
+              0.4499920796628174
+            ],
+            "bootstrap": [
+              0.4197783854166667,
+              0.4513455822004413
+            ]
+          }
+        ],
+        "estratos": [
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "baja",
+            "exposicion": 32691.0,
+            "tasa": 0.2852467039858065
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "media",
+            "exposicion": 53508.0,
+            "tasa": 0.36678627494954025
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "alta",
+            "exposicion": 69359.0,
+            "tasa": 0.4167880159748555
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "baja",
+            "exposicion": 11669.0,
+            "tasa": 0.2815151255463193
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "media",
+            "exposicion": 13958.0,
+            "tasa": 0.384653961885657
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "alta",
+            "exposicion": 20243.0,
+            "tasa": 0.4378303611124833
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "baja",
+            "exposicion": 4234.0,
+            "tasa": 0.26169107227208316
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "media",
+            "exposicion": 2641.0,
+            "tasa": 0.40022718667171525
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "alta",
+            "exposicion": 2406.0,
+            "tasa": 0.46591853699085617
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "baja",
+            "exposicion": 1175.0,
+            "tasa": 0.30638297872340425
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "media",
+            "exposicion": 1364.0,
+            "tasa": 0.4626099706744868
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "alta",
+            "exposicion": 2149.0,
+            "tasa": 0.4895300139599814
+          }
+        ]
+      },
+      "primaria": {
+        "sin_distancia": 0,
+        "manzanas_usadas": 50447,
+        "manzanas_spearman": 32254,
+        "spearman_rho": -0.015187641979076672,
+        "spearman_p": 0.006378516774979212,
+        "kw_H": 31.308276832083333,
+        "kw_p": 7.320226791617162e-07,
+        "kw_epsilon2": 0.0008777760258010335,
+        "bandas": [
+          {
+            "banda": "≤ 0.5 radio",
+            "manzanas": 31501,
+            "exposicion": 294301.0,
+            "casos": 12948.0,
+            "tasa": 0.043995773035089926,
+            "wilson": [
+              0.04326074484515356,
+              0.04474270579192899
+            ],
+            "bootstrap": [
+              0.042894663887450474,
+              0.04485716624794681
+            ]
+          },
+          {
+            "banda": "0.5–1",
+            "manzanas": 14339,
+            "exposicion": 113987.0,
+            "casos": 4793.0,
+            "tasa": 0.04204865467114671,
+            "wilson": [
+              0.04089887065053165,
+              0.04322930548533082
+            ],
+            "bootstrap": [
+              0.040387139372449476,
+              0.04355640539529162
+            ]
+          },
+          {
+            "banda": "1–2",
+            "manzanas": 3417,
+            "exposicion": 24727.0,
+            "casos": 1047.0,
+            "tasa": 0.042342378776236506,
+            "wilson": [
+              0.03990271924070788,
+              0.04492422008997791
+            ],
+            "bootstrap": [
+              0.039233821181418556,
+              0.04541175034775707
+            ]
+          },
+          {
+            "banda": "> 2",
+            "manzanas": 1190,
+            "exposicion": 10228.0,
+            "casos": 600.0,
+            "tasa": 0.05866249511145874,
+            "wilson": [
+              0.05427182226943479,
+              0.06338457303676308
+            ],
+            "bootstrap": [
+              0.05318582191789956,
+              0.06513689467486089
+            ]
+          }
+        ],
+        "estratos": [
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "baja",
+            "exposicion": 59661.0,
+            "tasa": 0.030975008799718408
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "media",
+            "exposicion": 103424.0,
+            "tasa": 0.04228225556930693
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "alta",
+            "exposicion": 130595.0,
+            "tasa": 0.051318963206860906
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "baja",
+            "exposicion": 32941.0,
+            "tasa": 0.03041802009653623
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "media",
+            "exposicion": 31990.0,
+            "tasa": 0.03957486714598312
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "alta",
+            "exposicion": 48584.0,
+            "tasa": 0.05156018442285526
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "baja",
+            "exposicion": 8992.0,
+            "tasa": 0.03336298932384341
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "media",
+            "exposicion": 8087.0,
+            "tasa": 0.04365030295536045
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "alta",
+            "exposicion": 7523.0,
+            "tasa": 0.05157516948026054
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "baja",
+            "exposicion": 3382.0,
+            "tasa": 0.044352454169130695
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "media",
+            "exposicion": 2755.0,
+            "tasa": 0.06388384754990925
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "alta",
+            "exposicion": 4064.0,
+            "tasa": 0.06668307086614174
+          }
+        ]
+      },
+      "secundaria": {
+        "sin_distancia": 0,
+        "manzanas_usadas": 46271,
+        "manzanas_spearman": 18207,
+        "spearman_rho": 0.03966093782588564,
+        "spearman_p": 8.635463718165691e-08,
+        "kw_H": 27.354946709455096,
+        "kw_p": 4.9601169620421455e-06,
+        "kw_epsilon2": 0.0013379633417269184,
+        "bandas": [
+          {
+            "banda": "≤ 0.5 radio",
+            "manzanas": 42016,
+            "exposicion": 199315.0,
+            "casos": 19199.0,
+            "tasa": 0.09632491282643052,
+            "wilson": [
+              0.09503740853379304,
+              0.09762797769730973
+            ],
+            "bootstrap": [
+              0.0946314448959318,
+              0.09804409596701814
+            ]
+          },
+          {
+            "banda": "0.5–1",
+            "manzanas": 3352,
+            "exposicion": 14021.0,
+            "casos": 1602.0,
+            "tasa": 0.11425718565009628,
+            "wilson": [
+              0.10909673384204328,
+              0.11962895814723377
+            ],
+            "bootstrap": [
+              0.10743851305201872,
+              0.1214807980135929
+            ]
+          },
+          {
+            "banda": "1–2",
+            "manzanas": 754,
+            "exposicion": 2826.0,
+            "casos": 356.0,
+            "tasa": 0.1259731068648266,
+            "wilson": [
+              0.1142445480082077,
+              0.13871717253473714
+            ],
+            "bootstrap": [
+              0.11155908597314848,
+              0.14142912346056544
+            ]
+          },
+          {
+            "banda": "> 2",
+            "manzanas": 149,
+            "exposicion": 480.0,
+            "casos": 54.0,
+            "tasa": 0.1125,
+            "wilson": [
+              0.08725345937971117,
+              0.14389987675343655
+            ],
+            "bootstrap": [
+              0.08467473884140551,
+              0.14864895257678956
+            ]
+          }
+        ],
+        "estratos": [
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "baja",
+            "exposicion": 46745.0,
+            "tasa": 0.04821906086212429
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "media",
+            "exposicion": 68255.0,
+            "tasa": 0.08326129953849534
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "alta",
+            "exposicion": 83798.0,
+            "tasa": 0.13339220506456
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "baja",
+            "exposicion": 4259.0,
+            "tasa": 0.04390702042733036
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "media",
+            "exposicion": 3639.0,
+            "tasa": 0.09727947238252267
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "alta",
+            "exposicion": 6057.0,
+            "tasa": 0.1733531451213472
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "baja",
+            "exposicion": 797.0,
+            "tasa": 0.03262233375156838
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "media",
+            "exposicion": 463.0,
+            "tasa": 0.15334773218142547
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "alta",
+            "exposicion": 1556.0,
+            "tasa": 0.16259640102827763
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "baja",
+            "exposicion": 4.0,
+            "tasa": 0.0
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "media",
+            "exposicion": 135.0,
+            "tasa": 0.037037037037037035
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "alta",
+            "exposicion": 341.0,
+            "tasa": 0.1436950146627566
+          }
+        ]
+      }
+    },
+    "2": {
+      "preescolar": {
+        "sin_distancia": 0,
+        "manzanas_usadas": 46388,
+        "manzanas_spearman": 21273,
+        "spearman_rho": 0.024700570731909822,
+        "spearman_p": 0.00031458727005209263,
+        "kw_H": 62.19912059902459,
+        "kw_p": 1.9919846855789722e-13,
+        "kw_epsilon2": 0.002783352324934157,
+        "bandas": [
+          {
+            "banda": "≤ 0.5 radio",
+            "manzanas": 33101,
+            "exposicion": 185506.0,
+            "casos": 73125.0,
+            "tasa": 0.39419210160318263,
+            "wilson": [
+              0.3919705003705692,
+              0.39641808504666926
+            ],
+            "bootstrap": [
+              0.3920857779912364,
+              0.3967378194827405
+            ]
+          },
+          {
+            "banda": "0.5–1",
+            "manzanas": 10320,
+            "exposicion": 55515.0,
+            "casos": 22245.0,
+            "tasa": 0.4007025128343691,
+            "wilson": [
+              0.396633059154064,
+              0.40478570820004434
+            ],
+            "bootstrap": [
+              0.3966399112774425,
+              0.4052075289428058
+            ]
+          },
+          {
+            "banda": "1–2",
+            "manzanas": 2057,
+            "exposicion": 11180.0,
+            "casos": 4200.0,
+            "tasa": 0.3756708407871199,
+            "wilson": [
+              0.3667376879980477,
+              0.3846894066060104
+            ],
+            "bootstrap": [
+              0.36505263309936364,
+              0.38611486370810394
+            ]
+          },
+          {
+            "banda": "> 2",
+            "manzanas": 910,
+            "exposicion": 5484.0,
+            "casos": 2414.0,
+            "tasa": 0.4401896425966448,
+            "wilson": [
+              0.4270974851431871,
+              0.4533655369673637
+            ],
+            "bootstrap": [
+              0.4265255377712457,
+              0.45308342516883604
+            ]
+          }
+        ],
+        "estratos": [
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "baja",
+            "exposicion": 42453.0,
+            "tasa": 0.32718535792523495
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "media",
+            "exposicion": 64384.0,
+            "tasa": 0.39374689363817095
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "alta",
+            "exposicion": 78125.0,
+            "tasa": 0.430784
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "baja",
+            "exposicion": 14346.0,
+            "tasa": 0.3175101073469957
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "media",
+            "exposicion": 16960.0,
+            "tasa": 0.4048938679245283
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "alta",
+            "exposicion": 23954.0,
+            "tasa": 0.4470652083159389
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "baja",
+            "exposicion": 5155.0,
+            "tasa": 0.2997090203685742
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "media",
+            "exposicion": 3045.0,
+            "tasa": 0.4124794745484401
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "alta",
+            "exposicion": 2951.0,
+            "tasa": 0.4706879024059641
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "baja",
+            "exposicion": 1435.0,
+            "tasa": 0.3289198606271777
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "media",
+            "exposicion": 1580.0,
+            "tasa": 0.46455696202531643
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "alta",
+            "exposicion": 2448.0,
+            "tasa": 0.4897875816993464
+          }
+        ]
+      },
+      "primaria": {
+        "sin_distancia": 0,
+        "manzanas_usadas": 50447,
+        "manzanas_spearman": 32931,
+        "spearman_rho": -0.008887816919133698,
+        "spearman_p": 0.10678059295133613,
+        "kw_H": 21.73293878186785,
+        "kw_p": 7.413253915400889e-05,
+        "kw_epsilon2": 0.0005689233389579327,
+        "bandas": [
+          {
+            "banda": "≤ 0.5 radio",
+            "manzanas": 31501,
+            "exposicion": 306866.0,
+            "casos": 20234.0,
+            "tasa": 0.06593757535862559,
+            "wilson": [
+              0.06506491380339309,
+              0.06682110467591516
+            ],
+            "bootstrap": [
+              0.06472743295265977,
+              0.06718253454113292
+            ]
+          },
+          {
+            "banda": "0.5–1",
+            "manzanas": 14339,
+            "exposicion": 120120.0,
+            "casos": 7705.0,
+            "tasa": 0.06414418914418915,
+            "wilson": [
+              0.06277250021174967,
+              0.06554375570126471
+            ],
+            "bootstrap": [
+              0.062320499590599494,
+              0.0660135897931951
+            ]
+          },
+          {
+            "banda": "1–2",
+            "manzanas": 3417,
+            "exposicion": 26212.0,
+            "casos": 1692.0,
+            "tasa": 0.0645505875171677,
+            "wilson": [
+              0.06163907274440871,
+              0.0675897214973142
+            ],
+            "bootstrap": [
+              0.060505033999854005,
+              0.06862128783834008
+            ]
+          },
+          {
+            "banda": "> 2",
+            "manzanas": 1190,
+            "exposicion": 10758.0,
+            "casos": 884.0,
+            "tasa": 0.08217140732478156,
+            "wilson": [
+              0.07712976958479825,
+              0.08751134537084279
+            ],
+            "bootstrap": [
+              0.07546145629040701,
+              0.08922762618851204
+            ]
+          }
+        ],
+        "estratos": [
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "baja",
+            "exposicion": 63477.0,
+            "tasa": 0.05198733399499031
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "media",
+            "exposicion": 107801.0,
+            "tasa": 0.06451702674372223
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "alta",
+            "exposicion": 134912.0,
+            "tasa": 0.0736183586337761
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "baja",
+            "exposicion": 35062.0,
+            "tasa": 0.0511950259540243
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "media",
+            "exposicion": 33756.0,
+            "tasa": 0.061500177746178455
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "alta",
+            "exposicion": 50780.0,
+            "tasa": 0.07471445450964947
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "baja",
+            "exposicion": 9601.0,
+            "tasa": 0.0540568690761379
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "media",
+            "exposicion": 8439.0,
+            "tasa": 0.06315914207844531
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "alta",
+            "exposicion": 8034.0,
+            "tasa": 0.07816778690565099
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "baja",
+            "exposicion": 3599.0,
+            "tasa": 0.06557377049180328
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "media",
+            "exposicion": 2890.0,
+            "tasa": 0.08927335640138408
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "alta",
+            "exposicion": 4236.0,
+            "tasa": 0.0906515580736544
+          }
+        ]
+      },
+      "secundaria": {
+        "sin_distancia": 0,
+        "manzanas_usadas": 46271,
+        "manzanas_spearman": 19964,
+        "spearman_rho": 0.049547649745096754,
+        "spearman_p": 2.4760331580357383e-12,
+        "kw_H": 45.71197081052166,
+        "kw_p": 6.530306793072126e-10,
+        "kw_epsilon2": 0.002139878297120324,
+        "bandas": [
+          {
+            "banda": "≤ 0.5 radio",
+            "manzanas": 42016,
+            "exposicion": 226436.0,
+            "casos": 30897.0,
+            "tasa": 0.13644915119503967,
+            "wilson": [
+              0.13504143693291698,
+              0.1378692008918712
+            ],
+            "bootstrap": [
+              0.13463418514753273,
+              0.13810932689258726
+            ]
+          },
+          {
+            "banda": "0.5–1",
+            "manzanas": 3352,
+            "exposicion": 16353.0,
+            "casos": 2488.0,
+            "tasa": 0.15214333761389348,
+            "wilson": [
+              0.14672023178696747,
+              0.15772984004108032
+            ],
+            "bootstrap": [
+              0.14554422223649616,
+              0.1580922585747437
+            ]
+          },
+          {
+            "banda": "1–2",
+            "manzanas": 754,
+            "exposicion": 3382.0,
+            "casos": 572.0,
+            "tasa": 0.16913069189828503,
+            "wilson": [
+              0.15687351512099776,
+              0.18213868202372394
+            ],
+            "bootstrap": [
+              0.15385556169853215,
+              0.18464748309674966
+            ]
+          },
+          {
+            "banda": "> 2",
+            "manzanas": 149,
+            "exposicion": 586.0,
+            "casos": 92.0,
+            "tasa": 0.15699658703071673,
+            "wilson": [
+              0.12978621232083754,
+              0.18867487960621548
+            ],
+            "bootstrap": [
+              0.12414135514018691,
+              0.19069005372985123
+            ]
+          }
+        ],
+        "estratos": [
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "baja",
+            "exposicion": 54441.0,
+            "tasa": 0.07696405282783196
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "media",
+            "exposicion": 77552.0,
+            "tasa": 0.12595419847328243
+          },
+          {
+            "banda": "≤ 0.5 radio",
+            "vulnerabilidad": "alta",
+            "exposicion": 93736.0,
+            "tasa": 0.17902406759409406
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "baja",
+            "exposicion": 5022.0,
+            "tasa": 0.06690561529271206
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "media",
+            "exposicion": 4279.0,
+            "tasa": 0.1455947651320402
+          },
+          {
+            "banda": "0.5–1",
+            "vulnerabilidad": "alta",
+            "exposicion": 6962.0,
+            "tasa": 0.21689169778799194
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "baja",
+            "exposicion": 956.0,
+            "tasa": 0.051255230125523014
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "media",
+            "exposicion": 587.0,
+            "tasa": 0.21635434412265758
+          },
+          {
+            "banda": "1–2",
+            "vulnerabilidad": "alta",
+            "exposicion": 1822.0,
+            "tasa": 0.212403951701427
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "baja",
+            "exposicion": 5.0,
+            "tasa": 0.0
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "media",
+            "exposicion": 161.0,
+            "tasa": 0.062111801242236024
+          },
+          {
+            "banda": "> 2",
+            "vulnerabilidad": "alta",
+            "exposicion": 420.0,
+            "tasa": 0.19523809523809524
+          }
+        ]
+      }
+    }
+  },
+  "B": 300,
+  "semilla": 2022,
+  "min_n_manzana": 5
+}
