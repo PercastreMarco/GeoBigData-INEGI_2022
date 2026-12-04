@@ -1,0 +1,142 @@
+{
+  "seleccion_k": [
+    {
+      "k": 2,
+      "inercia": 12477.19457523849,
+      "silhouette": 0.22952340342822244,
+      "davies_bouldin": 1.674334634341467,
+      "ari_semillas_min": 0.9811298936519874,
+      "ari_k1_k2": 0.7063591580090262
+    },
+    {
+      "k": 3,
+      "inercia": 10372.29964393287,
+      "silhouette": 0.2166896462386151,
+      "davies_bouldin": 1.5288483351937188,
+      "ari_semillas_min": 0.47363847962547195,
+      "ari_k1_k2": 0.701145240814108
+    },
+    {
+      "k": 4,
+      "inercia": 8913.31623183362,
+      "silhouette": 0.21817798772267646,
+      "davies_bouldin": 1.3637590505096977,
+      "ari_semillas_min": 0.3631401216632058,
+      "ari_k1_k2": 0.6283489151082516
+    },
+    {
+      "k": 5,
+      "inercia": 7725.247396456324,
+      "silhouette": 0.22465369804073657,
+      "davies_bouldin": 1.3221934985548351,
+      "ari_semillas_min": 0.9753808602448795,
+      "ari_k1_k2": 0.5721317579200966
+    },
+    {
+      "k": 6,
+      "inercia": 7047.396388549356,
+      "silhouette": 0.22008037218415144,
+      "davies_bouldin": 1.3060743688177816,
+      "ari_semillas_min": 0.5545273197656041,
+      "ari_k1_k2": 0.4122044653356504
+    },
+    {
+      "k": 7,
+      "inercia": 6393.837387104474,
+      "silhouette": 0.22627522729902286,
+      "davies_bouldin": 1.2369849530003347,
+      "ari_semillas_min": 0.487104013601909,
+      "ari_k1_k2": 0.39840537004968696
+    },
+    {
+      "k": 8,
+      "inercia": 5862.22998062608,
+      "silhouette": 0.22736216982788557,
+      "davies_bouldin": 1.2242944104566715,
+      "ari_semillas_min": 0.9602072174446514,
+      "ari_k1_k2": 0.4427297649865616
+    }
+  ],
+  "k_final": 5,
+  "perfiles": [
+    {
+      "grupo": 1,
+      "manzanas": 10477,
+      "pct_manzanas": 0.20105160138934197,
+      "indice_medio": 0.6655061449647971,
+      "exposicion": 0.48830740378508675,
+      "frecuencia": 0.6701855486202959,
+      "lejania": 0.7634611365489183,
+      "vulnerabilidad": 0.7400704909048874,
+      "ninos": 144622.0,
+      "pct_ninos": 0.1572995578662287,
+      "tasa": 0.21897083431289846,
+      "pct_casos": 0.22064909909282202,
+      "etiqueta": "frecuencia alta, lejania alta, vulnerabilidad alta"
+    },
+    {
+      "grupo": 2,
+      "manzanas": 10183,
+      "pct_manzanas": 0.195409798315135,
+      "indice_medio": 0.6341652465979067,
+      "exposicion": 0.7468390508553502,
+      "frecuencia": 0.7894553279152133,
+      "lejania": 0.2992771328900493,
+      "vulnerabilidad": 0.701089474731014,
+      "ninos": 286021.0,
+      "pct_ninos": 0.31109358770074125,
+      "tasa": 0.22647812573202666,
+      "pct_casos": 0.4513419545435543,
+      "etiqueta": "exposicion alta, frecuencia alta, vulnerabilidad alta, lejania baja"
+    },
+    {
+      "grupo": 3,
+      "manzanas": 10707,
+      "pct_manzanas": 0.20546525685555833,
+      "indice_medio": 0.47151943990388423,
+      "exposicion": 0.746234432189171,
+      "frecuencia": 0.20022135254424517,
+      "lejania": 0.3723459527672245,
+      "vulnerabilidad": 0.5672760221148961,
+      "ninos": 293092.5,
+      "pct_ninos": 0.31878497506539555,
+      "tasa": 0.08237160623352696,
+      "pct_casos": 0.1682146291160937,
+      "etiqueta": "exposicion alta, frecuencia baja"
+    },
+    {
+      "grupo": 4,
+      "manzanas": 10171,
+      "pct_manzanas": 0.19517952063863675,
+      "indice_medio": 0.4461212241459469,
+      "exposicion": 0.4437937407414965,
+      "frecuencia": 0.368064363403965,
+      "lejania": 0.7697132900230529,
+      "vulnerabilidad": 0.20291350241527323,
+      "ninos": 118790.0,
+      "pct_ninos": 0.12920312593470779,
+      "tasa": 0.1014268877851671,
+      "pct_casos": 0.0839488022742158,
+      "etiqueta": "lejania alta, vulnerabilidad baja"
+    },
+    {
+      "grupo": 5,
+      "manzanas": 10573,
+      "pct_manzanas": 0.20289382280132792,
+      "indice_medio": 0.3388792845753631,
+      "exposicion": 0.3414296561682617,
+      "frecuencia": 0.47269283066021256,
+      "lejania": 0.23781084365280195,
+      "vulnerabilidad": 0.303583807820176,
+      "ninos": 76879.5,
+      "pct_ninos": 0.08361875343292673,
+      "tasa": 0.1415917117046807,
+      "pct_casos": 0.0758455149733142,
+      "etiqueta": "exposicion baja, lejania baja, vulnerabilidad baja"
+    }
+  ],
+  "excluidas": {
+    "sin_exposicion": 6154,
+    "sin_vulnerabilidad": 284
+  }
+}
