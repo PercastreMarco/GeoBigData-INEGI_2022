@@ -41,7 +41,7 @@ Implementación en Atlas (Database Access): `rol_consulta` y `rol_carga` son **r
 | `rol_consulta` | acción `find` sobre las colecciones `v_prioridades` y `v_escuelas` |
 | `rol_carga` | acciones `find`, `insert` y `update` sobre todas las colecciones de la base |
 
-Los usuarios se crean en Atlas, con contraseñas propias, y sus cadenas de conexión se guardan en `.env` como `MONGODB_URI_CONSULTA`, `MONGODB_URI_ANALISTA` y `MONGODB_URI_CARGA`. **Diseñado y comprobado son cosas distintas:** `seguridad/02_verificar_roles.py` ejecuta las operaciones permitidas y las denegadas con cada usuario y registra el resultado; un rol sin su variable queda como "diseñado, no comprobado".
+Los usuarios se crean en Atlas, con contraseñas propias, y sus cadenas de conexión se guardan en `.env` como `MONGODB_URI_CONSULTA`, `MONGODB_URI_ANALISTA` y `MONGODB_URI_CARGA`. **Diseñado y comprobado son cosas distintas:** `seguridad/02_verificar_roles.py` ejecuta las operaciones permitidas y las denegadas con cada usuario y registra el resultado; un rol sin su variable queda como "diseñado, no comprobado". Resultado (3-dic-2026): los tres roles comprobados, 10 de 10 operaciones coinciden con lo esperado en cada uno (`seguridad/verificacion_roles.md`). Atlas responde a una denegación con el código 8000 ("user is not allowed to do action ..."), no con el 13 de MongoDB estándar.
 
 ## 4. Credenciales y cifrado
 
