@@ -1,0 +1,38 @@
+{
+  "orden": {
+    "spearman_indice": 0.9884943353648155,
+    "solape_top500": 0.806,
+    "solape_top5000": 0.871,
+    "mediana_solape_top50_municipal": 0.88
+  },
+  "gini": {
+    "v1": {
+      "1": {
+        "indice": 0.25410967504738546,
+        "solo_vulnerabilidad": 0.12043274261705084,
+        "casos_en_10pct_expo": 0.17412430414503874
+      },
+      "2": {
+        "indice": 0.21053078571349615,
+        "solo_vulnerabilidad": 0.09158155618231412,
+        "casos_en_10pct_expo": 0.15870531274578178
+      }
+    },
+    "v2": {
+      "1": {
+        "indice": 0.26010502651115,
+        "solo_vulnerabilidad": 0.11987344971766856,
+        "casos_en_10pct_expo": 0.17640156003159557
+      },
+      "2": {
+        "indice": 0.21895582578159822,
+        "solo_vulnerabilidad": 0.09855945970558166,
+        "casos_en_10pct_expo": 0.16161243021247346
+      }
+    }
+  },
+  "cobertura_componente": {
+    "v1": 0.9084869084015098,
+    "v2": 0.8885036465183009
+  }
+}
