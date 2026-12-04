@@ -1,10 +1,12 @@
-# dashboard/
+# Dashboard
 
-Página con las cinco visualizaciones del análisis estadístico y su generador.
+`generar_dashboard.py` crea `dashboard.html`, un solo archivo con las gráficas de los análisis 1 a 5 y un mapa de las manzanas de mayor índice.
 
-**Estado:** pendiente.
+```bash
+python PROYECTO/dashboard/generar_dashboard.py [--top 500]
+```
 
-**Contenido previsto:**
-
-- Una visualización por análisis, con fuente, `n`, exclusiones y lectura en lenguaje claro.
-- Los datos salen de MongoDB (usuario de solo lectura), no de archivos locales aparte.
+- Lee los JSON y CSV de `analisis/`. Solo al generar consulta MongoDB: nombres de municipio y las manzanas del mapa. El HTML no contiene credenciales.
+- Se abre con doble clic; necesita internet para cargar Plotly, Leaflet y el mapa base de Esri.
+- Las gráficas son de Plotly; el mapa es de Folium (Leaflet), que no depende de WebGL.
+- Para verlo desde WSL: `cp PROYECTO/dashboard/dashboard.html /mnt/c/Users/<usuario>/Downloads/`.
