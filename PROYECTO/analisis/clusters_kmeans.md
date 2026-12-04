@@ -1,6 +1,6 @@
 # Análisis 5: perfiles de manzanas con KMeans
 
-Calculado el 2026-12-03 23:36 · 52,111 manzanas agrupadas (excluidas: 6,154 sin datos educativos publicados y 284 sin componente de vulnerabilidad) · semilla 2022.
+Calculado el 2026-12-04 01:40 · 52,111 manzanas agrupadas (excluidas: 6,154 sin datos educativos publicados y 284 sin componente de vulnerabilidad) · semilla 2022.
 
 ## Método
 

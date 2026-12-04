@@ -1,6 +1,6 @@
 # Estado inicial de la semana 3
 
-2026-12-02 00:42 · MongoDB 8.0.39-patch-a3d00565977 · base `proyecto_gto`.
+2026-12-04 01:27 · MongoDB 8.0.39-patch-a3d00565977 · base `proyecto_gto`.
 
 ## Colecciones y validadores
 

@@ -1,0 +1,481 @@
+{
+  "entorno": {
+    "python": "3.10.12",
+    "so": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "fecha": "2026-12-04T01:40:41",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "statsmodels": "0.15.0",
+    "sklearn": "1.7.2",
+    "plotly": "7.2.0",
+    "folium": "0.20.0",
+    "shapely": "2.1.2",
+    "pymongo": "4.18.2",
+    "mongodb": "8.0.39-patch-a3d00565977"
+  },
+  "segundos_totales": 937.3,
+  "con_fallas": false,
+  "pasos": [
+    {
+      "n": 2,
+      "clave": "validacion",
+      "descripcion": "Validadores: 33 válidos y 42 inválidos",
+      "comando": "python PROYECTO/esquema/probar_validacion.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 5.5,
+      "log": "ejecucion/logs/02_validacion.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 3,
+      "clave": "carga",
+      "descripcion": "Carga a proyecto_gto (VACÍA las colecciones)",
+      "comando": "python PROYECTO/scripts/01_cargar_datos.py --reiniciar",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 138.2,
+      "log": "ejecucion/logs/03_carga.log",
+      "comprobaciones": [
+        {
+          "nombre": "manzanas = 58,549",
+          "ok": true,
+          "detalle": "58,549"
+        },
+        {
+          "nombre": "escuelas = 6,119",
+          "ok": true,
+          "detalle": "6,119"
+        },
+        {
+          "nombre": "municipios = 46",
+          "ok": true,
+          "detalle": "46"
+        },
+        {
+          "nombre": "escuelas con nombre_busqueda",
+          "ok": true,
+          "detalle": "6,119"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "clave": "idx_borrar",
+      "descripcion": "Quita índices de S2 (línea base)",
+      "comando": "python PROYECTO/indices/crear_indices.py --borrar",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 1.8,
+      "log": "ejecucion/logs/04_idx_borrar.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 5,
+      "clave": "geo_borrar",
+      "descripcion": "Quita índice 2dsphere (línea base)",
+      "comando": "python PROYECTO/geoespacial/01_crear_indice_geo.py --borrar",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 1.8,
+      "log": "ejecucion/logs/05_geo_borrar.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 6,
+      "clave": "prio_borrar",
+      "descripcion": "Quita el índice de prioritarias (línea base)",
+      "comando": "python PROYECTO/analisis/02_prioritarias.py --borrar",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 1.3,
+      "log": "ejecucion/logs/06_prio_borrar.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 7,
+      "clave": "busq_borrar",
+      "descripcion": "Quita los índices de texto (línea base)",
+      "comando": "python PROYECTO/busqueda/01_busqueda_texto.py --borrar",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 1.3,
+      "log": "ejecucion/logs/07_busq_borrar.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 8,
+      "clave": "consultas_antes",
+      "descripcion": "Mide consultas antes de indexar",
+      "comando": "python PROYECTO/consultas/ejecutar_consultas.py --etapa antes",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 6.0,
+      "log": "ejecucion/logs/08_consultas_antes.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 9,
+      "clave": "idx_crear",
+      "descripcion": "Crea índices de S2",
+      "comando": "python PROYECTO/indices/crear_indices.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 3.3,
+      "log": "ejecucion/logs/09_idx_crear.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 10,
+      "clave": "consultas_despues",
+      "descripcion": "Mide consultas después de indexar",
+      "comando": "python PROYECTO/consultas/ejecutar_consultas.py --etapa despues",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 4.8,
+      "log": "ejecucion/logs/10_consultas_despues.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 11,
+      "clave": "idx_comparar",
+      "descripcion": "Compara antes y después",
+      "comando": "python PROYECTO/indices/comparar.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 0.0,
+      "log": "ejecucion/logs/11_idx_comparar.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 12,
+      "clave": "geo_estado",
+      "descripcion": "Estado previo de S3",
+      "comando": "python PROYECTO/geoespacial/00_verificar_estado.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 3.0,
+      "log": "ejecucion/logs/12_geo_estado.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 13,
+      "clave": "geo_indice",
+      "descripcion": "Crea el índice 2dsphere",
+      "comando": "python PROYECTO/geoespacial/01_crear_indice_geo.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 2.5,
+      "log": "ejecucion/logs/13_geo_indice.log",
+      "comprobaciones": [
+        {
+          "nombre": "índice manz_centroide_2dsphere",
+          "ok": true,
+          "detalle": ""
+        }
+      ]
+    },
+    {
+      "n": 14,
+      "clave": "geo_cobertura",
+      "descripcion": "Calcula la cobertura escolar",
+      "comando": "python PROYECTO/geoespacial/02_calcular_cobertura.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 207.4,
+      "log": "ejecucion/logs/14_geo_cobertura.log",
+      "comprobaciones": [
+        {
+          "nombre": "manzanas con cobertura_escolar",
+          "ok": true,
+          "detalle": "58,549 de 58,549"
+        }
+      ]
+    },
+    {
+      "n": 15,
+      "clave": "geo_verificar",
+      "descripcion": "Verifica la cobertura con $geoNear",
+      "comando": "python PROYECTO/geoespacial/03_verificar_con_mongo.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 146.0,
+      "log": "ejecucion/logs/15_geo_verificar.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 16,
+      "clave": "geo_consultas",
+      "descripcion": "Consultas espaciales",
+      "comando": "python PROYECTO/geoespacial/04_consultas_espaciales.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 10.3,
+      "log": "ejecucion/logs/16_geo_consultas.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 17,
+      "clave": "riesgo",
+      "descripcion": "Índice de riesgo v1 (escribe `riesgo`)",
+      "comando": "python PROYECTO/analisis/01_indice_riesgo.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 184.9,
+      "log": "ejecucion/logs/17_riesgo.log",
+      "comprobaciones": [
+        {
+          "nombre": "manzanas con riesgo v1",
+          "ok": true,
+          "detalle": "58,549"
+        }
+      ]
+    },
+    {
+      "n": 18,
+      "clave": "prioritarias",
+      "descripcion": "Consulta D: prioritarias por municipio",
+      "comando": "python PROYECTO/analisis/02_prioritarias.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 3.3,
+      "log": "ejecucion/logs/18_prioritarias.log",
+      "comprobaciones": [
+        {
+          "nombre": "índice manz_mun_riesgo_desc_id",
+          "ok": true,
+          "detalle": ""
+        }
+      ]
+    },
+    {
+      "n": 19,
+      "clave": "a1_concentracion",
+      "descripcion": "Análisis 1: concentración (Gini)",
+      "comando": "python PROYECTO/analisis/03_concentracion.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 29.0,
+      "log": "ejecucion/logs/19_a1_concentracion.log",
+      "comprobaciones": [
+        {
+          "nombre": "existe concentracion.json",
+          "ok": true,
+          "detalle": "15,541 bytes"
+        }
+      ]
+    },
+    {
+      "n": 20,
+      "clave": "a2_municipios",
+      "descripcion": "Análisis 2: entre y dentro de municipios",
+      "comando": "python PROYECTO/analisis/04_entre_municipios.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 20.2,
+      "log": "ejecucion/logs/20_a2_municipios.log",
+      "comprobaciones": [
+        {
+          "nombre": "existe entre_municipios.json",
+          "ok": true,
+          "detalle": "1,256 bytes"
+        }
+      ]
+    },
+    {
+      "n": 21,
+      "clave": "a3_distancia",
+      "descripcion": "Análisis 3: distancia a la escuela",
+      "comando": "python PROYECTO/analisis/05_distancia_escuela.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 22.6,
+      "log": "ejecucion/logs/21_a3_distancia.log",
+      "comprobaciones": [
+        {
+          "nombre": "existe distancia_escuela.json",
+          "ok": true,
+          "detalle": "24,460 bytes"
+        }
+      ]
+    },
+    {
+      "n": 22,
+      "clave": "eda",
+      "descripcion": "EDA de predictoras",
+      "comando": "python PROYECTO/analisis/06_eda_variables.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 24.4,
+      "log": "ejecucion/logs/22_eda.log",
+      "comprobaciones": [
+        {
+          "nombre": "existe eda_predictoras.json",
+          "ok": true,
+          "detalle": "817 bytes"
+        }
+      ]
+    },
+    {
+      "n": 23,
+      "clave": "a4_glm",
+      "descripcion": "Análisis 4: GLM binomial",
+      "comando": "python PROYECTO/analisis/07_glm_binomial.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 20.3,
+      "log": "ejecucion/logs/23_a4_glm.log",
+      "comprobaciones": [
+        {
+          "nombre": "existe glm_binomial.json",
+          "ok": true,
+          "detalle": "18,308 bytes"
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "clave": "v2",
+      "descripcion": "Sensibilidad: índice v1 contra v2",
+      "comando": "python PROYECTO/analisis/08_comparar_v2.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 19.1,
+      "log": "ejecucion/logs/24_v2.log",
+      "comprobaciones": [
+        {
+          "nombre": "existe comparacion_v1_v2.json",
+          "ok": true,
+          "detalle": "960 bytes"
+        }
+      ]
+    },
+    {
+      "n": 25,
+      "clave": "a5_clusters",
+      "descripcion": "Análisis 5: perfiles KMeans",
+      "comando": "python PROYECTO/analisis/09_clusters_kmeans.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 38.4,
+      "log": "ejecucion/logs/25_a5_clusters.log",
+      "comprobaciones": [
+        {
+          "nombre": "existe clusters_kmeans.json",
+          "ok": true,
+          "detalle": "4,302 bytes"
+        }
+      ]
+    },
+    {
+      "n": 26,
+      "clave": "busqueda",
+      "descripcion": "Búsqueda de texto",
+      "comando": "python PROYECTO/busqueda/01_busqueda_texto.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 6.8,
+      "log": "ejecucion/logs/26_busqueda.log",
+      "comprobaciones": [
+        {
+          "nombre": "índice esc_nombre_busq_texto",
+          "ok": true,
+          "detalle": ""
+        }
+      ]
+    },
+    {
+      "n": 27,
+      "clave": "credenciales",
+      "descripcion": "Revisión de credenciales",
+      "comando": "python PROYECTO/seguridad/03_revisar_credenciales.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 7.8,
+      "log": "ejecucion/logs/27_credenciales.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 28,
+      "clave": "vistas",
+      "descripcion": "Vistas de seguridad",
+      "comando": "python PROYECTO/seguridad/01_crear_vistas.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 2.8,
+      "log": "ejecucion/logs/28_vistas.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 29,
+      "clave": "roles",
+      "descripcion": "Verificación de roles en Atlas",
+      "comando": "python PROYECTO/seguridad/02_verificar_roles.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 6.3,
+      "log": "ejecucion/logs/29_roles.log",
+      "comprobaciones": []
+    },
+    {
+      "n": 30,
+      "clave": "dashboard",
+      "descripcion": "Genera el dashboard",
+      "comando": "python PROYECTO/dashboard/generar_dashboard.py",
+      "ok": true,
+      "codigo": 0,
+      "segundos": 12.0,
+      "log": "ejecucion/logs/30_dashboard.log",
+      "comprobaciones": [
+        {
+          "nombre": "dashboard.html generado",
+          "ok": true,
+          "detalle": "0.68 MB"
+        }
+      ]
+    }
+  ],
+  "reproducibilidad": {
+    "gini_indice_k1": {
+      "antes": 0.25410967504738546,
+      "ahora": 0.25410967504738546,
+      "igual": true
+    },
+    "gini_indice_k2": {
+      "antes": 0.21053078571349615,
+      "ahora": 0.21053078571349615,
+      "igual": true
+    },
+    "epsilon2_tasa_k1": {
+      "antes": 0.031749237381388996,
+      "ahora": 0.031749237381388996,
+      "igual": true
+    },
+    "spearman_primaria_k1": {
+      "antes": -0.015187641979076672,
+      "ahora": -0.015187641979076672,
+      "igual": true
+    },
+    "glm_N_primaria_k1": {
+      "antes": 21330,
+      "ahora": 21330,
+      "igual": true
+    },
+    "clusters_k_final": {
+      "antes": 5,
+      "ahora": 5,
+      "igual": true
+    },
+    "clusters_grupo1_manzanas": {
+      "antes": 10477,
+      "ahora": 10477,
+      "igual": true
+    },
+    "credibilidad_K_k1": {
+      "antes": 28.526509088246556,
+      "ahora": 28.526509088246556,
+      "igual": true
+    }
+  }
+}

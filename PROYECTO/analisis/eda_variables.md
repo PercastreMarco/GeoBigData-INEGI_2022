@@ -1,6 +1,6 @@
 # EDA de predictores de la inasistencia escolar
 
-Calculado el 2026-12-03 23:24 · universo: manzanas con exposición ≥ 10 niños (30,355 con k = 1; 34,915 con k = 2).
+Calculado el 2026-12-04 01:38 · universo: manzanas con exposición ≥ 10 niños (30,355 con k = 1; 34,915 con k = 2).
 
 ## Método
 

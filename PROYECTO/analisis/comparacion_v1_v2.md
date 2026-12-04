@@ -1,6 +1,6 @@
 # Comparación del índice v1 con la variante v2 (vulnerabilidad)
 
-Calculado el 2026-12-03 23:33 · 58,549 manzanas · no se modificó MongoDB.
+Calculado el 2026-12-04 01:39 · 58,549 manzanas · no se modificó MongoDB.
 
 ## Qué cambia
 

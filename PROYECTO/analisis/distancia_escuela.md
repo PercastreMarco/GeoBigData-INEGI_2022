@@ -1,6 +1,6 @@
 # Análisis 3: inasistencia según la distancia a la escuela más cercana
 
-Calculado el 2026-12-03 23:17 · bootstrap de 300 remuestras de manzanas (semilla 2022).
+Calculado el 2026-12-04 01:38 · bootstrap de 300 remuestras de manzanas (semilla 2022).
 
 ## Método
 

@@ -1,6 +1,6 @@
 # Índice de riesgo educativo por manzana, versión v1
 
-Calculado el 2026-12-03 01:26 · corrida `11_gto_v1_20261203` · 58,549 manzanas.
+Calculado el 2026-12-04 01:34 · corrida `11_gto_v1_20261204` · 58,549 manzanas.
 
 ## Definición
 

@@ -1,6 +1,6 @@
 # Búsqueda de escuelas por nombre (pregunta 5)
 
-2026-12-03 01:48 · MongoDB 8.0.39-patch-a3d00565977 · índice `esc_nombre_busq_texto` (`{nombre_busqueda: "text"}`, idioma español, 0.35 MB) sobre 6,119 escuelas.
+2026-12-04 01:40 · MongoDB 8.0.39-patch-a3d00565977 · índice `esc_nombre_busq_texto` (`{nombre_busqueda: "text"}`, idioma español, 0.35 MB) sobre 6,119 escuelas.
 
 El índice se construye sobre `nombre_busqueda`, un campo **derivado** (minúsculas, sin acentos, con espacio entre letras y dígitos; el nombre original no cambia), y las búsquedas se normalizan igual: la primera versión, con índice sobre `nombre`, no encontraba nombres con letras mayúsculas acentuadas (`PRIMARÍA`) ni palabras pegadas a números (`TELESECUNDARIA162`); la columna "Antes" lo muestra. `$text` reduce las palabras a su raíz (español) e ignora palabras vacías; una búsqueda de varias palabras es **OR**; las frases entre comillas se exigen completas (varias frases son **AND**); `-palabra` excluye.
 

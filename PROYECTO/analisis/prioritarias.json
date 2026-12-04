@@ -16,7 +16,7 @@
         "nReturned": 21,
         "totalKeysExamined": 0,
         "totalDocsExamined": 58549,
-        "executionTimeMillis": 46,
+        "executionTimeMillis": 44,
         "hash": "fda65f44a03f"
       },
       "indice": {
@@ -49,7 +49,7 @@
         "nReturned": 50,
         "totalKeysExamined": 0,
         "totalDocsExamined": 58549,
-        "executionTimeMillis": 47,
+        "executionTimeMillis": 45,
         "hash": "84a9c19f297a"
       },
       "indice": {
@@ -64,7 +64,7 @@
         "nReturned": 50,
         "totalKeysExamined": 50,
         "totalDocsExamined": 50,
-        "executionTimeMillis": 0,
+        "executionTimeMillis": 1,
         "hash": "84a9c19f297a"
       }
     },
@@ -82,7 +82,7 @@
         "nReturned": 50,
         "totalKeysExamined": 0,
         "totalDocsExamined": 58549,
-        "executionTimeMillis": 60,
+        "executionTimeMillis": 59,
         "hash": "6bf137028d6a"
       },
       "indice": {

@@ -1,6 +1,6 @@
 # Revisión de credenciales y cifrado en tránsito
 
-2026-12-03 01:39.
+2026-12-04 01:40.
 
 ## 1. Archivos de secretos
 
@@ -9,17 +9,12 @@
 | `.env` en .gitignore | sí |
 | `data/` en .gitignore | sí |
 | `.env` versionado | no |
-| Permisos de `.env` | 0o644 (recomendado 0o600) |
+| Permisos de `.env` | 0o600 (recomendado 0o600) |
 
 ## 2. Patrones de secretos en archivos versionados
 
-Archivos revisados: 88. Hallazgos (sin valores): **0**.
+Archivos revisados: 139. Hallazgos (sin valores): **0**.
 
-
-Historial de git (confirmaciones cuyo cambio coincide con el patrón; puede incluir marcadores de ejemplo):
-
-- URI de MongoDB con usuario y contraseña: 1
-- contraseña asignada en texto: 0
 
 ## 3. Cifrado en tránsito
 

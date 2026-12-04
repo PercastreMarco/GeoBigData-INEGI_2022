@@ -1,6 +1,6 @@
 # Análisis 1: concentración de la inasistencia y poder de discriminación del índice
 
-Calculado el 2026-12-03 23:11 · 58,549 manzanas · bootstrap de 300 remuestras (semilla 2022).
+Calculado el 2026-12-04 01:37 · 58,549 manzanas · bootstrap de 300 remuestras (semilla 2022).
 
 ## Método
 

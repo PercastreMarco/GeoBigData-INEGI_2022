@@ -1,6 +1,6 @@
 # Resultados de la prueba de validación
 
-Ejecutada el 2026-12-03 01:48 en la base `proyecto_gto` (colecciones `*_prueba`).
+Ejecutada el 2026-12-04 01:25 en la base `proyecto_gto` (colecciones `*_prueba`).
 
 ## Documentos correctos (deben aceptarse)
 

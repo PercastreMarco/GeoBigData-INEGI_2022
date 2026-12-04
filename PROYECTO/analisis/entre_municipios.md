@@ -1,6 +1,6 @@
 # Análisis 2: diferencias entre municipios y dentro de ellos
 
-Calculado el 2026-12-03 23:12. Manzanas con exposición ≥ 10 niños; municipios con ≥ 30 de ellas.
+Calculado el 2026-12-04 01:38. Manzanas con exposición ≥ 10 niños; municipios con ≥ 30 de ellas.
 
 ## Método
 

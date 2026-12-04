@@ -1,6 +1,6 @@
 {
   "etapa": "despues",
-  "fecha": "2026-11-30T00:51:09",
+  "fecha": "2026-12-04T01:27:46",
   "mongodb": "8.0.39-patch-a3d00565977",
   "db": "proyecto_gto",
   "documentos": {
@@ -74,7 +74,7 @@
           "1102000010181010",
           "1102000010181024"
         ],
-        "tiempo_mediano_ms": 64.2
+        "tiempo_mediano_ms": 69.6
       }
     },
     {
@@ -100,7 +100,7 @@
           "1268935",
           "1269517"
         ],
-        "tiempo_mediano_ms": 63.2
+        "tiempo_mediano_ms": 68.0
       }
     },
     {
@@ -126,7 +126,7 @@
           "1243674",
           "1244249"
         ],
-        "tiempo_mediano_ms": 63.0
+        "tiempo_mediano_ms": 68.0
       }
     },
     {
@@ -152,7 +152,7 @@
           "1210547",
           "1210585"
         ],
-        "tiempo_mediano_ms": 63.5
+        "tiempo_mediano_ms": 67.8
       }
     },
     {
@@ -178,7 +178,7 @@
           "1102000010092004",
           "1102000010092018"
         ],
-        "tiempo_mediano_ms": 188.3
+        "tiempo_mediano_ms": 212.5
       }
     }
   ]

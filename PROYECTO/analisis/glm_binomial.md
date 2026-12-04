@@ -1,6 +1,6 @@
 # Análisis 4: modelo binomial de la inasistencia escolar
 
-Calculado el 2026-12-03 23:28 · 58,549 manzanas en la base · predictoras elegidas en `eda_variables.md`.
+Calculado el 2026-12-04 01:39 · 58,549 manzanas en la base · predictoras elegidas en `eda_variables.md`.
 
 ## Método
 

@@ -1,6 +1,6 @@
 # Comparación antes y después de indexar
 
-Medición antes: 2026-11-30T00:47:29 · después: 2026-11-30T00:51:09 · MongoDB 8.0.39-patch-a3d00565977 · manzanas: 58,549 · escuelas: 6,119
+Medición antes: 2026-12-04T01:27:36 · después: 2026-12-04T01:27:46 · MongoDB 8.0.39-patch-a3d00565977 · manzanas: 58,549 · escuelas: 6,119
 
 | Consulta | Patrón e índice | Plan antes → después | Claves examinadas | Documentos examinados | Devueltos | Resultados |
 |---|---|---|---|---|---|---|
@@ -14,11 +14,11 @@ Tiempo mediano de 5 ejecuciones (dato complementario; depende de la caché y de 
 
 | Consulta | Antes (ms) | Después (ms) |
 |---|---|---|
-| A | 118.8 | 64.2 |
-| B1 | 69.2 | 63.2 |
-| B2 | 69.0 | 63.0 |
-| B3 | 69.0 | 63.5 |
-| C | 319.0 | 188.3 |
+| A | 124.8 | 69.6 |
+| B1 | 77.1 | 68.0 |
+| B2 | 74.3 | 68.0 |
+| B3 | 75.5 | 67.8 |
+| C | 364.4 | 212.5 |
 
 Definición de los índices (getIndexes) después de crearlos:
 

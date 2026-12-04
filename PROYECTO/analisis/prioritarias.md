@@ -1,6 +1,6 @@
 # Consulta D: manzanas prioritarias por municipio (pregunta 4)
 
-2026-12-03 01:33 · MongoDB 8.0.39-patch-a3d00565977 · 58,549 manzanas con `riesgo` · índice `manz_mun_riesgo_desc_id` (1.79 MB).
+2026-12-04 01:37 · MongoDB 8.0.39-patch-a3d00565977 · 58,549 manzanas con `riesgo` · índice `manz_mun_riesgo_desc_id` (1.79 MB).
 
 ```
 db.manzanas.find({municipio: <mun>}, {riesgo: 1}).sort({"riesgo.indice": -1, _id: 1}).limit(50)

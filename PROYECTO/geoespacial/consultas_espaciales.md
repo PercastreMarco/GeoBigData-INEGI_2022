@@ -1,6 +1,6 @@
 # Consultas espaciales (S3): G1 a G3
 
-2026-12-03 00:59 · MongoDB 8.0.39-patch-a3d00565977 · base `proyecto_gto`. Distancias en metros sobre esfera de 6,378,100 m (la de MongoDB).
+2026-12-04 01:33 · MongoDB 8.0.39-patch-a3d00565977 · base `proyecto_gto`. Distancias en metros sobre esfera de 6,378,100 m (la de MongoDB).
 
 ## Puntos de referencia
 

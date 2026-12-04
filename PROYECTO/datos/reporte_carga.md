@@ -1,4 +1,4 @@
-# Reporte de carga (carga real, 2026-11-30 00:42)
+# Reporte de carga (carga real, 2026-12-04 01:25)
 
 Base `proyecto_gto`; alcance: estado completo.
 
@@ -26,7 +26,7 @@ Base `proyecto_gto`; alcance: estado completo.
 - escuelas_a_cargar: 6119
 - municipios_a_cargar: 46
 - tamaño estimado sin índices: 73 MB (supuesto de 1200 B por manzana y 450 B por escuela)
-- espacio en disco usado hoy por todas las bases del clúster: 210 MB de 512 MB
+- espacio en disco usado hoy por todas las bases del clúster: 240 MB de 512 MB
 
 ## Carga
 
@@ -38,6 +38,6 @@ Base `proyecto_gto`; alcance: estado completo.
 
 | Colección | Documentos | Tamaño medio (B) | Datos (MB) | Almacenamiento (MB) |
 |---|---|---|---|---|
-| manzanas | 58,549 | 635 | 37.2 | 9.9 |
-| escuelas | 6,119 | 347 | 2.1 | 0.0 |
+| manzanas | 58,549 | 635 | 37.2 | 11.3 |
+| escuelas | 6,119 | 402 | 2.5 | 0.0 |
 | municipios | 46 | 122 | 0.0 | 0.0 |

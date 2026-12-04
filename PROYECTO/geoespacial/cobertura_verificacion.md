@@ -1,6 +1,6 @@
 # Verificación de la cobertura escolar contra `$geoNear` (G4)
 
-2026-12-03 00:48 · MongoDB 8.0.39-patch-a3d00565977 · 205 manzanas (200 al azar con semilla 2026 más las más cercanas y más lejanas de cada nivel) × 3 niveles.
+2026-12-04 01:33 · MongoDB 8.0.39-patch-a3d00565977 · 205 manzanas (200 al azar con semilla 2026 más las más cercanas y más lejanas de cada nivel) × 3 niveles.
 
 Consulta por nivel: `[{$geoNear: {near: centroide, distanceField: 'd', spherical: true, query: {nivel}}}, {$limit: 1}]`; para el conteo se añade `maxDistance` igual al radio y `$count`. Índice usado: `esc_nivel_ubic_2dsphere`.
 

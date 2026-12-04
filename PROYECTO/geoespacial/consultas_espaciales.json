@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-03T00:59:52",
+  "fecha": "2026-12-04T01:33:50",
   "referencias": {
     "P": "1102000011601001",
     "S": "1134129",
@@ -117,7 +117,7 @@
       "claves": 0,
       "docs": 58549,
       "devueltos": 390,
-      "ms": 105
+      "ms": 109
     }
   },
   "G3_tasa": {
@@ -160,7 +160,7 @@
       "claves": 604,
       "docs": 580,
       "devueltos": 471,
-      "ms": 2
+      "ms": 3
     },
     "vertice_incluido": true
   },

@@ -1,6 +1,6 @@
 # Vistas para el rol de consulta
 
-2026-12-03 01:39 · MongoDB 8.0.39-patch-a3d00565977.
+2026-12-04 01:40 · MongoDB 8.0.39-patch-a3d00565977.
 
 | Vista | Sobre | Documentos | Campos que expone | Campos omitidos |
 |---|---|---|---|---|
