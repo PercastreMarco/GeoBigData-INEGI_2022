@@ -45,8 +45,10 @@ descubrirlo; una muestra pequeña de sintéticos no lo habría mostrado.
 | Escuelas de clase `611710` (servicios de apoyo a la educación) | 3 de 6,122 | Excluidas | La clase no tiene sostenimiento (público o privado) reconocible. |
 | Manzanas con geometría MultiPolygon | 120 | Incluidas | Se decodifican y se cargan; ninguna geometría quedó sin decodificar. |
 
-## D3. Pendiente
+## D3. Rectángulo de coordenadas (cerrada)
 
 El rectángulo de coordenadas del validador (lon −102.5 a −99.0, lat 19.5 a 22.2) cubre todos los datos.
 Los extremos reales son lon −102.02 a −99.72 y lat 19.95 a 21.81 (centroides) y lon −102.02 a −99.72 y
 lat 19.96 a 21.80 (escuelas). Se puede apretar con un margen; no hay documentos fuera de él.
+
+**Decisión:** se mantiene el rectángulo actual. Los datos reales están dentro con margen, ningún documento queda fuera y apretarlo no cambia ningún resultado; el margen permite además corregir coordenadas sin tocar el validador.

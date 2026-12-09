@@ -1,6 +1,6 @@
 # Semana 3: decisión sobre el componente geoespacial
 
-Estado: v0.3 (3-dic-2026). Lo marcado **[PENDIENTE]** es una decisión abierta.
+Estado: v0.4 (8-dic-2026). Lo marcado **[PENDIENTE]** es una decisión abierta.
 
 ## 1. ¿Es pertinente el análisis geoespacial?
 
@@ -34,7 +34,7 @@ Límite desde ahora: la distancia es en línea recta entre dos puntos, no tiempo
 | Granularidad y exactitud | La del centroide de una manzana (decenas a cientos de metros según su tamaño) y la del DENUE (puede estar geocodificado a la calle o a la manzana). Una distancia de pocos cientos de metros está dentro del error de ubicación. Por eso las bandas de distancia no se interpretan más finas que 250 m. |
 | Atributos que acompañan la geometría | Manzana: `municipio`, `variables`, `variables_suprimidas`. Escuela: `nivel`, `sostenimiento`, `scian`, `per_ocu`, `municipio`. |
 | Anonimización y protección | Las escuelas son establecimientos públicos del DENUE (sin teléfono, correo ni web; el validador los rechaza). Las manzanas son agregados del censo: no hay domicilios ni personas. Con un centroide por manzana no se identifica a nadie; no se agrega ningún dato con ubicación de personas. |
-| Nota de la guía sobre el entorno | El proyecto se ejecuta en MongoDB Atlas M0 (decisión del usuario), no en Learner Lab. Antes de la entrega queda por revisar qué operadores y opciones de índice 2dsphere admite Amazon DocumentDB **[PENDIENTE: no se verifica en este equipo]**. |
+| Nota de la guía sobre el entorno | El proyecto se ejecuta en MongoDB Atlas M0 (decisión del usuario), no en Learner Lab. Los resultados son de MongoDB Atlas 8.0 y no se atribuyen a otro motor. No se verificó qué operadores y opciones de índice 2dsphere admite Amazon DocumentDB: queda declarado como límite, porque el proyecto no se ejecuta ahí. |
 
 ## 4. Plan de consultas espaciales
 
@@ -59,7 +59,7 @@ Casos que se prueban por separado, sobre el validador (Point) y sobre el constru
 | `type` que no corresponde (`LineString` en `ubicacion`) | validador | Hecho. |
 | Coordenadas con tipo o estructura incorrectos (texto, un solo número, tres componentes) | validador | Casos añadidos en esta versión: texto, tres componentes y un solo número. |
 | Longitud o latitud fuera de intervalo (±180 / ±90) | validador | Casos añadidos: longitud 190 y latitud 95 (además del caso previo fuera de Guanajuato y el orden `[lat, lon]`). |
-| Polígono sin cierre o con anidamiento incorrecto | constructor de la región de consulta | **Por hacer** (junto con G3 en el paso siguiente). El modelo no guarda polígonos. |
+| Polígono sin cierre o con anidamiento incorrecto | constructor de la región de consulta | Hecho: `region.py` valida posiciones, intervalos y cierre del anillo, y `04_consultas_espaciales.py` prueba las regiones inválidas (incluido el polígono sin cierre) contra el constructor local y contra el servidor (`consultas_espaciales.md`). El modelo no guarda polígonos. |
 
 ## 6. Decisiones
 
@@ -67,7 +67,7 @@ Casos que se prueban por separado, sobre el validador (Point) y sobre el constru
 |---|---|---|
 | 17 | La cobertura de cada nivel cuenta solo escuelas con ese `nivel`. Las de nivel `mixta` se guardan aparte (`cobertura_escolar.<nivel>.mixta`: conteo en el radio y distancia a la más cercana) como sensibilidad. Costo: puede exagerar brechas donde solo hay una escuela mixta (427 en el estado). | **CERRADA** |
 | 23 | Índice `manz_centroide_2dsphere` sobre `manzanas.centroide`, justificado por G3 (0.86 MB, versión 3). No se indexan otras geometrías. | **CERRADA** (481 documentos examinados para 390 devueltos, contra 58,549 sin índice) |
-| 24 | Se guardan solo puntos; no se guardan polígonos de manzanas ni de municipios. Costo: sin mapa con la forma de la manzana desde la base (el dashboard la tomará del archivo local o usará puntos). | **CERRADA** |
+| 24 | Se guardan solo puntos; no se guardan polígonos de manzanas ni de municipios. Costo: sin mapa con la forma de la manzana desde la base; el dashboard usa puntos. | **CERRADA** |
 | 25 | `cobertura_escolar` se calcula localmente (BallTree, distancia haversine con R = 6,378,100 m) y se verifica contra `$geoNear` en una muestra (G4). Es un valor derivado: si cambian las escuelas hay que recalcularlo. | **CERRADA** (G4: 615 comparaciones, 0 discrepancias) |
 | 26 | Umbrales de cobertura: 1 km en preescolar y primaria, 3 km en secundaria. Son un supuesto del proyecto, no una norma oficial. Se reportan además las bandas 0–500, 500–1,000, 1,000–2,000, 2,000–3,000 y más de 3,000 m. | **CERRADA** |
 | 27 | Un solo índice 2dsphere en `escuelas`, con `nivel` como prefijo: sin filtro por `nivel`, `$near` y `$geoNear` fallan, y la pregunta 2 se consulta por nivel. | **CERRADA** |

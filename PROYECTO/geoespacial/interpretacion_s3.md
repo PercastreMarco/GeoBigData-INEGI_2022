@@ -54,17 +54,17 @@ En el círculo de G3, la tasa con datos publicados (72 de 2,321 niños, 3.1 %) *
 
 ## 7. Pendientes para la semana siguiente
 
-Decisiones 11 (tratamiento de supresión: se propone el rango con 1 y 2), 13 (suavizado por credibilidad), 16, 18 y 20; riesgo por manzana (`riesgo`), los cinco análisis y el dashboard; índice de texto (pregunta 5); carpeta de seguridad.
+Quedaron resueltos: decisiones 11 (rango con k = 1 y 2), 13 (credibilidad), 16 (fuera de alcance) y 20 (se mantiene el rectángulo); riesgo por manzana, los cinco análisis y el dashboard (`analisis/`, `dashboard/`); índice de texto (`busqueda/`); seguridad (`seguridad/`). Sigue abierta la decisión 18 (significado de los códigos −6 y −7), declarada como límite.
 
 ## 8. Lista de verificación de la semana 3
 
 | Punto | Estado | Evidencia |
 |---|---|---|
-| El avance de la semana 2 sigue ejecutable y coherente | Cumplido (estado verificado: 58,549, 6,119 y 46 documentos, validadores y 3 índices). La reconstrucción desde cero está documentada en `README.md` y falta repetirla de punta a punta antes de la entrega. | `estado_inicial_s3.md` |
+| El avance de la semana 2 sigue ejecutable y coherente | Cumplido (estado verificado: 58,549, 6,119 y 46 documentos, validadores y 3 índices). La reconstrucción desde cero se ejecutó de punta a punta con `ejecutar_todo.py` el 4-dic-2026 (29 pasos sin fallas; `ejecucion/ejecucion_integrada.md`). | `estado_inicial_s3.md` |
 | Decisión sobre el análisis geoespacial justificada con las preguntas | Cumplido | `decision_geoespacial.md` |
 | Sin ubicaciones personales; procedencia, precisión y vigencia | Cumplido | `decision_geoespacial.md` §3 |
 | Geometrías con estructura, intervalos y orden lon–lat correctos | Cumplido: 58,549 y 6,119 puntos utilizables; extremos dentro de Guanajuato | `estado_inicial_s3.md` |
-| Diccionario y validador incluyen la geometría | Cumplido: 37 casos inválidos rechazados (5 de geometría nuevos) | `esquema/resultados_validacion.md` |
+| Diccionario y validador incluyen la geometría | Cumplido: 42 casos inválidos rechazados (incluye los de geometría) y 33 válidos aceptados | `esquema/resultados_validacion.md` |
 | Índice 2dsphere vinculado con una consulta y verificado con `getIndexes()` | Cumplido | `indice_geo_creado.json`, `consultas_espaciales.md` |
 | Operador que representa la relación | Cumplido: `$near`/`$geoNear` (proximidad), `$geoWithin` (pertenencia); `$geoIntersects` descartado | `decision_geoespacial.md` |
 | Selección espacial comprobada antes de agrupar | Cumplido: capas en G1 y G3 | `consultas_espaciales.md` |
