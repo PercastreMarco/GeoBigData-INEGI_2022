@@ -1,6 +1,6 @@
 # Semana 3: decisión sobre el componente geoespacial
 
-Estado: v0.4 (8-dic-2026). Lo marcado **[PENDIENTE]** es una decisión abierta.
+Estado: v0.5 (8-dic-2026). Lo marcado **[PENDIENTE]** es una decisión abierta.
 
 ## 1. ¿Es pertinente el análisis geoespacial?
 
@@ -29,7 +29,7 @@ Límite desde ahora: la distancia es en línea recta entre dos puntos, no tiempo
 | Aspecto | Registro |
 |---|---|
 | Qué se localiza y con qué geometría | **Escuelas:** punto (latitud y longitud del DENUE para el establecimiento). **Manzanas:** punto (centroide del polígono de la manzana). Se guarda un punto y no el polígono porque ninguna pregunta usa la forma, y 58,549 polígonos urbanos ocuparían una parte grande de los 512 MB de Atlas M0. (decisión 24, cerrada) |
-| Fuente y fecha | SCINCE 2020 (INEGI), geometría de manzanas urbanas; DENUE 05/2022 (INEGI). **[PENDIENTE: fecha exacta de consulta o descarga; está en `datos/`/logs de la descarga]** |
+| Fuente y fecha | SCINCE 2020 (INEGI), geometría de manzanas urbanas; DENUE 05/2022 (INEGI). Archivos de origen con fecha de 24-oct-2022 (DENUE) y 25-oct-2022 (SCINCE); descargados y extraídos en el proyecto el 29-nov-2026 (fecha del sistema de archivos de `data/raw`). |
 | Sistema de referencia, orden y unidades | Los polígonos del SCINCE están en EPSG:6372 (proyectado, metros); el centroide se calcula en ese sistema y luego se transforma a EPSG:4326 con pyproj. GeoJSON en MongoDB: `[longitud, latitud]`, grados. Distancias de MongoDB sobre la esfera, en metros. Validador: lon −102.5 a −99.0, lat 19.5 a 22.2. |
 | Granularidad y exactitud | La del centroide de una manzana (decenas a cientos de metros según su tamaño) y la del DENUE (puede estar geocodificado a la calle o a la manzana). Una distancia de pocos cientos de metros está dentro del error de ubicación. Por eso las bandas de distancia no se interpretan más finas que 250 m. |
 | Atributos que acompañan la geometría | Manzana: `municipio`, `variables`, `variables_suprimidas`. Escuela: `nivel`, `sostenimiento`, `scian`, `per_ocu`, `municipio`. |
