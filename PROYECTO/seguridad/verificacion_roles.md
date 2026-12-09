@@ -1,6 +1,6 @@
 # Verificación de roles
 
-2026-12-04 01:40. P = permitido, D = denegado.
+2026-12-08 20:25. P = permitido, D = denegado.
 
 | Rol | Diseño de privilegios | Estado |
 |---|---|---|

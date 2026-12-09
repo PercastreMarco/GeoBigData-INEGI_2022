@@ -1,6 +1,6 @@
 # Seguridad y privacidad (semana 5)
 
-Estado: v0.2 (8-dic-2026). Lo marcado **[PENDIENTE]** requiere una acción en Atlas.
+Estado: v0.3 (8-dic-2026). Sin pendientes de acción en Atlas.
 
 ## 1. Clasificación de los datos
 
@@ -50,7 +50,7 @@ Los usuarios se crean en Atlas, con contraseñas propias, y sus cadenas de conex
 | Credenciales | Cadena de conexión en `.env`, ignorado por git; los scripts la leen con `dotenv`; ningún script imprime el URI. | `seguridad/03_revisar_credenciales.py` (.gitignore, archivos y, con `--historial`, historial). |
 | Cifrado en tránsito | Atlas exige TLS: una conexión con TLS deshabilitado se rechaza. | `seguridad/revision_credenciales.md` |
 | Cifrado en reposo | Atlas cifra por defecto los datos en reposo con AES-256: en un clúster Core el proveedor de nube cifra los volúmenes y administra las llaves en su KMS; la medida está siempre activa y no se puede desactivar. Se puede añadir cifrado a nivel de base con llaves propias, que aquí no se usa. No es verificable desde el cliente; se cita la documentación del proveedor. | MongoDB, *Atlas Encryption at Rest Overview* (https://www.mongodb.com/docs/atlas/security-encryption-at-rest-overview/) y *Atlas Security FAQ* (https://www.mongodb.com/docs/atlas/reference/faq/security.md) |
-| Acceso por red | Lista de direcciones IP permitidas del proyecto de Atlas. Revisada el 3-dic-2026: contiene dos direcciones `/32` de la configuración inicial y la entrada `0.0.0.0/0` con el comentario «Acceso abierto - desarrollo»; cualquier IP puede intentar conectarse y solo la autenticación y TLS lo impiden. Es un riesgo aceptado durante el desarrollo. **[PENDIENTE: eliminar `0.0.0.0/0` antes de la entrega y volver a correr `python PROYECTO/ejecutar_todo.py --desde roles --hasta roles` para confirmar que la conexión sigue funcionando desde la IP propia]** | Captura de Network Access del 3-dic-2026 |
+| Acceso por red | Lista de direcciones IP permitidas del proyecto de Atlas. Hasta el 3-dic-2026 contenía la entrada `0.0.0.0/0` («Acceso abierto - desarrollo»), que permitía intentar la conexión desde cualquier IP, con solo autenticación y TLS como barrera. **Cerrado el 8-dic-2026:** se agregó la IP propia (`/32`, «Proyecto del INEGI: Trabajo escrito») y se eliminó `0.0.0.0/0`. La lista queda con tres direcciones `/32` (dos de la configuración inicial y la propia). Verificado el 8-dic-2026 20:25 con `python PROYECTO/ejecutar_todo.py --desde roles --hasta roles` (OK). Si cambia la red de trabajo o de la demostración, hay que agregar esa IP. | Captura de Network Access del 8-dic-2026 y paso `roles` de la corrida integrada |
 | Rotación | Si una cadena de conexión se expone, se cambia la contraseña del usuario en Atlas. | - |
 
 ## 5. Límites
