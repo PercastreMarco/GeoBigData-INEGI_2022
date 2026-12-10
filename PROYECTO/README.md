@@ -3,12 +3,13 @@
 Proyecto final del módulo de bases de datos documentales (MongoDB). Es independiente de los casos de estudio
 de `casos/`.
 
-**Estado:** semanas 1 a 5 con sus componentes (problema, modelo, datos, validación, indexación, componente geoespacial, índice de riesgo, búsqueda de texto y seguridad), los cinco análisis estadísticos, el dashboard y la corrida integrada. Falta el informe en PDF y la presentación. Ver
+**Estado:** terminado. Incluye las semanas 1 a 5 con sus componentes (problema, modelo, datos, validación, indexación, componente geoespacial, índice de riesgo, búsqueda de texto y seguridad), los cinco análisis estadísticos, el dashboard, la corrida integrada y el **informe final en PDF** ([`informe/`](informe/README.md)). No se hará presentación. Ver
 [`01_problema_y_modelo.md`](01_problema_y_modelo.md) para el problema, las preguntas, el modelo, las decisiones
 pendientes y el estado frente a la guía.
 
 ## Contenido
 
+- [`informe/`](informe/README.md): **informe final en PDF** y los scripts que generan sus figuras y su maquetación.
 - [`01_problema_y_modelo.md`](01_problema_y_modelo.md): problema, preguntas, modelo documental y decisiones.
 - [`datos/`](datos/README.md): documentos sintéticos, reportes de volumen y de carga, evidencia de la primera carga.
 - [`esquema/`](esquema/README.md): validadores `$jsonSchema`, diccionario de campos, prueba y decisiones de validación.
@@ -20,12 +21,18 @@ pendientes y el estado frente a la guía.
 - [`seguridad/`](seguridad/clasificacion_y_roles.md): clasificación, vistas, roles y revisión de credenciales.
 - [`dashboard/`](dashboard/README.md): tablero en un solo HTML generado a partir de los análisis.
 - [`ejecutar_todo.py`](ejecutar_todo.py) y [`ejecucion/`](ejecucion/): corrida integrada con comprobaciones y reporte de reproducibilidad.
-- `scripts/`: carga de datos a MongoDB.
+- [`scripts/`](scripts/README.md): carga de datos a MongoDB.
+- [`config.yaml`](config.yaml): configuración de la descarga de datos.
+
+Orden sugerido de lectura: `informe/` (resumen de todo), `01_problema_y_modelo.md`, y después la carpeta de la semana que interese.
+
+Nota de nombres: `datos/` (aquí) contiene solo documentación y reportes de la carga; los archivos fuente de SCINCE y DENUE se descargan en `data/raw` en la raíz
+del repositorio y no se versionan.
 
 ## Cómo reproducir
 
 Desde la raíz del repositorio, con el entorno `.venv` activo y `MONGODB_URI` en `.env`. Dependencias de Python: `numpy`, `pandas`,
-`scipy`, `statsmodels`, `scikit-learn`, `plotly`, `folium`, `shapely`, `pymongo`, `python-dotenv`.
+`scipy`, `statsmodels`, `scikit-learn`, `plotly`, `folium`, `shapely`, `pymongo`, `python-dotenv`, y para el informe `matplotlib` y `reportlab`.
 
 ### Corrida integrada (recomendada)
 
@@ -40,6 +47,8 @@ Ejecuta los pasos en orden, comprueba el estado de la base después de los que l
 `riesgo` v1 en todas las manzanas, índices esperados) y escribe `ejecucion/ejecucion_integrada.md` con estado y tiempo de cada paso, el entorno y
 la **reproducibilidad**: compara cifras clave de los análisis (semillas fijas) con las de la corrida anterior. Los logs completos quedan en
 `ejecucion/logs/` y no se versionan. El paso de carga **vacía** las colecciones de `proyecto_gto`.
+
+Con `--desde`/`--hasta` el reporte se sobrescribe con solo ese tramo; para conservar el de la corrida completa, restaurarlo con `git checkout` antes de confirmar.
 
 ### Paso a paso
 
@@ -89,6 +98,10 @@ python PROYECTO/seguridad/03_revisar_credenciales.py
 python PROYECTO/seguridad/01_crear_vistas.py
 python PROYECTO/seguridad/02_verificar_roles.py          # requiere los usuarios de Atlas en .env
 python PROYECTO/dashboard/generar_dashboard.py
+
+# 9. Informe (no usa MongoDB; solo lee los resultados de analisis/)
+python PROYECTO/informe/generar_figuras.py
+python PROYECTO/informe/generar_informe.py
 ```
 
 El paso 3 vacía y recrea las colecciones, de modo que la comparación parte siempre de un estado conocido.
@@ -99,3 +112,11 @@ Las credenciales se leen de `.env` y no se versionan.
 Los validadores aceptan los documentos correctos y rechazan las inconsistencias (33/33 y 42/42), y los tres
 índices reducen los documentos examinados en las cinco consultas medidas, con resultados idénticos
 (`indices/interpretacion.md`). La cobertura escolar por manzana se verificó contra `$geoNear` sin discrepancias en 615 comparaciones (`geoespacial/interpretacion_s3.md`).
+La inasistencia escolar se concentra por manzana más que por municipio: el municipio explica solo 2% a 3% de la variación de la tasa, y el 10% de las manzanas
+reúne entre 37% y 46% de los casos (`informe/`).
+
+## Límites declarados
+
+- Los valores de 1 o 2 los suprime el INEGI por confidencialidad; los análisis se calculan con 1 y con 2 y se reporta el rango.
+- Los códigos −6 y −7 de los datos de origen no están documentados por el INEGI; se asumieron como supresión (decisión 18 en `01_problema_y_modelo.md`).
+- Los resultados son asociaciones transversales, solo de zonas urbanas.
