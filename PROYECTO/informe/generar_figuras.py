@@ -11,7 +11,11 @@ from pathlib import Path
 RAIZ=Path(__file__).resolve().parent
 D=str(RAIZ.parent/"analisis")+"/"
 SAL=RAIZ/"figuras"; SAL.mkdir(exist_ok=True)
-plt.rcParams.update({"font.family":"DejaVu Sans","font.size":8,"axes.spines.top":False,"axes.spines.right":False,
+# Inter si está instalada (como en el PDF entregado); si no, DejaVu Sans
+_inter=[p for p in fm.findSystemFonts() if "Inter" in Path(p).name and "Display" not in Path(p).name]
+for p in _inter: fm.fontManager.addfont(p)
+FUENTE,TAM=("Inter",8.5) if _inter else ("DejaVu Sans",8)
+plt.rcParams.update({"font.family":FUENTE,"font.size":TAM,"axes.spines.top":False,"axes.spines.right":False,
  "axes.edgecolor":"#b8bcc2","axes.labelcolor":"#3b4048","xtick.color":"#3b4048","ytick.color":"#3b4048","axes.titlesize":9,"axes.titleweight":"bold","axes.titlecolor":"#1f2329"})
 B,O,G="#257de0","#f47230","#9aa0a8"
 conc=json.load(open(D+"concentracion.json")); dist=json.load(open(D+"distancia_escuela.json"))
