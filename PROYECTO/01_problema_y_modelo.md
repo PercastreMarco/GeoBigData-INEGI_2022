@@ -232,6 +232,18 @@ Todos usan el índice v1 y se calculan con k = 1 y k = 2. Resultados completos e
 
 Las preguntas 2 (oferta alrededor de un punto) y 5 (búsqueda por texto) son consultas de aplicación, no análisis estadísticos: se demuestran en `consultas/`, `geoespacial/` y `busqueda/`, no en el dashboard.
 
+### Contexto por AGEB: marginación y rezago social (sensibilidad)
+
+**Decisión.** Se incorporan la marginación urbana 2020 (CONAPO) y el rezago social 2020 (CONEVAL) por AGEB como contexto y validación externa, sin cambiar las cinco preguntas, los cinco análisis ni el índice v1. El modelo binomial oficial queda igual; el ampliado es una sensibilidad (`12_glm_sensibilidad_contexto.py`).
+
+**Unión.** La clave de AGEB son los primeros 13 caracteres del `_id` de la manzana. La marginación cubre 96.7% de las manzanas y 99.4% de los niños (las AGEB faltantes son muy pequeñas); el rezago social cubre 100%.
+
+**Circularidad.** `IM_2020`, `GM_2020` y `grs` contienen la inasistencia de 6 a 14 años y la falta de educación básica, es decir, la variable de resultado. Por eso no entran como predictoras; solo se probaron indicadores sin contenido educativo (10 sobrevivieron a la poda por VIF > 5; se descartaron sin sanitario, sin computadora y sin internet).
+
+**Resultado.** La tasa por AGEB se correlaciona 0.79 (k = 1) y 0.83 (k = 2) con el porcentaje de 6 a 14 años que no asiste del CONAPO. En el modelo ampliado, la escolaridad de los adultos y la lejanía (primaria y preescolar) conservan sus conclusiones; el AIC baja entre 57 y 186 puntos y la devianza explicada sube entre 0.4 y 0.8 puntos. Solo «sin refrigerador» muestra un efecto positivo claro, en secundaria. Se mantiene el modelo oficial.
+
+**Límite.** Son valores de la AGEB repetidos en todas sus manzanas: asociación ecológica, no efecto por hogar. Los archivos fuente no se versionan (`data/raw/`).
+
 ### Carpeta `dashboard/`
 
 `generar_dashboard.py` crea `dashboard.html`, una sola página con las gráficas de los análisis 1 a 5, un mapa de las 500 manzanas de mayor índice y la tabla de las 15 primeras. Cada sección dice su hallazgo, la fuente, la incertidumbre por supresión y sus límites.
