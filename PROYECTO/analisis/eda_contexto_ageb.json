@@ -1,0 +1,390 @@
+{
+ "min_ninos": 30,
+ "agebs_con_ninos": 2935,
+ "agebs_analizadas": 2002,
+ "agebs_analizadas_con_imu": 2002,
+ "agebs_analizadas_con_grs": 2002,
+ "grados": {
+  "marginacion": {
+   "Muy bajo": {
+    "agebs": 405,
+    "pct_ninos": 13.805678324201326
+   },
+   "Bajo": {
+    "agebs": 598,
+    "pct_ninos": 29.428890789249845
+   },
+   "Medio": {
+    "agebs": 694,
+    "pct_ninos": 36.71249987155438
+   },
+   "Alto": {
+    "agebs": 359,
+    "pct_ninos": 15.915954316743486
+   },
+   "Muy alto": {
+    "agebs": 158,
+    "pct_ninos": 3.519181784241035
+   },
+   "sin_dato": {
+    "agebs": 721,
+    "pct_ninos": 0.6177949140099354
+   }
+  },
+  "rezago": {
+   "Muy bajo": {
+    "agebs": 396,
+    "pct_ninos": 9.648264499798483
+   },
+   "Bajo": {
+    "agebs": 696,
+    "pct_ninos": 32.015728594964706
+   },
+   "Medio": {
+    "agebs": 1289,
+    "pct_ninos": 49.59987760559087
+   },
+   "Alto": {
+    "agebs": 487,
+    "pct_ninos": 8.368489376690487
+   },
+   "Muy alto": {
+    "agebs": 67,
+    "pct_ninos": 0.3676399229554596
+   },
+   "sin_dato": {
+    "agebs": 0,
+    "pct_ninos": 0.0
+   }
+  }
+ },
+ "asociacion": [
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "IM_2020",
+   "contenido_educativo": true,
+   "n_agebs": 2002,
+   "rho_k1": -0.6296,
+   "p_k1": 0.0,
+   "rho_k2": -0.6334,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "P6A14NAE",
+   "contenido_educativo": true,
+   "n_agebs": 2002,
+   "rho_k1": 0.7921,
+   "p_k1": 0.0,
+   "rho_k2": 0.8298,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "SBASC",
+   "contenido_educativo": true,
+   "n_agebs": 2002,
+   "rho_k1": 0.5021,
+   "p_k1": 0.0,
+   "rho_k2": 0.5058,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "PSDSS",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.1375,
+   "p_k1": 0.0,
+   "rho_k2": 0.138,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "OVSDE",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.1807,
+   "p_k1": 0.0,
+   "rho_k2": 0.1794,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "OVSEE",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.2333,
+   "p_k1": 0.0,
+   "rho_k2": 0.2195,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "OVSAE",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.3178,
+   "p_k1": 0.0,
+   "rho_k2": 0.2956,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "OVPT",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.3178,
+   "p_k1": 0.0,
+   "rho_k2": 0.3221,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "OVSREF",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.4773,
+   "p_k1": 0.0,
+   "rho_k2": 0.4481,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "OVSINT",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.4747,
+   "p_k1": 0.0,
+   "rho_k2": 0.463,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "OVSCEL",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.3387,
+   "p_k1": 0.0,
+   "rho_k2": 0.345,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "IMU (CONAPO)",
+   "variable": "OVHAC",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.4918,
+   "p_k1": 0.0,
+   "rho_k2": 0.4642,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "GRS (CONEVAL)",
+   "variable": "i_analf",
+   "contenido_educativo": true,
+   "n_agebs": 2002,
+   "rho_k1": 0.3811,
+   "p_k1": 0.0,
+   "rho_k2": 0.3834,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "GRS (CONEVAL)",
+   "variable": "i_asistesc_015a24",
+   "contenido_educativo": true,
+   "n_agebs": 2002,
+   "rho_k1": 0.6473,
+   "p_k1": 0.0,
+   "rho_k2": 0.6208,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "GRS (CONEVAL)",
+   "variable": "i_nosan",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.1901,
+   "p_k1": 0.0,
+   "rho_k2": 0.1896,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "GRS (CONEVAL)",
+   "variable": "i_nolav",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.4141,
+   "p_k1": 0.0,
+   "rho_k2": 0.3954,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "GRS (CONEVAL)",
+   "variable": "i_notelefono_fijo",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.3975,
+   "p_k1": 0.0,
+   "rho_k2": 0.3743,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  },
+  {
+   "fuente": "GRS (CONEVAL)",
+   "variable": "i_nocomputadora",
+   "contenido_educativo": false,
+   "n_agebs": 2002,
+   "rho_k1": 0.5046,
+   "p_k1": 0.0,
+   "rho_k2": 0.4961,
+   "p_k2": 0.0,
+   "q_k1": 0.0,
+   "q_k2": 0.0
+  }
+ ],
+ "solapamiento": {
+  "IM_2020": {
+   "EDU40_R": 0.9005192418906273,
+   "EDU43_R": 0.6724270364188752,
+   "ECO28_R": -0.13100282726044368,
+   "VIV82_R": 0.6502757555556122,
+   "VIV83_R": 0.7909621506297995
+  },
+  "PSDSS": {
+   "EDU40_R": -0.19385798355848258,
+   "EDU43_R": -0.19002949418092685,
+   "ECO28_R": -0.07673882418632394,
+   "VIV82_R": -0.021982904586176223,
+   "VIV83_R": -0.11482696228547545
+  },
+  "OVSDE": {
+   "EDU40_R": -0.43148165278048495,
+   "EDU43_R": -0.34190063220948447,
+   "ECO28_R": 0.23774293262385565,
+   "VIV82_R": -0.3196348772647282,
+   "VIV83_R": -0.4298174567163414
+  },
+  "OVSEE": {
+   "EDU40_R": -0.3952331104649079,
+   "EDU43_R": -0.2238738035212186,
+   "ECO28_R": 0.076627513815497,
+   "VIV82_R": -0.2826172870756865,
+   "VIV83_R": -0.35591390051002464
+  },
+  "OVSAE": {
+   "EDU40_R": -0.506705711672929,
+   "EDU43_R": -0.35198923541345645,
+   "ECO28_R": 0.02820962260359965,
+   "VIV82_R": -0.37993064946247207,
+   "VIV83_R": -0.4265223331359305
+  },
+  "OVPT": {
+   "EDU40_R": -0.5595933874302845,
+   "EDU43_R": -0.4321663816907837,
+   "ECO28_R": 0.18137657295611256,
+   "VIV82_R": -0.39881713091788806,
+   "VIV83_R": -0.5381966712425234
+  },
+  "OVSREF": {
+   "EDU40_R": -0.7609992053254592,
+   "EDU43_R": -0.4550031609505224,
+   "ECO28_R": 0.05910646687999572,
+   "VIV82_R": -0.560897105873082,
+   "VIV83_R": -0.7133491126274604
+  },
+  "OVSINT": {
+   "EDU40_R": -0.8460984195419454,
+   "EDU43_R": -0.5037084124812988,
+   "ECO28_R": 0.140345894195097,
+   "VIV82_R": -0.7893373037812661,
+   "VIV83_R": -0.8548916176146506
+  },
+  "OVSCEL": {
+   "EDU40_R": -0.6172449410444855,
+   "EDU43_R": -0.4584062376889483,
+   "ECO28_R": 0.3371957442490645,
+   "VIV82_R": -0.5070863661006864,
+   "VIV83_R": -0.5820515957799499
+  },
+  "OVHAC": {
+   "EDU40_R": -0.8230061244197028,
+   "EDU43_R": -0.49293360416696375,
+   "ECO28_R": 0.05997643968472952,
+   "VIV82_R": -0.619458668992187,
+   "VIV83_R": -0.7649559958939413
+  }
+ },
+ "circularidad": {
+  "rho_IM_vs_tasa": -0.6295506544083364,
+  "rho_IM_vs_SBASC": -0.9015107218928298,
+  "rho_IM_vs_P6A14NAE": -0.6093312872604644,
+  "rho_compuesto_no_educativo_vs_tasa": 0.475956406917585,
+  "rho_compuesto_no_educativo_vs_IM": -0.8899643628600974
+ },
+ "validacion_tasa": {
+  "k1": {
+   "rho": 0.79205144086262,
+   "n_agebs": 2002
+  },
+  "k2": {
+   "rho": 0.8297928727718155,
+   "n_agebs": 2002
+  },
+  "tasa_media_k1_pct": 13.877312115705648,
+  "tasa_media_k2_pct": 17.179902076735164,
+  "P6A14NAE_media_ponderada_pct": 6.863664079696264
+ },
+ "indice_por_grado": {
+  "mediana_indice_v1": {
+   "Muy bajo": 0.4599,
+   "Bajo": 0.5039,
+   "Medio": 0.5868,
+   "Alto": 0.6772,
+   "Muy alto": 0.7302
+  },
+  "agebs": {
+   "Muy bajo": 369,
+   "Bajo": 560,
+   "Medio": 630,
+   "Alto": 314,
+   "Muy alto": 129
+  },
+  "kruskal_p": 4.289141263233345e-198,
+  "rho_indice_vs_IM": -0.6957961009859175
+ },
+ "fecha": "2026-12-15 11:34"
+}
