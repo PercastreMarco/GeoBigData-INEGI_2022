@@ -19,6 +19,7 @@ Incluye casos de estudio sobre Aguascalientes y un **proyecto final sobre rezago
 | **Datos** | 58,549 manzanas (SCINCE 2020, urbano) y 6,119 escuelas (DENUE 05/2022), en MongoDB Atlas |
 | **Método** | Índice de prioridad con lógica actuarial y cinco análisis: concentración, municipios, distancia a la escuela, modelo binomial y perfiles (KMeans) |
 | **Hallazgo** | La inasistencia se concentra por manzana más que por municipio: el municipio explica solo 2% a 3% de la variación de la tasa |
+| **Contexto** | Validación y sensibilidad con marginación (CONAPO) y rezago social (CONEVAL) por AGEB; no cambia el índice ni los análisis (sección 4.6 del informe) |
 | **Informe** | [`PROYECTO/informe/Informe_Inasistencia_Escolar_Guanajuato.pdf`](PROYECTO/informe/Informe_Inasistencia_Escolar_Guanajuato.pdf) |
 | **Tablero** | [`PROYECTO/dashboard/`](PROYECTO/dashboard/README.md) (un solo HTML con gráficos y mapa) |
 | **Documentación** | [`PROYECTO/README.md`](PROYECTO/README.md): contenido, cómo reproducir y límites declarados |
@@ -28,6 +29,7 @@ Reproducción completa en un comando (con `.venv` activo y `MONGODB_URI` en `.en
 ```bash
 python PROYECTO/ejecutar_todo.py --listar   # muestra el plan
 python PROYECTO/ejecutar_todo.py            # corrida completa (~16 min); vacía las colecciones de proyecto_gto
+python PROYECTO/ejecutar_todo.py --con-contexto   # además, los pasos opcionales de marginación y rezago (requieren data/raw/imu_2020.csv y grs_ageb_2020.csv)
 ```
 
 ## Casos de estudio
@@ -90,5 +92,5 @@ python scripts/06_mapas.py --config $CFG                       # mapa de cluster
 
 ## Fuentes y créditos
 
-Datos: INEGI, Censo de Población y Vivienda 2020 (SCINCE) y Directorio Estadístico Nacional de Unidades Económicas (DENUE). Los archivos de origen no se
-versionan. Autor del proyecto final: Marco Percastre.
+Datos: INEGI, Censo de Población y Vivienda 2020 (SCINCE) y Directorio Estadístico Nacional de Unidades Económicas (DENUE). Contexto del proyecto final: CONAPO, Índice de marginación urbana por AGEB 2020, y CONEVAL, Grado de rezago social por AGEB urbana 2020 (datos.gob.mx).
+Los archivos de origen no se versionan. Autor del proyecto final: Marco Percastre.

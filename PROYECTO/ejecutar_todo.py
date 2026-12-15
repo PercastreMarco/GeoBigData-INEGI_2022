@@ -14,6 +14,7 @@ Uso (raíz del repo, con .venv activo y MONGODB_URI en .env):
     python PROYECTO/ejecutar_todo.py --listar                 # muestra el plan sin ejecutar nada
     python PROYECTO/ejecutar_todo.py                          # corrida completa (sin descarga de datos)
     python PROYECTO/ejecutar_todo.py --con-descarga           # incluye la descarga de SCINCE y DENUE
+    python PROYECTO/ejecutar_todo.py --con-contexto           # agrega, al final, los pasos 10 a 12 (marginación y rezago por AGEB; requieren data/raw/imu_2020.csv y grs_ageb_2020.csv)
     python PROYECTO/ejecutar_todo.py --desde riesgo --hasta a5_clusters   # solo un tramo (no vacía nada si no incluye la carga)
     python PROYECTO/ejecutar_todo.py --sin-roles --si         # sin los usuarios de Atlas; sin confirmación
 """
@@ -67,6 +68,10 @@ PASOS = [
     ("vistas", "Vistas de seguridad", [P + "seguridad/01_crear_vistas.py"], None, False),
     ("roles", "Verificación de roles en Atlas", [P + "seguridad/02_verificar_roles.py"], None, False),
     ("dashboard", "Genera el dashboard", [P + "dashboard/generar_dashboard.py"], "dashboard", False),
+    # Opcionales (solo con --con-contexto); van al final para no cambiar la numeración de los pasos anteriores
+    ("ctx_union", "Contexto: une manzanas con marginación y rezago por AGEB", [P + "analisis/10_verificar_union_imu.py"], "archivos:union_imu.md", False),
+    ("ctx_eda", "Contexto: EDA por AGEB y validación de la tasa", [P + "analisis/11_eda_contexto_ageb.py"], "archivos:eda_contexto_ageb.json", False),
+    ("ctx_glm", "Contexto: sensibilidad del GLM binomial", [P + "analisis/12_glm_sensibilidad_contexto.py"], "archivos:glm_sensibilidad_contexto.json", False),
 ]
 
 METRICAS = [  # (nombre, archivo, ruta dentro del JSON)
@@ -165,6 +170,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--listar", action="store_true")
     ap.add_argument("--con-descarga", action="store_true")
+    ap.add_argument("--con-contexto", action="store_true", help="agrega los pasos opcionales de marginación y rezago por AGEB")
     ap.add_argument("--desde", default="1", help="número o clave del paso (p. ej. 15 o riesgo)")
     ap.add_argument("--hasta", default=str(len(PASOS)), help="número o clave del paso")
     ap.add_argument("--sin-roles", action="store_true")
@@ -189,6 +195,12 @@ def main():
             continue
         if clave == "roles" and a.sin_roles:
             continue
+        if clave.startswith("ctx_"):
+            faltan = [x for x in ("imu_2020.csv", "grs_ageb_2020.csv") if not (RAIZ / "data" / "raw" / x).exists()]
+            if not a.con_contexto or faltan:
+                if a.con_contexto and n == claves.index("ctx_union") + 1:
+                    print(f"AVISO: se omiten los pasos de contexto; faltan en data/raw/: {', '.join(faltan)}")
+                continue
         plan.append((n, clave, desc, cmd, chk, destr))
     if a.listar:
         for n, clave, desc, cmd, chk, destr in plan:
