@@ -139,7 +139,9 @@ for (const [nombre, validador] of Object.entries(VALIDADORES)) {
 }
 
 print("\nValidador vigente:");
-for (const c of bd.getCollectionInfos({ name: { $in: Object.keys(VALIDADORES).map(n => n + sufijo) } })) {
+for (const nombre of Object.keys(VALIDADORES)) {
+  const c = bd.getCollectionInfos({ name: nombre + sufijo })[0];
+  if (!c) { print("  " + (nombre + sufijo).padEnd(12) + " no existe"); continue; }
   const o = c.options || {};
   print("  " + c.name.padEnd(12) + " nivel=" + o.validationLevel + " acción=" + o.validationAction +
         " campos=" + Object.keys((o.validator && o.validator.$jsonSchema && o.validator.$jsonSchema.properties) || {}).length);
