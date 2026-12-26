@@ -115,6 +115,29 @@ Los validadores aceptan los documentos correctos y rechazan las inconsistencias 
 La inasistencia escolar se concentra por manzana más que por municipio: el municipio explica solo 2% a 3% de la variación de la tasa, y el 10% de las manzanas
 reúne entre 37% y 46% de los casos (`informe/`).
 
+## Scripts de mongosh (.js)
+
+Versión en JavaScript de las colecciones, los índices y las consultas, para ejecutar directamente en `mongosh`. Es una versión paralela a los
+scripts de Python, que siguen siendo los oficiales del flujo de 29 pasos (`ejecutar_todo.py`).
+
+| Archivo | Qué hace | Cambia la base |
+|---|---|---|
+| `scripts/01_colecciones.js` | Crea `manzanas`, `escuelas` y `municipios` con su validador `$jsonSchema` (traducción de `esquema/validadores.py`). Si la colección existe, no la toca; con `ACTUALIZAR=true` aplica el validador con `collMod` | Solo si falta una colección |
+| `scripts/02_indices.js` | Crea los seis índices de `manzanas` y `escuelas` (con `BORRAR=true` los elimina) y lista `getIndexes()` | Crea índices (idempotente) |
+| `scripts/03_consultas.js` | Consultas A, B, C y D, `$near` (G1), `$geoNear` con `$group` (G2), `$geoWithin` con tasa agrupada (G3), cobertura por manzana y búsqueda de texto | No: solo lectura |
+
+Requieren `mongosh` y la cadena de conexión de `.env`, desde la raíz del repositorio:
+
+```bash
+URI=$(grep -m1 '^MONGODB_URI=' .env | cut -d= -f2- | tr -d '"')
+mongosh "$URI" --file PROYECTO/scripts/03_consultas.js      # solo lectura
+mongosh "$URI" --file PROYECTO/scripts/02_indices.js
+mongosh "$URI" --file PROYECTO/scripts/01_colecciones.js
+```
+
+Las consultas usan puntos de referencia fijos (León, Celaya e Irapuato); el índice y el texto de búsqueda siguen las mismas definiciones que los
+scripts de Python.
+
 ## Límites declarados
 
 - Los valores de 1 o 2 los suprime el INEGI por confidencialidad; los análisis se calculan con 1 y con 2 y se reporta el rango.
